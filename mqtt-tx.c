@@ -26,7 +26,7 @@
 #define MQTT_PORT				"1883"
 #endif
 
-#define TEMPLATE_NOTIFICATION	"{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\"}"
+#define TEMPLATE_NOTIFICATION	"{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
 
 static struct mqtt_client *client = NULL;
 static uint8_t sendbuf[4096];
@@ -106,17 +106,14 @@ int publish(const char *topic, const char *message, int retain) {
 	return mqtt_sync(client);
 }
 
-int mqtt_notify(const char *tit, const char *txt, const char *snd) {
+int mqtt_notify(const char *tit, const char *txt, const char *snd, const char color) {
 	char *rtit = string_replace_char(tit, '\"', ' ');
 	rtit = string_replace_char(rtit, '\\', ' ');
 	char *rtxt = string_replace_char(txt, '\"', ' ');
 	rtxt = string_replace_char(rtxt, '\\', ' ');
-	char *rsnd = string_replace_char(snd, '\"', ' ');
-	rsnd = string_replace_char(rsnd, '\\', ' ');
 
 	char message[0xff];
-	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, rsnd);
-
+	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd != NULL ? snd : "", color);
 	return publish(TOPIC_NOTIFICATION, message, 0);
 }
 

@@ -234,7 +234,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 
 #ifdef MIXER
 	// play sound
-	if (mcp->notify_sound && sound != NULL && last > 10) {
+	if (mcp->notify_sound && !EMPTY(sound) && last > 10) {
 		snprintf(command, 1023, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);
 		system(command);
 	}

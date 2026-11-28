@@ -1,6 +1,6 @@
 [Unit]
 Description=DAC Master Control Program
-After=mosquitto.service mpd.service network-online.target
+After=mosquitto.service mpd.service wifi-monitor.service network-online.target
 
 [Service]
 Type=simple
@@ -9,6 +9,7 @@ StateDirectory=mcp
 RuntimeDirectory=mcp
 RuntimeDirectoryPreserve=yes
 ExecStart=/usr/local/bin/mcp
+#ExecStartPre=sleep 10
 #ExecStartPre=/usr/bin/ir-keytable -c -w /etc/rc_keymaps/universum
 
 [Install]

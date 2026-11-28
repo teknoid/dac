@@ -18,7 +18,7 @@
 #define LEDSTRIP
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
-#define NOTIFY(ti, tx, c, s)	mcp_notify(ti, tx, c, s)
+#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
 #define TVOC					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->sgp41_tvoc : UINT16_MAX)
 #define TEMP_IN					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->htu21_temp : UINT16_MAX)
 #define TEMP_OUT				(tasmota_get_by_id(CARPORT) ? tasmota_get_by_id(CARPORT)->sht31_temp : UINT16_MAX)
@@ -34,7 +34,7 @@
 #define TASMOTA
 #define LEDSTRIP
 #define MQTT_HOST				"mqtt"
-#define NOTIFY(ti, tx, c, s)	mqtt_notify(ti, tx, c)
+#define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define TVOC					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->sgp41_tvoc : UINT16_MAX)
 #define TEMP_IN					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->htu21_temp : UINT16_MAX)
 #define TEMP_OUT				(tasmota_get_by_id(CARPORT) ? tasmota_get_by_id(CARPORT)->sht31_temp : UINT16_MAX)
@@ -85,8 +85,10 @@
 #define I2C						"/dev/i2c-3"
 #define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
 #define MQTT_HOST				"mqtt"
+#define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
+#define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
 #endif
 
 #ifndef NOTIFY
-#define NOTIFY(ti, tx, c, s)	mcp_notify(ti, tx, c, s)
+#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
 #endif
