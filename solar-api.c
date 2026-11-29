@@ -6,9 +6,10 @@
 #include <semaphore.h>
 #include <math.h>
 
+#include <frozen.h>
+
 #include "solar-common.h"
 #include "network.h"
-#include "frozen.h"
 #include "utils.h"
 #include "curl.h"
 #include "mcp.h"

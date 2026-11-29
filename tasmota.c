@@ -5,18 +5,18 @@
 #include <limits.h>
 #include <string.h>
 
+#include <frozen.h>
+
 #include "tasmota.h"
 #include "tasmota-config.h"
 #include "flamingo.h"
-#include "sensors.h"
-#include "frozen.h"
 #include "solar.h"
 #include "utils.h"
 #include "xmas.h"
 #include "mqtt.h"
 #include "mcp.h"
 
-#define LUMI_NOTIFY				999
+#define LUX_NOTIFY				999
 
 #define MESSAGE_ON				(message[0] == 'O' && message[1] == 'N')
 #define DISCOVERY				"discovery"
@@ -514,11 +514,11 @@ static int dispatch_stat(tasmota_t *t, const char *suffix, int idx, const char *
 //		return mcp_notify("motion", "devkit1", "au.wav", 0);
 	LOCALTIME
 	if (t->id == CARPORT && !strcmp("PIR", suffix) && idx == 1 && MESSAGE_ON) {
-		int skip1 = sensor->lumi > LUMI_NOTIFY;
+		int skip1 = t->bh1750_lux > LUX_NOTIFY;
 		int skip2 = 10 <= now->tm_hour && now->tm_hour < 15;
 		int skip3 = 0;
 		if (skip1 || skip2 || skip3)
-			xdebug("TASMOTA suppress carport motion notify lumi=%d hour=%d", sensor->lumi, now->tm_hour);
+			xdebug("TASMOTA suppress carport motion notify lux=%d hour=%d", t->bh1750_lux, now->tm_hour);
 		else
 			NOTIFY("motion", "carport", "au.wav", 0);
 		return 0;

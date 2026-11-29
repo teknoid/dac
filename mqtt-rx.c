@@ -12,18 +12,17 @@
 #include <unistd.h>
 
 #include <mqttc.h>
+#include <frozen.h>
 
-#include "sensors.h"
 #include "tasmota.h"
 #include "network.h"
-#include "frozen.h"
 #include "solar.h"
 #include "utils.h"
 #include "mqtt.h"
 #include "mcp.h"
 
 #ifndef MQTT_HOST
-#define	MQTT_HOST				"localhost"
+#define	MQTT_HOST				"mqtt"
 #endif
 
 #ifndef MQTT_PORT
@@ -93,11 +92,13 @@ static int dispatch_network(struct mqtt_response_publish *p) {
 	free(message);
 
 	// switch HOFLICHT on if darkness and handy logs into wlan
+	if (mac == MAC_HANDY) {
 #ifdef TASMOTA
-	if (mac == MAC_HANDY)
-		if (sensor->lumi < DARKNESS)
+		tasmota_t *t = tasmota_get_by_id(CARPORT);
+		if (t && t->bh1750_lux_mean < DARKNESS)
 			tasmota_power(HOFLICHT, 0, 1);
 #endif
+	}
 
 	return 0;
 }

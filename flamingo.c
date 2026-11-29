@@ -39,7 +39,6 @@
 #include <ctype.h>
 
 #include "flamingo.h"
-#include "frozen.h"
 #include "utils.h"
 #include "gpio.h"
 #include "mcp.h"

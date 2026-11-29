@@ -30,21 +30,27 @@ static char channel_status[128];
 static int power = -1;
 
 void xmas_on() {
-#ifndef PICAM
 	for (int i = 0; i < ARRAY_SIZE(devices); i++) {
+#ifdef TASMOTA
 		const xmas_t *device = &devices[i];
 		tasmota_power(device->id, device->relay, 1);
+#endif
 	}
+
+#ifdef LEDSTRIP
 	ledstrip_mode_fade();
 #endif
 }
 
 void xmas_off() {
-#ifndef PICAM
 	for (int i = 0; i < ARRAY_SIZE(devices); i++) {
+#ifdef TASMOTA
 		const xmas_t *device = &devices[i];
 		tasmota_power(device->id, device->relay, 0);
+#endif
 	}
+
+#ifdef LEDSTRIP
 	ledstrip_off();
 #endif
 }

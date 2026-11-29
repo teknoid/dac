@@ -19,7 +19,7 @@
 #include "mcp.h"
 
 #ifndef MQTT_HOST
-#define	MQTT_HOST				"localhost"
+#define	MQTT_HOST				"mqtt"
 #endif
 
 #ifndef MQTT_PORT

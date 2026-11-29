@@ -9,9 +9,9 @@
 #include <termios.h>
 
 #include <mpd/status.h>
+#include <display-sysfont.h>
 
 #include "display.h"
-#include "display-sysfont.h"
 #include "display-menu.h"
 #include "utils.h"
 #include "mcp.h"

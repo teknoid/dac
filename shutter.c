@@ -7,7 +7,7 @@
 #include <time.h>
 
 #include "tasmota.h"
-#include "shutter-config.h"
+#include "shutter.h"
 #include "sensors.h"
 #include "utils.h"
 #include "mqtt.h"
