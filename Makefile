@@ -1,12 +1,10 @@
 UNAME_M := $(shell uname -m)
 
-INCLUDE = ./include
-
-CFLAGS = -I$(INCLUDE) -Wall
-#CFLAGS = -I$(INCLUDE) -Wall -std=gnu99 -ggdb3 -Og
+CFLAGS = -Iinclude -Wall
+#CFLAGS = -Iinclude -Wall -std=gnu99 -ggdb3 -Og
 LIBS = -lpthread -lmpdclient -lFLAC -lid3tag -lmagic -lm
 
-SRCS := $(shell find . -maxdepth 1 -name '*.c' | sort)
+SRCS := $(shell find . -maxdepth 2 -name '*.c' | sort)
 OBJS := $(patsubst %.c, %.o, $(SRCS))
 
 # object collections for DAC, MQTT and SOLAR
