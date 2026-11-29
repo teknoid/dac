@@ -12,7 +12,7 @@ OBJS := $(patsubst %.c, %.o, $(SRCS))
 # object collections for DAC, MQTT and SOLAR
 COD		= mpd.o replaygain.o lib/mp3gain-id3.o lib/mp3gain-ape.o
 COM		= mqtt-rx.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o
-COS		= solar-collector.o solar-dispatcher.o sunspec.o mosmix.o solar-modbus.o
+COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
 COBJS-ANUS 		= mcp.o utils.o $(COD) dac-alsa.o 
@@ -63,17 +63,25 @@ sabre28: clean $(COBJS-SABRE28)
 # standalone executables
 #
 
-lcd: CFLAGS += -DMCP -DLCD
+lcd: CFLAGS += -DMCP -DLCD -DSTDOUT -DDEBUG
 lcd: clean $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
 	$(CC) $(CFLAGS) -o lcd $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
 
-solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-solar: clean $(COS) mcp.o utils.o sensors.o i2c.o network.o curl.o lib/frozen.o
-	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o sensors.o i2c.o network.o curl.o lib/frozen.o -lmodbus -lm -lcurl
+tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
+tasmota: clean $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
+	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
 
-simulator: CFLAGS += -DMCP -DSIMULATOR -DSTDOUT -DRUN=\"/tmp\" -DSTATE=\"/tmp\"
-simulator: clean $(COM) mcp.o utils.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o network.o lib/frozen.o
-	$(CC) $(CFLAGS) -o simulator $(COM) mcp.o utils.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o network.o lib/frozen.o -lm
+simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
+simulator: clean $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o lib/frozen.o
+	$(CC) $(CFLAGS) -o simulator $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o lib/frozen.o -lm
+
+solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
+solar: clean $(COS) mcp.o utils.o network.o sensors.o i2c.o curl.o lib/frozen.o
+	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o network.o sensors.o i2c.o curl.o lib/frozen.o -lmodbus -lm -lcurl
+
+wifi: CFLAGS += -DWIFI_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
+wifi: clean mcp.o utils.o network.o wifi.o
+	$(CC) $(CFLAGS) -o wifi mcp.o utils.o network.o wifi.o
 
 flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
@@ -82,14 +90,6 @@ flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
 sensors: CFLAGS += -DSENSORS_MAIN -DSTDOUT
 sensors: clean mcp.o utils.o sensors.o i2c.o
 	$(CC) $(CFLAGS) -o sensors mcp.o utils.o sensors.o i2c.o
-
-wifi: CFLAGS += -DWIFI_MAIN -DSTDOUT -DDEBUG -DRUN=\"/tmp\" -DSTATE=\"/tmp\"
-wifi: clean wifi.o mcp.o utils.o network.o
-	$(CC) $(CFLAGS) -o wifi wifi.o mcp.o utils.o network.o
-
-tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
-tasmota: clean $(COM) mcp.o utils.o tasmota.o network.o lib/frozen.o
-	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o tasmota.o network.o lib/frozen.o
 
 gpio-sunxi: clean mcp.o utils.o gpio-sunxi.o
 	$(CC) $(CFLAGS) -DGPIO_MAIN -c gpio-sunxi.c
