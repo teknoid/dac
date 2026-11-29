@@ -16,9 +16,12 @@
 #define TASMOTA
 #define LCD
 #define LEDSTRIP
+#define I2C						"/dev/i2c-3"
+#define APLAY_OPTIONS			"-q -D hw:CARD=Device"
+#define APLAY_DIRECTORY 		"/home/hje/sounds/16"
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
-#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
+#define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
 #define TVOC					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->sgp41_tvoc : UINT16_MAX)
 #define TEMP_IN					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->htu21_temp : UINT16_MAX)
 #define TEMP_OUT				(tasmota_get_by_id(CARPORT) ? tasmota_get_by_id(CARPORT)->sht31_temp : UINT16_MAX)
@@ -33,7 +36,6 @@
 #define FLAMINGO
 #define TASMOTA
 #define LEDSTRIP
-#define MQTT_HOST				"mqtt"
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define TVOC					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->sgp41_tvoc : UINT16_MAX)
 #define TEMP_IN					(tasmota_get_by_id(DEVKIT1) ? tasmota_get_by_id(DEVKIT1)->htu21_temp : UINT16_MAX)
@@ -47,7 +49,6 @@
 #ifdef PICAM
 // /boot/firmware/config.txt: dtparam=i2c_vc=on
 #define I2C						"/dev/i2c-0"
-#define MQTT_HOST				"mqtt"
 #define TEMP_IN					sensors->bmp085_temp
 #define TEMP_OUT				sensors->bmp085_temp
 #define LUMI					sensors->bh1750_lux
@@ -66,11 +67,11 @@
 
 #ifdef SABRE28
 #define DAC
+#define I2C						"/dev/i2c-0"
 #define DEVINPUT_IR				"/dev/input/infrared"
 #define DEVINPUT_RA				"/dev/input/rotary_axis"
 #define DEVINPUT_RB				"/dev/input/rotary_button"
 #define DISPLAY					"/dev/tty1"
-#define I2C						"/dev/i2c-0"
 #endif
 
 // run on tron12 - use sensors from picam
@@ -83,12 +84,8 @@
 
 #ifdef LCD
 #define I2C						"/dev/i2c-3"
-#define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
-#define MQTT_HOST				"mqtt"
+#define APLAY_OPTIONS			"-q -D hw:CARD=Device"
+#define APLAY_DIRECTORY 		"/home/hje/sounds/16"
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
-#endif
-
-#ifndef NOTIFY
-#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
 #endif

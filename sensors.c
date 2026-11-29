@@ -192,7 +192,7 @@ static void publish_sensors_tasmotalike() {
 
 	strcat(message, "}");
 
-#ifdef MQTT_HOST
+#ifdef PICAM
 	publish(topic, message, 1);
 #endif
 }
@@ -202,7 +202,7 @@ static void publish_sensor(const char *sensor, const char *name, const char *mes
 
 	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
 
-#ifdef MQTT_HOST
+#ifdef PICAM
 	publish(topic, message, 0);
 #endif
 }

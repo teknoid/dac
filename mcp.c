@@ -102,9 +102,6 @@
 #include "ledstrip.h"
 #endif
 
-#define APLAY_OPTIONS			"-q -D hw:CARD=Device"
-#define APLAY_DIRECTORY 		"/home/hje/sounds/16"
-
 // module chain
 static mcp_module_t *module = NULL;
 
@@ -232,7 +229,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 		ledstrip_blink_red();
 #endif
 
-#ifdef MIXER
+#ifdef APLAY_OPTIONS
 	// play sound
 	if (mcp->notify_sound && !EMPTY(sound) && last > 10) {
 		snprintf(command, 1023, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);

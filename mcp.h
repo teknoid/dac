@@ -24,6 +24,10 @@
 #define WORK			"/work"
 #endif
 
+#ifndef NOTIFY
+#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
+#endif
+
 // register a module in the MCP's execution context
 #define MCP_REGISTER(name, prio, init, stop, loop) \
   static void __attribute__((constructor(102 + prio))) register_##name(void) \
