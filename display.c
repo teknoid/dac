@@ -340,7 +340,7 @@ void display_interactive() {
 			continue; // ignore
 
 		xlog("CONSOLE: distributing key 0x%02x", c);
-#ifdef DAC
+#ifndef DISPLAY_MAIN
 		dac_handle(c);
 #endif
 	}

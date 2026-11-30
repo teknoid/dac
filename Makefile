@@ -17,9 +17,9 @@ COBJS-ANUS 		= mcp.o utils.o $(COD) dac-alsa.o
 COBJS-PIWOLF 	= mcp.o utils.o $(COD) dac-piwolf.o devinput-infrared.o gpio-bcm2835.o
 COBJS-SABRE18 	= mcp.o utils.o $(COD) dac-es9018.o devinput-infrared.o gpio-sunxi.o
 COBJS-SABRE28 	= mcp.o utils.o $(COD) dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o
-COBJS-TRON 		= mcp.o utils.o $(COD) $(COM) $(COS) network.o xmas.o sensors.o i2c.o flamingo.o tasmota.o aqua.o ledstrip.o shutter.o curl.o gpio-dummy.o wifi.o button.o lcd.o dac-alsa.o lib/frozen.o
-COBJS-ODROID 	= mcp.o utils.o        $(COM) $(COS) network.o xmas.o sensors.o i2c.o flamingo.o tasmota.o aqua.o ledstrip.o shutter.o curl.o gpio-dummy.o wifi.o lib/frozen.o
-COBJS-PICAM		= mcp.o utils.o        $(COM)        network.o xmas.o sensors.o i2c.o flamingo.o webcam.o gpio-bcm2835.o lib/frozen.o
+COBJS-TRON 		= mcp.o utils.o $(COD) $(COM) $(COS) network.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o
+COBJS-ODROID 	= mcp.o utils.o        $(COM) $(COS) network.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o
+COBJS-PICAM		= mcp.o utils.o        $(COM)        network.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o
 
 all: $(OBJS)
 	@echo "detected $(UNAME_M) architecture"
@@ -70,12 +70,12 @@ tasmota: clean $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
 	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-simulator: clean $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o lib/frozen.o
-	$(CC) $(CFLAGS) -o simulator $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o tasmota.o sensors.o i2c.o lib/frozen.o -lm
+simulator: clean $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o
+	$(CC) $(CFLAGS) -o simulator $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o -lm
 
 solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-solar: clean $(COS) mcp.o utils.o network.o sensors.o i2c.o curl.o lib/frozen.o
-	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o network.o sensors.o i2c.o curl.o lib/frozen.o -lmodbus -lm -lcurl
+solar: clean $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o
+	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o -lmodbus -lm -lcurl
 
 wifi: CFLAGS += -DWIFI_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
 wifi: clean mcp.o utils.o network.o wifi.o
@@ -86,19 +86,19 @@ flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
 	$(CC) $(CFLAGS) -o flamingo mcp.o utils.o flamingo.o gpio-bcm2835.o
 
 sensors: CFLAGS += -DSENSORS_MAIN -DSTDOUT
-sensors: clean mcp.o utils.o sensors.o i2c.o
-	$(CC) $(CFLAGS) -o sensors mcp.o utils.o sensors.o i2c.o
+sensors: clean mcp.o utils.o sensors.o i2c.o i2c-sensors.o
+	$(CC) $(CFLAGS) -o sensors mcp.o utils.o sensors.o i2c.o i2c-sensors.o
 
+gpio-sunxi: CFLAGS += -DGPIO_MAIN -DSTDOUT
 gpio-sunxi: clean mcp.o utils.o gpio-sunxi.o
-	$(CC) $(CFLAGS) -DGPIO_MAIN -c gpio-sunxi.c
 	$(CC) $(CFLAGS) -o gpio-sunxi mcp.o utils.o gpio-sunxi.o 
 
+gpio-bcm2835: CFLAGS += -DGPIO_MAIN -DSTDOUT
 gpio-bcm2835: clean mcp.o utils.o gpio-bcm2835.o
-	$(CC) $(CFLAGS) -DGPIO_MAIN -c gpio-bcm2835.c
 	$(CC) $(CFLAGS) -o gpio-bcm2835 mcp.o  utils.o gpio-bcm2835.o
 
+display: CFLAGS += -DDISPLAY_MAIN -DSTDOUT
 display: clean mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o
-	$(CC) $(CFLAGS) -DDISPLAY_MAIN -c display.c
 	$(CC) $(CFLAGS) -o display mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o -lncurses -lmenu -lm
 
 switch: clean mcp.o utils.o switch.o gpio-sunxi.o

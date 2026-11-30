@@ -174,7 +174,7 @@ static void ramp_heater(device_t *heater) {
 	heater->power = heater->ramp_in > 0 ? 1 : 0;
 	xdebug("SOLAR switching %s %s", heater->name, heater->power ? "ON" : "OFF");
 
-#ifndef SOLAR_MAIN
+#ifdef TASMOTA
 	tasmota_power(heater->id, heater->r, heater->power);
 #endif
 
@@ -1083,14 +1083,14 @@ static void loop() {
 	sleep(1);
 
 	// ask for initial power states
-#ifndef SOLAR_MAIN
 	for (device_t **dd = DEVICES; *dd; dd++) {
+#ifdef TASMOTA
 		if (DD->adj)
 			tasmota_status_ask(DD->id, 10);
 		else
 			tasmota_power_ask(DD->id, DD->r);
-	}
 #endif
+	}
 
 	// wait for power state responses
 	sleep(1);

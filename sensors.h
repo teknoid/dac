@@ -1,52 +1,10 @@
-#define SENSORS_JSON		"sensors.json"
-
-#define BH1750				"BH1750"
-#define BH1750_ADDR			0x23
-#define BH1750_POWERDOWN	0x00
-#define BH1750_POWERON		0x01
-#define BH1750_RESET		0x07
-#define BH1750_CHM			0x10
-#define BH1750_CHM2			0x11
-#define BH1750_CLM			0x13
-#define BH1750_OTHM			0x20
-#define BH1750_OTHM2		0x21
-#define BH1750_OTLM			0x23
-
-#define BMP085				"BMP085"
-#define BMP085_ADDR			0x77
-#define BMP085_OVERSAMPLE	3
-
-#define BMP280				"BMP280"
-
-#define HTU21				"HTU21"
-
-#define SHT31				"SHT31"
-
+// abstract sensors
 typedef struct sensors_t {
-	// abstract sensors
 	float tin;
 	float tout;
 	float humi;
 	int lumi;
 	int tvoc;
-
-	// BH1750 luminousity
-	uint16_t bh1750_raw;
-	uint16_t bh1750_raw2;
-	uint16_t bh1750_lux;
-	uint16_t bh1750_lux_mean;
-
-	// BMP085 temperature + barometric pressure
-	float bmp085_temp;
-	uint16_t bmp085_temp_raw;
-	float bmp085_baro;
-	uint32_t bmp085_baro_raw;
-
-	// BMP280 temperature + barometric pressure
-	float bmp280_temp;
-	uint16_t bmp280_temp_raw;
-	float bmp280_baro;
-	uint32_t bmp280_baro_raw;
-
 } sensors_t;
+
 extern sensors_t *sensor, *sensor0, *sensor6, *sensor12, *sensor18;
