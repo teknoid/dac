@@ -71,15 +71,9 @@ static int dispatch_notification(struct mqtt_response_publish *p) {
 	const char *message = p->application_message;
 	size_t msize = p->application_message_size;
 
-	char *title = NULL, *text = NULL, *sound = NULL;
-	json_scanf(message, msize, "{title:%Q, text:%Q, sound:%Q}", &title, &text, &sound);
-
-	mcp_notify(title, text, sound, 0);
-
-	free(title);
-	free(text);
-	free(sound);
-
+	char title[64], text[64], sound[64], color = 0;
+	json_scanf(message, msize, "{title:%s, text:%s, sound:%s, color:%c}", &title, &text, &sound, color);
+	mcp_notify(title, text, sound, color);
 	return 0;
 }
 
@@ -99,8 +93,10 @@ static int dispatch_rtl433(struct mqtt_response_publish *p) {
 	if (nexus || prologue || lacrosse || tfa) {
 		json_scanf(message, msize, "{model:%s, id:%d, temperature_C:%f, humidity:%d}", &model, &id, &temp, &humi);
 		xdebug("MQTT-RX RTL433 temp=%.1f°C humi=%d%% id=%d model=%s", temp, humi, id, model);
+#ifdef PICAM
 		sensor->tout = temp;
-		sensor->humi = humi;
+		sensor->hout = humi;
+#endif
 	}
 
 	return 0;

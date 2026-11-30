@@ -98,12 +98,12 @@ static void read_bh1750() {
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_POWERON);
 	msleep(222);
 
-	// continuous high mode (resolution 1lx)
+	// continuous high mode, resolution 1lx
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM);
 	msleep(222);
 	i2c_get_int(i2cfd, BH1750_ADDR, &bh1750_raw);
 
-	// continuous high mode 2 (resolution 0.5lx)
+	// continuous high mode 2, resolution 0.5lx
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM2);
 	msleep(222);
 	i2c_get_int(i2cfd, BH1750_ADDR, &bh1750_raw2);
@@ -148,7 +148,7 @@ static void read_bmp085() {
 	int x2 = ((int) bmp085_cal.mc << 11) / (x1 + bmp085_cal.md);
 	int b5 = x1 + x2;
 	int t = (b5 + 8) >> 4;
-	xdebug("temperature x 100 = %d", t);
+	xdebug("temperature x 10 = %d", t);
 	bmp085_temp = t / 10.0;
 
 	// pressure
@@ -329,10 +329,8 @@ static void loop() {
 		read_bh1750();
 
 		sensor->tin = bmp085_temp;
-		sensor->tout = bmp085_temp;
 		sensor->baro = bmp085_baro;
 		sensor->lumi = bh1750_lux;
-		sensor->tvoc = 0;
 
 		publish_sensors_tasmotalike();
 		publish_sensors();

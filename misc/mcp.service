@@ -15,5 +15,6 @@ ExecStart=/usr/local/bin/mcp
 [Install]
 WantedBy=multi-user.target
 
-# create logfile at statup
+# create logfile on statup
 # echo "f /var/log/mcp.log 0755 hje hje" >/etc/tmpfiles.d/mcp.conf
+# systemd-tmpfiles --create

@@ -37,7 +37,7 @@ static int get_rain(int valve, int hour) {
 			continue; // valve not active for this hour
 
 		int temp_ok = sensor->tout >= a->t;
-		int humi_ok = sensor->humi <= a->h;
+		int humi_ok = sensor->hout <= a->h;
 		int lumi_ok = sensor->lumi >= a->l;
 
 		if (a->l == 0 && a->t == 0) {
@@ -70,8 +70,8 @@ static int get_rain(int valve, int hour) {
 }
 
 static void process(int hour) {
-	xdebug("AQUA sensors temp=%.1f humi=%.1f lumi=%d", sensor->tout, sensor->humi, sensor->lumi);
-	if (sensor->tout > 1000 || sensor->humi > 1000 || sensor->lumi == UINT16_MAX) {
+	xdebug("AQUA sensors temp=%.1f humi=%.1f lumi=%d", sensor->tout, sensor->hout, sensor->lumi);
+	if (sensor->tout > 1000 || sensor->hout > 1000 || sensor->lumi == UINT16_MAX) {
 		xlog("AQUA Warning no sensor data");
 		return;
 	}
