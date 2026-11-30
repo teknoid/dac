@@ -14,7 +14,7 @@
 #include "mcp.h"
 
 #ifndef I2C
-#define I2C						"/dev/i2c-1"
+#define I2C						"/dev/i2c-0"
 #endif
 
 #define JSON_KEY(k)				"\"" k "\""
@@ -354,9 +354,19 @@ static int init() {
 	ZERO(bh1750_lux_means);
 	mean = 0;
 
-	// read BMP085 calibration data
+	// read BMP085 calibration data - block read does not work here
 	ZERO(bmp085_cal);
-	if (!i2c_read_block(i2cfd, BMP085_ADDR, 0xAA, (uint8_t*) &bmp085_cal, 22))
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xAA, (uint16_t*) &bmp085_cal.ac1);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xAC, (uint16_t*) &bmp085_cal.ac2);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xAE, (uint16_t*) &bmp085_cal.ac3);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xB0, &bmp085_cal.ac4);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xB2, &bmp085_cal.ac5);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xB4, &bmp085_cal.ac6);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xB6, (uint16_t*) &bmp085_cal.b1);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xB8, (uint16_t*) &bmp085_cal.b2);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xBA, (uint16_t*) &bmp085_cal.mb);
+	i2c_read_int(i2cfd, BMP085_ADDR, 0xBC, (uint16_t*) &bmp085_cal.mc);
+	if (!i2c_read_int(i2cfd, BMP085_ADDR, 0xBE, (uint16_t*) &bmp085_cal.md))
 		bmp085_cal.ok = 1;
 
 	// read BMP280 calibration data
