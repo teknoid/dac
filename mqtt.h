@@ -1,4 +1,5 @@
 #define TOPIC_NOTIFICATION	"notification"
+#define TOPIC_RTL433		"433"
 #define TOPIC_TASMOTA		"tasmota"
 #define TOPIC_SENSOR		"sensor"
 #define TOPIC_SOLAR			"solar"

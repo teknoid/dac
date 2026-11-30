@@ -55,6 +55,7 @@ static void collect() {
 	if (td) {
 		sensor->tin = td->htu21_temp;
 		sensor->tvoc = td->sgp41_tvoc;
+		sensor->baro = td->bmp280_baro;
 	}
 	tasmota_t *tc = tasmota_get_by_id(CARPORT);
 	if (tc) {
@@ -69,6 +70,7 @@ static void collect() {
 	if (td) {
 		sensor->tin = td->htu21_temp;
 		sensor->tvoc = td->sgp41_tvoc;
+		sensor->baro = td->bmp280_baro;
 	}
 	tasmota_t *tc = tasmota_get_by_id(CARPORT);
 	if (tc) {
@@ -83,14 +85,16 @@ static void collect() {
 	if (t) {
 		sensor->tin = t->bmp085_temp;
 		sensor->tout = t->bmp085_temp;
+		sensor->baro = t->bmp085_baro;
 		sensor->lumi = t->bh1750_lux;
 	}
 #endif
 
+	// TODO collect sensors from RTL433
 }
 
 static void dump(const char *n, sensors_t *s) {
-	xdebug("SENSORS %s tin=%.1f tout=%.1f  humi=%.1f lumi=%d tvoc=%d", n, s->tin, s->tout, s->humi, s->lumi, s->tvoc);
+	xdebug("SENSORS %s tin=%.1f tout=%.1f humi=%.1f baro=%.1f lumi=%d tvoc=%d", n, s->tin, s->tout, s->humi, s->baro, s->lumi, s->tvoc);
 }
 
 static void write_sensors_json() {
@@ -99,11 +103,12 @@ static void write_sensors_json() {
 		return;
 
 	fprintf(fp, "\{");
-	fprintf(fp, JSON_INT("lumi") COMMA, sensor->lumi);
-	fprintf(fp, JSON_INT("tvoc") COMMA, sensor->tvoc);
 	fprintf(fp, JSON_FLOAT("tin") COMMA, sensor->tin);
 	fprintf(fp, JSON_FLOAT("tout") COMMA, sensor->tout);
-	fprintf(fp, JSON_FLOAT("humi"), sensor->humi);
+	fprintf(fp, JSON_FLOAT("humi") COMMA, sensor->humi);
+	fprintf(fp, JSON_FLOAT("baro") COMMA, sensor->baro);
+	fprintf(fp, JSON_INT("lumi") COMMA, sensor->lumi);
+	fprintf(fp, JSON_INT("tvoc"), sensor->tvoc);
 	fprintf(fp, "}");
 	fflush(fp);
 	fclose(fp);
@@ -162,8 +167,9 @@ static int init() {
 	// sensor default values
 	sensor->tin = UINT16_MAX;
 	sensor->tout = UINT16_MAX;
-	sensor->lumi = UINT16_MAX;
 	sensor->humi = UINT16_MAX;
+	sensor->baro = UINT16_MAX;
+	sensor->lumi = UINT16_MAX;
 	sensor->tvoc = UINT16_MAX;
 
 	return 0;

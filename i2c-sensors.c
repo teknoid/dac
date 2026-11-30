@@ -270,13 +270,15 @@ static void publish_sensors_tasmotalike() {
 	snprintf(topic, 64, "tele/%06x/SENSOR", PICAM_SENSORS);
 
 	strcpy(message, "{");
-	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}" COMMA, bh1750_raw);
+	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);
 	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}", bmp085_temp, bmp085_baro);
+	snprintf(value, 64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
+	strncat(message, value, 64);
+	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_raw);
 	strncat(message, value, 64);
 	strcat(message, "}");
 
-#ifdef PICAM
+#ifndef SENSORS_MAIN
 	publish(topic, message, 1);
 #endif
 }
@@ -285,7 +287,7 @@ static void publish_sensor(const char *sensor, const char *name, const char *mes
 	char topic[128];
 	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
 
-#ifdef PICAM
+#ifndef SENSORS_MAIN
 	publish(topic, message, 0);
 #endif
 }
@@ -328,7 +330,9 @@ static void loop() {
 
 		sensor->tin = bmp085_temp;
 		sensor->tout = bmp085_temp;
+		sensor->baro = bmp085_baro;
 		sensor->lumi = bh1750_lux;
+		sensor->tvoc = 0;
 
 		publish_sensors_tasmotalike();
 		publish_sensors();

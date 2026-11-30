@@ -3,6 +3,7 @@ typedef struct sensors_t {
 	float tin;
 	float tout;
 	float humi;
+	float baro;
 	int lumi;
 	int tvoc;
 } sensors_t;

@@ -16,6 +16,7 @@
 
 #include "tasmota.h"
 #include "network.h"
+#include "sensors.h"
 #include "solar.h"
 #include "utils.h"
 #include "mqtt.h"
@@ -82,6 +83,30 @@ static int dispatch_notification(struct mqtt_response_publish *p) {
 	return 0;
 }
 
+static int dispatch_rtl433(struct mqtt_response_publish *p) {
+	const char *message = p->application_message;
+	size_t msize = p->application_message_size;
+
+	float temp = 0;
+	int humi = 0;
+
+	if (starts_with(TOPIC_RTL433 SLASH "Nexus-TH" SLASH, p->topic_name, p->topic_name_size)) {
+		json_scanf(message, msize, "{temperature_C:%f, humidity:%d}", &temp, &humi);
+		xdebug("MQTT-RX RTL433 Nexus temp=%.1f°C humi=%d", temp, humi);
+		sensor->tout = temp;
+		sensor->humi = humi;
+	}
+
+	if (starts_with(TOPIC_RTL433 SLASH "Prologue-TH" SLASH, p->topic_name, p->topic_name_size)) {
+		json_scanf(message, msize, "{temperature_C:%f, humidity:%d}", &temp, &humi);
+		xdebug("MQTT-RX RTL433 Prologue temp=%.1f°C humi=%d", temp, humi);
+		sensor->tout = temp;
+		sensor->humi = humi;
+	}
+
+	return 0;
+}
+
 static int dispatch_network(struct mqtt_response_publish *p) {
 	const char *topic = p->topic_name;
 	uint16_t tsize = p->topic_name_size;
@@ -128,6 +153,10 @@ static int dispatch(struct mqtt_response_publish *p) {
 	// notifications
 	if (starts_with(TOPIC_NOTIFICATION, p->topic_name, p->topic_name_size))
 		return dispatch_notification(p);
+
+	// RTL433
+	if (starts_with(TOPIC_RTL433, p->topic_name, p->topic_name_size))
+		return dispatch_rtl433(p);
 
 	// network
 	if (starts_with(TOPIC_NETWORK, p->topic_name, p->topic_name_size))
@@ -200,6 +229,7 @@ static int init() {
 		return xerr("MQTT-RX %s\n", mqtt_error_str(client->error));
 
 	mqtt_subscribe(client, TOPIC_NOTIFICATION, 0);
+	mqtt_subscribe(client, TOPIC_RTL433"/#", 0);
 	mqtt_subscribe(client, TOPIC_SENSOR"/#", 0);
 	mqtt_subscribe(client, TOPIC_NETWORK"/#", 0);
 	mqtt_subscribe(client, TOPIC_SOLAR"/#", 0);
