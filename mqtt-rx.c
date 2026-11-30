@@ -87,19 +87,18 @@ static int dispatch_rtl433(struct mqtt_response_publish *p) {
 	const char *message = p->application_message;
 	size_t msize = p->application_message_size;
 
-	float temp = 0;
-	int humi = 0;
+	char model[32];
+	int id = 0, humi = 0;
+	float temp = 0.0;
 
-	if (starts_with(TOPIC_RTL433 SLASH "Nexus-TH" SLASH, p->topic_name, p->topic_name_size)) {
-		json_scanf(message, msize, "{temperature_C:%f, humidity:%d}", &temp, &humi);
-		xdebug("MQTT-RX RTL433 Nexus temp=%.1f°C humi=%d", temp, humi);
-		sensor->tout = temp;
-		sensor->humi = humi;
-	}
+	int nexus = starts_with(TOPIC_RTL433 SLASH "Nexus-TH", p->topic_name, p->topic_name_size);
+	int prologue = starts_with(TOPIC_RTL433 SLASH "Prologue-TH", p->topic_name, p->topic_name_size);
+	int lacrosse = starts_with(TOPIC_RTL433 SLASH "LaCrosse-TX141THBv2", p->topic_name, p->topic_name_size);
+	int tfa = starts_with(TOPIC_RTL433 SLASH "TFA-303221", p->topic_name, p->topic_name_size);
 
-	if (starts_with(TOPIC_RTL433 SLASH "Prologue-TH" SLASH, p->topic_name, p->topic_name_size)) {
-		json_scanf(message, msize, "{temperature_C:%f, humidity:%d}", &temp, &humi);
-		xdebug("MQTT-RX RTL433 Prologue temp=%.1f°C humi=%d", temp, humi);
+	if (nexus || prologue || lacrosse || tfa) {
+		json_scanf(message, msize, "{model:%s, id:%d, temperature_C:%f, humidity:%d}", &model, &id, &temp, &humi);
+		xdebug("MQTT-RX RTL433 temp=%.1f°C humi=%d%% id=%d model=%s", temp, humi, id, model);
 		sensor->tout = temp;
 		sensor->humi = humi;
 	}
