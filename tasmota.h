@@ -32,29 +32,20 @@ struct _tasmota {
 	unsigned int position;
 	unsigned int timer;
 
-	// synchronize with struct sensors_t in sensors.h
-
 	// DS18B20 temperature sensor
 	uint32_t ds18b20_id;
 	float ds18b20_temp;
 
 	// BH1750 luminousity
-	uint16_t bh1750_raw;
-	uint16_t bh1750_raw2;
 	uint16_t bh1750_lux;
-	uint16_t bh1750_lux_mean;
 
 	// BMP085 temperature + barometric pressure
 	float bmp085_temp;
-	uint16_t bmp085_temp_raw;
 	float bmp085_baro;
-	uint32_t bmp085_baro_raw;
 
 	// BMP280 temperature + barometric pressure
 	float bmp280_temp;
-	uint16_t bmp280_temp_raw;
 	float bmp280_baro;
-	uint32_t bmp280_baro_raw;
 
 	// SHT31 temperature + humidity
 	float sht31_humi;

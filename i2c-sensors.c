@@ -80,7 +80,7 @@ typedef struct t_bmp280_cal {
 static t_bmp280_cal bmp280_cal;
 
 // BH1750 luminousity
-static uint16_t bh1750_raw, bh1750_raw2, bh1750_lux, bh1750_lux_mean, bh1750_lux_means[MEAN], mean;
+static uint16_t bh1750_raw, bh1750_lux;
 
 // BMP085 temperature + barometric pressure
 static float bmp085_temp, bmp085_baro;
@@ -95,37 +95,39 @@ static int i2cfd = 0;
 
 // https://forums.raspberrypi.com/viewtopic.php?t=38023
 static void read_bh1750() {
+	uint16_t raw, hires, lores;
+
 	// powerup
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_POWERON);
 	msleep(222);
 
-	// continuous high mode, resolution 1lx
-	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM);
-	msleep(222);
-	i2c_get_int(i2cfd, BH1750_ADDR, &bh1750_raw);
-
-	// continuous high mode 2, resolution 0.5lx
+	// test high resolution mode 0.5lx
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM2);
 	msleep(222);
-	i2c_get_int(i2cfd, BH1750_ADDR, &bh1750_raw2);
+	i2c_get_int(i2cfd, BH1750_ADDR, &hires);
+	xdebug("I2C-SENSORS BH1750 hires=%d lux=%.1f", hires, hires / 2.4);
 
-	// sleep
+	// test low resolution mode 1lx
+	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM);
+	msleep(222);
+	i2c_get_int(i2cfd, BH1750_ADDR, &lores);
+	xdebug("I2C-SENSORS BH1750 lores=%d lux=%.1f", lores, lores / 1.2);
+
+	i2c_put(i2cfd, BH1750_ADDR, hires < UINT16_MAX ? BH1750_CHM2 : BH1750_CHM);
+	unsigned long sum = 0;
+	for (int i = 0; i < MEAN; i++) {
+		msleep(333);
+		i2c_get_int(i2cfd, BH1750_ADDR, &raw);
+		sum += raw;
+	}
+
+	// powerdown
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_POWERDOWN);
 
-	if (bh1750_raw2 == UINT16_MAX)
-		bh1750_lux = bh1750_raw / 1.2;
-	else
-		bh1750_lux = bh1750_raw2 / 2.4;
-
-	bh1750_lux_means[mean++] = bh1750_lux;
-	if (mean == MEAN)
-		mean = 0;
-
-	unsigned long sum = 0;
-	for (int i = 0; i < MEAN; i++)
-		sum += bh1750_lux_means[i];
-
-	bh1750_lux_mean = sum / MEAN;
+	// calculate average
+	bh1750_raw = sum / MEAN;
+	bh1750_lux = hires < UINT16_MAX ? (bh1750_raw / 2.4) : (bh1750_raw / 1.2);
+	xdebug("I2C-SENSORS BH1750 raw=%d lux=%d", bh1750_raw, bh1750_lux);
 }
 
 // https://forums.raspberrypi.com/viewtopic.php?t=16968
@@ -149,7 +151,7 @@ static void read_bmp085() {
 	int x2 = ((int) bmp085_cal.mc << 11) / (x1 + bmp085_cal.md);
 	int b5 = x1 + x2;
 	int t = (b5 + 8) >> 4;
-	xdebug("temperature x 10 = %d", t);
+	xdebug("I2C-SENSORS BMP085 temperature x 10 = %d", t);
 	bmp085_temp = t / 10.0;
 
 	// pressure
@@ -177,8 +179,11 @@ static void read_bmp085() {
 	x1 = (x1 * 3038) >> 16;
 	x2 = (-7357 * p) >> 16;
 	p += (x1 + x2 + 3791) >> 4;
-	xdebug("pressure x 100 = %d", p);
+	xdebug("I2C-SENSORS BMP085 pressure x 100 = %d", p);
 	bmp085_baro = p / 100.0;
+
+	xdebug("I2C-SENSORS BMP085 temp=%d baro=%d (raw)", bmp085_temp_raw, bmp085_baro_raw);
+	xdebug("I2C-SENSORS BMP085 temp=%0.1f°C baro=%0.1fhPa", bmp085_temp, bmp085_baro);
 }
 
 static void read_bmp280() {
@@ -217,7 +222,7 @@ static void read_bmp280() {
 	t2 = (((((bmp280_temp_raw >> 4) - bmp280_cal.dig_t1) * ((bmp280_temp_raw >> 4) - bmp280_cal.dig_t1)) >> 12) * bmp280_cal.dig_t3) >> 14;
 	t_fine = t1 + t2;
 	t = (t_fine * 5 + 128) >> 8;
-	xdebug("temperature x 100 = %d", t);
+	xdebug("I2C-SENSORS BMP280 temperature x 100 = %d", t);
 	bmp280_temp = t / 100.0;
 
 	// compute the pressure
@@ -235,8 +240,11 @@ static void read_bmp280() {
 		p2 = (bmp280_cal.dig_p8 * p) >> 19;
 		p = ((p + p1 + p2) >> 8) + ((bmp280_cal.dig_p7) << 4);
 	}
-	xdebug("pressure x 256 x 100 = %d", p);
+	xdebug("I2C-SENSORS BMP280 pressure x 256 x 100 = %d", p);
 	bmp280_baro = p / 256.0 / 100.0;
+
+	xdebug("I2C-SENSORS BMP280 temp=%d baro=%d (raw)", bmp280_temp_raw, bmp280_baro_raw);
+	xdebug("I2C-SENSORS BMP280 temp=%0.1f°C baro=%0.1fhPa", bmp280_temp, bmp280_baro);
 }
 
 // tasmota style: tele/xxyyzz/SENSOR :: {json}
@@ -255,7 +263,7 @@ static void publish_sensors() {
 	strncat(message, value, 64);
 	strcat(message, "}");
 
-#ifndef SENSORS_MAIN
+#ifdef PICAM
 	publish(topic, message, 1);
 #endif
 }
@@ -265,7 +273,7 @@ static void publish_sensor(const char *sensor, const char *name, const char *mes
 	char topic[128];
 	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
 
-#ifndef SENSORS_MAIN
+#ifdef PICAM
 	publish(topic, message, 0);
 #endif
 }
@@ -275,9 +283,6 @@ static void publish_sensors_single() {
 
 	snprintf(cvalue, 6, "%u", bh1750_raw);
 	publish_sensor(BH1750, "lum_raw", cvalue);
-
-	snprintf(cvalue, 6, "%u", bh1750_raw2);
-	publish_sensor(BH1750, "lum_raw2", cvalue);
 
 	snprintf(cvalue, 6, "%u", bh1750_lux);
 	publish_sensor(BH1750, "lum_lux", cvalue);
@@ -300,9 +305,6 @@ static void write_sensors_sysfslike() {
 
 	snprintf(cvalue, 6, "%u", bh1750_raw);
 	create_sysfslike(RAM, "lum_raw", cvalue, "%s", BH1750);
-
-	snprintf(cvalue, 6, "%u", bh1750_raw2);
-	create_sysfslike(RAM, "lum_raw2", cvalue, "%s", BH1750);
 
 	snprintf(cvalue, 6, "%u", bh1750_lux);
 	create_sysfslike(RAM, "lum_lux", cvalue, "%s", BH1750);
@@ -331,10 +333,6 @@ static void loop() {
 		read_bmp280();
 		read_bh1750();
 
-		sensor->tin = bmp085_temp;
-		sensor->baro = bmp085_baro;
-		sensor->lumi = bh1750_lux;
-
 		publish_sensors();
 
 		if (PUBLISH_SINGLE)
@@ -342,6 +340,12 @@ static void loop() {
 
 		if (WRITE_SYSFSLIKE)
 			write_sensors_sysfslike();
+
+#ifdef PICAM
+		sensor->tin = bmp085_temp;
+		sensor->baro = bmp085_baro;
+		sensor->lumi = bh1750_lux;
+#endif
 
 		sleep(60);
 	}
@@ -351,11 +355,7 @@ static int init() {
 	i2cfd = open(I2C, O_RDWR);
 	if (i2cfd < 0)
 		return xerr("I2C BUS error");
-	xlog("opened I2C device %s as %d", I2C, i2cfd);
-
-	// clear average value buffer
-	ZERO(bh1750_lux_means);
-	mean = 0;
+	xlog("I2C-SENSORS opened I2C device %s as %d", I2C, i2cfd);
 
 	// read BMP085 calibration data - block read does not work here
 	ZERO(bmp085_cal);
@@ -378,7 +378,7 @@ static int init() {
 		bmp280_cal.ok = 1;
 
 	// sensor default values
-	bh1750_lux = bh1750_lux_mean = UINT16_MAX;
+	bh1750_lux = UINT16_MAX;
 	bmp085_temp = bmp085_baro = UINT16_MAX;
 	bmp280_temp = bmp280_baro = UINT16_MAX;
 
@@ -389,40 +389,5 @@ static void stop() {
 	if (i2cfd > 0)
 		close(i2cfd);
 }
-
-int sensor_main(int argc, char **argv) {
-	mcp_init();
-	mcp_loop();
-	sleep(1);
-
-	while (1) {
-		xlog(BH1750" raw  %d", bh1750_raw);
-		xlog(BH1750" raw2 %d", bh1750_raw2);
-		xlog(BH1750" lux  %d lx", bh1750_lux);
-
-		xlog(BMP085" temp %d (raw)", bmp085_temp_raw);
-		xlog(BMP085" baro %d (raw)", bmp085_baro_raw);
-
-		xlog(BMP085" temp %0.1f °C", bmp085_temp);
-		xlog(BMP085" baro %0.1f hPa", bmp085_baro);
-
-		xlog(BMP280" temp %d (raw)", bmp280_temp_raw);
-		xlog(BMP280" baro %d (raw)", bmp280_baro_raw);
-
-		xlog(BMP280" temp %0.1f °C", bmp280_temp);
-		xlog(BMP280" baro %0.1f hPa", bmp280_baro);
-
-		sleep(10);
-	}
-
-	mcp_stop();
-	return 0;
-}
-
-#ifdef SENSORS_MAIN
-int main(int argc, char **argv) {
-	return sensor_main(argc, argv);
-}
-#endif
 
 MCP_REGISTER(sensors_i2c, 5, &init, &stop, &loop);

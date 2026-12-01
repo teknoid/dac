@@ -85,9 +85,9 @@ flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
 	$(CC) $(CFLAGS) -o flamingo mcp.o utils.o flamingo.o gpio-bcm2835.o
 
-sensors-i2c: CFLAGS += -DSENSORS_MAIN -DSTDOUT
-sensors-i2c: clean mcp.o utils.o sensors.o i2c.o i2c-sensors.o
-	$(CC) $(CFLAGS) -o sensors mcp.o utils.o sensors.o i2c.o i2c-sensors.o
+sensors-i2c: CFLAGS += -DMCP -DSTDOUT -DDEBUG
+sensors-i2c: clean mcp.o utils.o i2c.o i2c-sensors.o
+	$(CC) $(CFLAGS) -o sensors mcp.o utils.o i2c.o i2c-sensors.o
 
 sensors-433: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
 sensors-433: clean $(COM) mcp.o utils.o sensors.o network.o lib/frozen.o

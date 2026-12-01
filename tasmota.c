@@ -307,7 +307,7 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 	if (bh1750 != NULL) {
 		json_scanf(bh1750, strlen(bh1750), "{Illuminance:%d}", &t->bh1750_lux);
 		free(bh1750);
-		xdebug("TASMOTA sensor BH1750 %d lux, %d lux mean", t->bh1750_lux, t->bh1750_lux_mean);
+		xdebug("TASMOTA sensor BH1750 %d lux", t->bh1750_lux);
 	}
 
 	if (bmp280 != NULL) {
