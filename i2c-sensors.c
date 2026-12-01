@@ -25,6 +25,7 @@
 #define MEAN					10
 #define BUFSIZE					256
 #define WRITE_SYSFSLIKE			0
+#define PUBLISH_SINGLE			0
 
 #define BMP280					"BMP280"
 #define BMP280_ADDR				0x76
@@ -238,6 +239,62 @@ static void read_bmp280() {
 	bmp280_baro = p / 256.0 / 100.0;
 }
 
+// tasmota style: tele/xxyyzz/SENSOR :: {json}
+static void publish_sensors() {
+	char topic[64], message[BUFSIZE], value[64];
+
+	// TODO generate id from name or mac address
+	snprintf(topic, 64, "tele/%06x/SENSOR", PICAM_SENSORS);
+
+	strcpy(message, "{");
+	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);
+	strncat(message, value, 64);
+	snprintf(value, 64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
+	strncat(message, value, 64);
+	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_raw);
+	strncat(message, value, 64);
+	strcat(message, "}");
+
+#ifndef SENSORS_MAIN
+	publish(topic, message, 1);
+#endif
+}
+
+// single mode: hostname/SENSOR/name :: value
+static void publish_sensor(const char *sensor, const char *name, const char *message) {
+	char topic[128];
+	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
+
+#ifndef SENSORS_MAIN
+	publish(topic, message, 0);
+#endif
+}
+
+static void publish_sensors_single() {
+	char cvalue[8];
+
+	snprintf(cvalue, 6, "%u", bh1750_raw);
+	publish_sensor(BH1750, "lum_raw", cvalue);
+
+	snprintf(cvalue, 6, "%u", bh1750_raw2);
+	publish_sensor(BH1750, "lum_raw2", cvalue);
+
+	snprintf(cvalue, 6, "%u", bh1750_lux);
+	publish_sensor(BH1750, "lum_lux", cvalue);
+
+	snprintf(cvalue, 5, "%0.1f", bmp085_temp);
+	publish_sensor(BMP085, "temp", cvalue);
+
+	snprintf(cvalue, 8, "%0.1f", bmp085_baro);
+	publish_sensor(BMP085, "baro", cvalue);
+
+	snprintf(cvalue, 5, "%0.1f", bmp280_temp);
+	publish_sensor(BMP280, "temp", cvalue);
+
+	snprintf(cvalue, 8, "%0.1f", bmp280_baro);
+	publish_sensor(BMP280, "baro", cvalue);
+}
+
 static void write_sensors_sysfslike() {
 	char cvalue[8];
 
@@ -263,60 +320,6 @@ static void write_sensors_sysfslike() {
 	create_sysfslike(RAM, "baro", cvalue, "%s", BMP280);
 }
 
-static void publish_sensors_tasmotalike() {
-	char topic[64], message[BUFSIZE], value[64];
-
-	// TODO generate id from name or mac address
-	snprintf(topic, 64, "tele/%06x/SENSOR", PICAM_SENSORS);
-
-	strcpy(message, "{");
-	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);
-	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
-	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_raw);
-	strncat(message, value, 64);
-	strcat(message, "}");
-
-#ifndef SENSORS_MAIN
-	publish(topic, message, 1);
-#endif
-}
-
-static void publish_sensor(const char *sensor, const char *name, const char *message) {
-	char topic[128];
-	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
-
-#ifndef SENSORS_MAIN
-	publish(topic, message, 0);
-#endif
-}
-
-static void publish_sensors() {
-	char cvalue[8];
-
-	snprintf(cvalue, 6, "%u", bh1750_raw);
-	publish_sensor(BH1750, "lum_raw", cvalue);
-
-	snprintf(cvalue, 6, "%u", bh1750_raw2);
-	publish_sensor(BH1750, "lum_raw2", cvalue);
-
-	snprintf(cvalue, 6, "%u", bh1750_lux);
-	publish_sensor(BH1750, "lum_lux", cvalue);
-
-	snprintf(cvalue, 5, "%0.1f", bmp085_temp);
-	publish_sensor(BMP085, "temp", cvalue);
-
-	snprintf(cvalue, 8, "%0.1f", bmp085_baro);
-	publish_sensor(BMP085, "baro", cvalue);
-
-	snprintf(cvalue, 5, "%0.1f", bmp280_temp);
-	publish_sensor(BMP280, "temp", cvalue);
-
-	snprintf(cvalue, 8, "%0.1f", bmp280_baro);
-	publish_sensor(BMP280, "baro", cvalue);
-}
-
 static void loop() {
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
 		xlog("Error setting pthread_setcancelstate");
@@ -332,8 +335,10 @@ static void loop() {
 		sensor->baro = bmp085_baro;
 		sensor->lumi = bh1750_lux;
 
-		publish_sensors_tasmotalike();
 		publish_sensors();
+
+		if (PUBLISH_SINGLE)
+			publish_sensors_single();
 
 		if (WRITE_SYSFSLIKE)
 			write_sensors_sysfslike();
