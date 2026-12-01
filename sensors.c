@@ -106,8 +106,8 @@ static void loop() {
 		return;
 	}
 
-	// wait for tasmota discovery
-	sleep(1);
+	// wait for tasmota discovery and i2c sensors
+	sleep(5);
 
 	while (1) {
 		LOCALTIME
