@@ -162,6 +162,9 @@ static void xmas() {
 		return;
 	}
 
+	// wait for sensors
+	sleep(5);
+
 	while (1) {
 		LOCALTIME
 

@@ -25,25 +25,25 @@ static int webcam_on;
 static void webcam_start() {
 	system(WEBCAM_START);
 	webcam_on = 1;
-	xlog("executed %s", WEBCAM_START);
+	xlog("WEBCAM executed %s", WEBCAM_START);
 }
 
 static void start_reset() {
 	system(WEBCAM_START_RESET);
 	webcam_on = 1;
-	xlog("executed %s", WEBCAM_START_RESET);
+	xlog("WEBCAM executed %s", WEBCAM_START_RESET);
 }
 
 static void webcam_stop() {
 	system(WEBCAM_STOP);
 	webcam_on = 0;
-	xlog("executed %s", WEBCAM_STOP);
+	xlog("WEBCAM executed %s", WEBCAM_STOP);
 }
 
 static void stop_timelapse() {
 	system(WEBCAM_STOP_TIMELAPSE);
 	webcam_on = 0;
-	xlog("executed %s", WEBCAM_STOP_TIMELAPSE);
+	xlog("WEBCAM executed %s", WEBCAM_STOP_TIMELAPSE);
 }
 
 static void webcam() {
@@ -70,7 +70,7 @@ static void webcam() {
 			// evening and on --> check if need to switch off
 			// xlog("awaiting WEBCAM_SUNDOWN at %i", value);
 			if (sensor->lumi < WEBCAM_SUNDOWN) {
-				xlog("reached WEBCAM_SUNDOWN at bh1750_raw2=%d", sensor->lumi);
+				xlog("WEBCAM reached SUNDOWN at %d lux", sensor->lumi);
 				stop_timelapse();
 			}
 		}
@@ -79,7 +79,7 @@ static void webcam() {
 			// morning and off --> check if need to switch on
 			// xlog("awaiting WEBCAM_SUNRISE at %i", value);
 			if (sensor->lumi > WEBCAM_SUNRISE) {
-				xlog("reached WEBCAM_SUNRISE at bh1750_raw2=%d", sensor->lumi);
+				xlog("WEBCAM reached SUNRISE at %d lux", sensor->lumi);
 				start_reset();
 			}
 		}

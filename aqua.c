@@ -98,6 +98,9 @@ static void loop() {
 		return;
 	}
 
+	// wait for sensors
+	sleep(5);
+
 	// the AQUA main loop
 	while (1) {
 		LOCALTIME
