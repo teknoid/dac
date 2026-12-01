@@ -106,10 +106,9 @@
 #define PSTATE_SEC_LAST5		(&pstate_seconds[now->tm_sec > 4 ? now->tm_sec - 5 : (now->tm_sec - 5 + 60)])
 
 // stable / unstable
-#define PSTATE_3S_STABLE		( (PSTATE_SEC_LAST1->flags & FLAG_STABLE) &&  (PSTATE_SEC_LAST2->flags & FLAG_STABLE) &&  (PSTATE_SEC_LAST3->flags & FLAG_STABLE))
-#define PSTATE_3S_UNSTABLE		(!(PSTATE_SEC_LAST1->flags & FLAG_STABLE) && !(PSTATE_SEC_LAST2->flags & FLAG_STABLE) && !(PSTATE_SEC_LAST3->flags & FLAG_STABLE))
-#define GSTATE_3M_STABLE		( (GSTATE_MIN_LAST1->flags & FLAG_STABLE) &&  (GSTATE_MIN_LAST2->flags & FLAG_STABLE) &&  (GSTATE_MIN_LAST3->flags & FLAG_STABLE))
-#define GSTATE_3M_UNSTABLE		(!(GSTATE_MIN_LAST1->flags & FLAG_STABLE) && !(GSTATE_MIN_LAST2->flags & FLAG_STABLE) && !(GSTATE_MIN_LAST3->flags & FLAG_STABLE))
+#define PSTATE_3S_INVALID		( (PSTATE_SEC_LAST1->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST2->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST3->flags & FLAG_INVALID))
+#define GSTATE_3M_STABLE		( (GSTATE_MIN_LAST1->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST2->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST3->flags & FLAG_STABLE))
+#define GSTATE_3M_UNSTABLE		(!(GSTATE_MIN_LAST1->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST2->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST3->flags & FLAG_STABLE))
 
 // local counter / gstate / pstate / params / statistics memory
 static counter_t counters[11];
@@ -299,8 +298,6 @@ static void print_pstate() {
 		xlogl_int(line, "Target", pstate->target);
 		xlogl_int(line, "ΔTL", pstate->dtl);
 		xlogl_int_noise(line, NOISE10, 0, "Ramp", pstate->ramp);
-		snprintf(value, 10, PSTATE_3S_STABLE ? " -" : PSTATE_3S_UNSTABLE ? " ~" : "  ");
-		strcat(line, value);
 	}
 	xlogl_end(line, strlen(line), 0);
 }
@@ -391,8 +388,6 @@ static void calculate_gstate_offline() {
 		gstate->flags |= FLAG_STABLE;
 		xdebug("SOLAR set gstate FLAG_STABLE");
 	}
-	if (GSTATE_3M_STABLE)
-		gstate->flags |= FLAG_STABLE_3M;
 
 	// akku discharge limit
 	// TODO if / else nochmal überdenken
@@ -592,6 +587,12 @@ static void calculate_gstate() {
 
 static void calculate_pstate_ramp() {
 	char line[LINEBUF], value[32];
+
+	// suppress ramp when INVALID flag was set in last 3 seconds
+	if (PSTATE_3S_INVALID) {
+		xlog("SOLAR suppress ramp PSTATE_3S_INVALID grid=%d avg=%d", pstate->grid, avgss->grid);
+		return;
+	}
 
 	// always ramp down on akku discharge
 	if (PSTATE_AKKU_DCHARGE) {
@@ -814,10 +815,6 @@ static void calculate_pstate_online() {
 		pstate->flags |= FLAG_STABLE;
 		xdebug("SOLAR set pstate FLAG_STABLE");
 	}
-
-	// stable over 3 seconds
-	if (PSTATE_3S_STABLE)
-		pstate->flags |= FLAG_STABLE_3S;
 
 	// emergency shutdown: average/current grid download or akku discharge (but not when akku is charging)
 	int egrid = pstate->grid > EMERGENCY || (pstate->grid > NOISE20 && avgss->grid > EMERGENCY_AVG);

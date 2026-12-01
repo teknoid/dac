@@ -29,7 +29,6 @@
 #define FLAG_AKKU_DCHARGE		(1 << 10)
 
 // gstate flags
-#define FLAG_STABLE_3M			(1 << 7)
 #define FLAG_HEATING			(1 << 4)
 #define FLAG_CHARGE_AKKU		(1 << 3)
 #define FLAG_PRIO_AKKU			(1 << 2)
@@ -41,7 +40,6 @@
 #define GSTATE_PRIO_AKKU		(gstate->flags & FLAG_PRIO_AKKU)
 #define GSTATE_CHARGE_AKKU		(gstate->flags & FLAG_CHARGE_AKKU)
 #define GSTATE_HEATING			(gstate->flags & FLAG_HEATING)
-#define GSTATE_STABLE_3M		(gstate->flags & FLAG_STABLE_3M)
 #define GSTATE_AKKU_DCHARGE		(gstate->flags & FLAG_AKKU_DCHARGE)
 #define GSTATE_GRID_DLOAD		(gstate->flags & FLAG_GRID_DLOAD)
 #define GSTATE_GRID_ULOAD		(gstate->flags & FLAG_GRID_ULOAD)
@@ -50,7 +48,6 @@
 #define GSTATE_STABLE			(gstate->flags & FLAG_STABLE)
 
 // pstate flags
-#define FLAG_STABLE_3S			(1 << 7)
 #define FLAG_GRISE				(1 << 4)
 #define FLAG_GFALL				(1 << 3)
 #define FLAG_EMERGENCY			(1 << 2)
@@ -62,7 +59,6 @@
 #define PSTATE_EMERGENCY		(pstate->flags & FLAG_EMERGENCY)
 #define PSTATE_GFALL			(pstate->flags & FLAG_GFALL)
 #define PSTATE_GRISE			(pstate->flags & FLAG_GRISE)
-#define PSTATE_STABLE_3S		(pstate->flags & FLAG_STABLE_3S)
 #define PSTATE_AKKU_DCHARGE		(pstate->flags & FLAG_AKKU_DCHARGE)
 #define PSTATE_GRID_DLOAD		(pstate->flags & FLAG_GRID_DLOAD)
 #define PSTATE_GRID_ULOAD		(pstate->flags & FLAG_GRID_ULOAD)
