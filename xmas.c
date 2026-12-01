@@ -27,7 +27,7 @@
 // TODO define channel status for each remote control unit
 static char channel_status[128];
 
-static int power = -1;
+static int state;
 
 void xmas_on() {
 	for (int i = 0; i < ARRAY_SIZE(devices); i++) {
@@ -74,31 +74,31 @@ static void xmas_off_flamingo(const xmas_timing_t *timing) {
 }
 
 static void on_sundown(const xmas_timing_t *timing) {
-	xlog("XMAS reached SUNDOWN at %d", sensor->lumi);
+	xlog("XMAS reached SUNDOWN at %d lux", sensor->lumi);
 	xmas_on();
 	xmas_on_flamingo(timing);
-	power = 1;
+	state = 1;
 }
 
 static void on_morning(const xmas_timing_t *timing) {
 	xlog("XMAS reached ON time frame");
 	xmas_on();
 	xmas_on_flamingo(timing);
-	power = 1;
+	state = 1;
 }
 
 static void off_sunrise(const xmas_timing_t *timing) {
-	xlog("XMAS reached SUNRISE at %d", sensor->lumi);
+	xlog("XMAS reached SUNRISE at %d lux", sensor->lumi);
 	xmas_off();
 	xmas_off_flamingo(timing);
-	power = 0;
+	state = 0;
 }
 
 static void off_evening(const xmas_timing_t *timing) {
 	xlog("XMAS reached OFF time frame");
 	xmas_off();
 	xmas_off_flamingo(timing);
-	power = 0;
+	state = 0;
 }
 
 static void process(int h, int m, const xmas_timing_t *timing) {
@@ -116,7 +116,7 @@ static void process(int h, int m, const xmas_timing_t *timing) {
 		// ON time frame
 
 		// already on
-		if (power == 1)
+		if (state == 1)
 			return;
 
 		if (afternoon) {
@@ -134,7 +134,7 @@ static void process(int h, int m, const xmas_timing_t *timing) {
 		// OFF time frame
 
 		// already off
-		if (power == 0)
+		if (state == 0)
 			return;
 
 		if (!afternoon)
@@ -150,7 +150,7 @@ static void process(int h, int m, const xmas_timing_t *timing) {
 	}
 }
 
-static void xmas() {
+static void loop() {
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
 		xlog("XMAS Error setting pthread_setcancelstate");
 		return;
@@ -161,9 +161,6 @@ static void xmas() {
 		xlog("XMAS Error elevating realtime");
 		return;
 	}
-
-	// wait for sensors
-	sleep(5);
 
 	while (1) {
 		LOCALTIME
@@ -186,10 +183,11 @@ static void xmas() {
 }
 
 static int init() {
+	state = -1;
 	return 0;
 }
 
 static void stop() {
 }
 
-MCP_REGISTER(xmas, 6, &init, &stop, &xmas);
+MCP_REGISTER(xmas, 6, &init, &stop, &loop);

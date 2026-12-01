@@ -47,11 +47,11 @@
 // static const int overflow_mode = LCD_OFLOW_SCROLL;
 static const int overflow_mode = LCD_OFLOW_ALTERN;
 
-static int i2cfd;
-
 static char text1[TEXTSIZE], text2[TEXTSIZE];
 static int new_text = 0;
 static int backlight;
+
+static int i2cfd;
 
 //-	Write nibble to display with pulse of enable bit
 static void lcd_write(uint8_t value) {
@@ -255,7 +255,8 @@ static void lcd() {
 
 static int init() {
 	if ((i2cfd = open(I2C, O_RDWR)) < 0)
-		return xerr("error opening  %s", I2C);
+		return xerr("LCD error opening  %s", I2C);
+	xlog("LCD opened I2C device %s as %d", I2C, i2cfd);
 
 	lcd_write(CMD_D1 | CMD_D0);	//-	Set interface to 8-bit
 	msleep(5);					//-	Wait for more than 4.1ms

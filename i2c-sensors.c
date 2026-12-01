@@ -91,30 +91,37 @@ static uint32_t bmp085_baro_raw;
 static float bmp280_temp, bmp280_baro;
 static int32_t bmp280_temp_raw, bmp280_baro_raw;
 
-static int i2cfd = 0;
+static int i2cfd;
 
 // https://forums.raspberrypi.com/viewtopic.php?t=38023
 static void read_bh1750() {
-	uint16_t raw, hires, lores;
+	uint16_t raw = 0, lores = 0, hires1 = 0, hires2 = 0;
+	uint32_t sum = 0;
 
 	// powerup
 	i2c_put(i2cfd, BH1750_ADDR, BH1750_POWERON);
-	msleep(222);
+	msleep(111);
 
-	// test high resolution mode 0.5lx
-	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM2);
-	msleep(222);
-	i2c_get_int(i2cfd, BH1750_ADDR, &hires);
-	xdebug("I2C-SENSORS BH1750 hires=%d lux=%.1f", hires, hires / 2.4);
-
-	// test low resolution mode 1lx
-	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM);
-	msleep(222);
+	// test low resolution mode 4lx, 16ms
+	i2c_put(i2cfd, BH1750_ADDR, BH1750_CLM);
+	msleep(33);
 	i2c_get_int(i2cfd, BH1750_ADDR, &lores);
 	xdebug("I2C-SENSORS BH1750 lores=%d lux=%.1f", lores, lores / 1.2);
 
-	i2c_put(i2cfd, BH1750_ADDR, hires < UINT16_MAX ? BH1750_CHM2 : BH1750_CHM);
-	unsigned long sum = 0;
+	// test high resolution mode 1lx, 120ms
+	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM);
+	msleep(222);
+	i2c_get_int(i2cfd, BH1750_ADDR, &hires1);
+	xdebug("I2C-SENSORS BH1750 hires1=%d lux=%.1f", hires1, hires1 / 1.2);
+
+	// test high resolution mode 0.5lx, 120ms
+	i2c_put(i2cfd, BH1750_ADDR, BH1750_CHM2);
+	msleep(222);
+	i2c_get_int(i2cfd, BH1750_ADDR, &hires2);
+	xdebug("I2C-SENSORS BH1750 hires2=%d lux=%.1f", hires2, hires2 / 2.4);
+
+	// use highres1 mode if we have integer overflow in highres2 mode
+	i2c_put(i2cfd, BH1750_ADDR, hires2 < UINT16_MAX ? BH1750_CHM2 : BH1750_CHM);
 	for (int i = 0; i < MEAN; i++) {
 		msleep(333);
 		i2c_get_int(i2cfd, BH1750_ADDR, &raw);
@@ -126,7 +133,9 @@ static void read_bh1750() {
 
 	// calculate average
 	bh1750_raw = sum / MEAN;
-	bh1750_lux = hires < UINT16_MAX ? (bh1750_raw / 2.4) : (bh1750_raw / 1.2);
+	bh1750_lux = hires2 < UINT16_MAX ? (bh1750_raw / 2.4) : (bh1750_raw / 1.2);
+	if (!bh1750_lux)
+		bh1750_lux = bh1750_raw; // stretch
 	xdebug("I2C-SENSORS BH1750 raw=%d lux=%d", bh1750_raw, bh1750_lux);
 }
 
@@ -259,7 +268,7 @@ static void publish_sensors() {
 	strncat(message, value, 64);
 	snprintf(value, 64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
 	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_raw);
+	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_lux);
 	strncat(message, value, 64);
 	strcat(message, "}");
 
@@ -352,9 +361,8 @@ static void loop() {
 }
 
 static int init() {
-	i2cfd = open(I2C, O_RDWR);
-	if (i2cfd < 0)
-		return xerr("I2C BUS error");
+	if ((i2cfd = open(I2C, O_RDWR)) < 0)
+		return xerr("I2C-SENSORS error opening  %s", I2C);
 	xlog("I2C-SENSORS opened I2C device %s as %d", I2C, i2cfd);
 
 	// read BMP085 calibration data - block read does not work here

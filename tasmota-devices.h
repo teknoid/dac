@@ -54,3 +54,6 @@
 
 // PICAM sensors tasmota emulation
 #define PICAM_SENSORS		0x5213D6
+
+// BYD HVM AKKU dummy id
+#define BYD_AKKU			0xaaffee

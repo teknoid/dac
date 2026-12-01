@@ -108,7 +108,8 @@ static void loop() {
 
 static int init() {
 	if ((i2cfd = open(I2C, O_RDWR)) < 0)
-		return xerr("error opening  %s", I2C);
+		return xerr("BUTTON error opening  %s", I2C);
+	xlog("BUTTON opened I2C device %s as %d", I2C, i2cfd);
 
 	return 0;
 }

@@ -5,8 +5,8 @@ typedef struct sensors_t {
 	float hin;
 	float hout;
 	float baro;
-	int lumi;
-	int tvoc;
+	unsigned int lumi;
+	unsigned int tvoc;
 } sensors_t;
 
 extern sensors_t *sensor, *sensor0, *sensor6, *sensor12, *sensor18;

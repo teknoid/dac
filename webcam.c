@@ -20,33 +20,70 @@
 // webcam on: ↑later ↓earlier
 #define WEBCAM_SUNRISE			1
 
-static int webcam_on;
+static int state;
 
 static void webcam_start() {
 	system(WEBCAM_START);
-	webcam_on = 1;
+	state = 1;
 	xlog("WEBCAM executed %s", WEBCAM_START);
 }
 
 static void start_reset() {
 	system(WEBCAM_START_RESET);
-	webcam_on = 1;
+	state = 1;
 	xlog("WEBCAM executed %s", WEBCAM_START_RESET);
 }
 
 static void webcam_stop() {
 	system(WEBCAM_STOP);
-	webcam_on = 0;
+	state = 0;
 	xlog("WEBCAM executed %s", WEBCAM_STOP);
 }
 
 static void stop_timelapse() {
 	system(WEBCAM_STOP_TIMELAPSE);
-	webcam_on = 0;
+	state = 0;
 	xlog("WEBCAM executed %s", WEBCAM_STOP_TIMELAPSE);
 }
 
-static void webcam() {
+static void control() {
+	LOCALTIME
+
+	int afternoon = now->tm_hour < 12 ? 0 : 1;
+
+	if (afternoon && state) {
+		// evening and on --> check if need to switch off
+		// xlog("awaiting WEBCAM_SUNDOWN at %d lux", sensor->lumi);
+		if (sensor->lumi < WEBCAM_SUNDOWN) {
+			xlog("WEBCAM reached SUNDOWN at %d lux", sensor->lumi);
+			stop_timelapse();
+		}
+	}
+
+	if (!afternoon && !state) {
+		// morning and off --> check if need to switch on
+		// xlog("awaiting WEBCAM_SUNRISE at %d lux", sensor->lumi);
+		if (sensor->lumi > WEBCAM_SUNRISE) {
+			xlog("WEBCAM reached SUNRISE at %d lux", sensor->lumi);
+			start_reset();
+		}
+	}
+}
+
+static void startup() {
+	if (sensor->lumi == UINT16_MAX) {
+		xlog("WEBCAM Warning no sensor data");
+		return;
+	}
+
+	// state unknown (e.g. system startup) --> check need for switching on
+	if (sensor->lumi > WEBCAM_SUNRISE)
+		webcam_start();
+	else
+		webcam_stop();
+}
+
+static void loop() {
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
 		xlog("Error setting pthread_setcancelstate");
 		return;
@@ -55,41 +92,18 @@ static void webcam() {
 	// wait till network & nfs available
 	sleep(15);
 
-	// state unknown (e.g. system startup) --> check need for switching on
-	if (sensor->lumi > WEBCAM_SUNRISE)
-		webcam_start();
-	else
-		webcam_stop();
-
 	while (1) {
-		LOCALTIME
-
-		int afternoon = now->tm_hour < 12 ? 0 : 1;
-
-		if (afternoon && webcam_on) {
-			// evening and on --> check if need to switch off
-			// xlog("awaiting WEBCAM_SUNDOWN at %i", value);
-			if (sensor->lumi < WEBCAM_SUNDOWN) {
-				xlog("WEBCAM reached SUNDOWN at %d lux", sensor->lumi);
-				stop_timelapse();
-			}
-		}
-
-		if (!afternoon && !webcam_on) {
-			// morning and off --> check if need to switch on
-			// xlog("awaiting WEBCAM_SUNRISE at %i", value);
-			if (sensor->lumi > WEBCAM_SUNRISE) {
-				xlog("WEBCAM reached SUNRISE at %d lux", sensor->lumi);
-				start_reset();
-			}
-		}
+		if (state == -1)
+			startup();
+		else
+			control();
 
 		sleep(60);
 	}
 }
 
 static int init() {
-	webcam_on = 0;
+	state = -1;
 	return 0;
 }
 
@@ -97,4 +111,4 @@ static void stop() {
 	webcam_stop();
 }
 
-MCP_REGISTER(webcam, 6, &init, &stop, &webcam);
+MCP_REGISTER(webcam, 6, &init, &stop, &loop);

@@ -66,8 +66,12 @@ ul li a:hover {
 	display: inline-flex;
 }
 
-.l {
-	padding-right:5px;
+.v {
+	padding-left:5px;
+}
+
+.u {
+	padding-left:2px;
 }
 
 .tout {

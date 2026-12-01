@@ -276,7 +276,6 @@ static void scan_power(tasmota_t *t, const char *message, size_t msize) {
 }
 
 static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
-	char buffer[BUFSIZE];
 	char *analog = NULL;
 	char *ds18b20 = NULL;
 	char *bh1750 = NULL;
@@ -298,8 +297,7 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 	}
 
 	if (ds18b20 != NULL) {
-		json_scanf(ds18b20, strlen(ds18b20), "{Id:%s, Temperature:%f}", &buffer, &t->ds18b20_temp);
-		t->ds18b20_id = (unsigned int) strtol(buffer, NULL, 16);
+		json_scanf(ds18b20, strlen(ds18b20), "{Id:%x, Temperature:%f}", &t->ds18b20_id, &t->ds18b20_temp);
 		free(ds18b20);
 		xdebug("TASMOTA sensor DS18B20 id %d, %.1f °C", t->ds18b20_id, t->ds18b20_temp);
 	}

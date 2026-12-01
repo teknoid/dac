@@ -71,9 +71,16 @@ static int dispatch_notification(struct mqtt_response_publish *p) {
 	const char *message = p->application_message;
 	size_t msize = p->application_message_size;
 
-	char title[64], text[64], sound[64], color = 0;
-	json_scanf(message, msize, "{title:%s, text:%s, sound:%s, color:%c}", &title, &text, &sound, color);
+	// !!! not using %s here - reads one word and stops at white space !!!
+	char *title = NULL, *text = NULL, *sound = NULL, color = 0;
+	json_scanf(message, msize, "{title:%Q, text:%Q, sound:%Q, color:%c}", &title, &text, &sound, color);
+
 	mcp_notify(title, text, sound, color);
+
+	free(title);
+	free(text);
+	free(sound);
+
 	return 0;
 }
 
@@ -115,7 +122,7 @@ static int dispatch_network(struct mqtt_response_publish *p) {
 	if (mac == MAC_HANDY) {
 #ifdef TASMOTA
 		tasmota_t *t = tasmota_get_by_id(CARPORT);
-		if (t && t->bh1750_lux_mean < DARKNESS)
+		if (t && t->bh1750_lux < DARKNESS)
 			tasmota_power(HOFLICHT, 0, 1);
 #endif
 	}

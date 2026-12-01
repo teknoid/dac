@@ -26,13 +26,13 @@
 static dac_state_t dac_state;
 dac_state_t *dac = &dac_state;
 
-static int i2c;
+static int i2cfd;
 
 static dac_signal_t dac_get_signal() {
 	uint8_t value;
-	i2c_read(i2c, ADDR, REG_STATUS, &value);
+	i2c_read(i2cfd, ADDR, REG_STATUS, &value);
 	if (value & 0x01) { // DPLL locked?
-		i2c_read(i2c, ADDR, REG_SIGNAL, &value);
+		i2c_read(i2cfd, ADDR, REG_SIGNAL, &value);
 		switch (value & 0x0f) {
 		case 0x01:
 			return dsd;
@@ -50,7 +50,7 @@ static dac_signal_t dac_get_signal() {
 
 static dac_source_t dac_get_source() {
 	uint8_t value;
-	i2c_read(i2c, ADDR, REG_SOURCE, &value);
+	i2c_read(i2cfd, ADDR, REG_SOURCE, &value);
 	switch (value) {
 	case 0x70:
 		return opt;
@@ -74,10 +74,10 @@ static int dac_get_fsr() {
 	// Datasheet:
 	// This value is latched on reading the LSB, so	register 66 must be read first to acquire the latest DPLL value.
 	// The value is latched on LSB because the DPLL number can be changing as the I2C transactions are performed.
-	i2c_read(i2c, ADDR, 0x42, &v0);
-	i2c_read(i2c, ADDR, 0x43, &v1);
-	i2c_read(i2c, ADDR, 0x44, &v2);
-	i2c_read(i2c, ADDR, 0x45, &v3);
+	i2c_read(i2cfd, ADDR, 0x42, &v0);
+	i2c_read(i2cfd, ADDR, 0x43, &v1);
+	i2c_read(i2cfd, ADDR, 0x44, &v2);
+	i2c_read(i2cfd, ADDR, 0x45, &v3);
 
 	dpll = v3 << 8;
 	dpll = dpll << 8 | v2;
@@ -99,7 +99,7 @@ static int dac_get_vol() {
 	uint8_t value;
 	int db;
 
-	i2c_read(i2c, ADDR, REG_VOLUME, &value);
+	i2c_read(i2cfd, ADDR, REG_VOLUME, &value);
 	db = (value / 2) * -1;
 	return db;
 }
@@ -113,7 +113,7 @@ static void dac_on() {
 
 	// check status
 	int timeout = 10;
-	while (i2c_read(i2c, ADDR, REG_STATUS, &value) < 0) {
+	while (i2c_read(i2cfd, ADDR, REG_STATUS, &value) < 0) {
 		msleep(100);
 		if (--timeout == 0) {
 			xlog("DAC no answer, aborting.");
@@ -131,10 +131,10 @@ static void dac_on() {
 
 	// initialize registers
 	dac_mute();
-	if (i2c_write(i2c, ADDR, REG_CONFIG, 0x07) < 0)
+	if (i2c_write(i2cfd, ADDR, REG_CONFIG, 0x07) < 0)
 		return;
 
-	if (i2c_write(i2c, ADDR, REG_VOLUME, DEFAULT_VOLUME) < 0)
+	if (i2c_write(i2cfd, ADDR, REG_VOLUME, DEFAULT_VOLUME) < 0)
 		return;
 
 	dac_unmute();
@@ -168,7 +168,7 @@ int es9028_config_get(const void *p1, const void *p2) {
 	const menuconfig_t *config = p1;
 	// const menuitem_t *item = p2;
 	uint8_t value;
-	i2c_read_bits(i2c, ADDR, config->reg, &value, config->mask);
+	i2c_read_bits(i2cfd, ADDR, config->reg, &value, config->mask);
 	xlog("DAC dac_status_get %02d, mask 0b%s, value %d", config->reg, printbits(config->mask), value);
 	return value;
 }
@@ -177,7 +177,7 @@ void es9028_config_set(const void *p1, const void *p2, int value) {
 	const menuconfig_t *config = p1;
 	// const menuitem_t *item = p2;
 	xlog("DAC dac_status_set %02d, mask 0b%s, value %d", config->reg, printbits(config->mask), value);
-	i2c_write_bits(i2c, ADDR, config->reg, value, config->mask);
+	i2c_write_bits(i2cfd, ADDR, config->reg, value, config->mask);
 }
 
 int es9028_status_get(const void *p1, const void *p2) {
@@ -255,12 +255,12 @@ void dac_volume_up() {
 		return;
 
 	uint8_t value;
-	i2c_read(i2c, ADDR, REG_VOLUME, &value);
+	i2c_read(i2cfd, ADDR, REG_VOLUME, &value);
 	if (value != 0x00)
 		value--;
 	if (value != 0x00)
 		value--;
-	i2c_write(i2c, ADDR, REG_VOLUME, value);
+	i2c_write(i2cfd, ADDR, REG_VOLUME, value);
 	int db = (value / 2) * -1;
 	dac->dac_volume = db;
 	display_fullscreen_number(dac->dac_volume);
@@ -272,12 +272,12 @@ void dac_volume_down() {
 		return;
 
 	uint8_t value;
-	i2c_read(i2c, ADDR, REG_VOLUME, &value);
+	i2c_read(i2cfd, ADDR, REG_VOLUME, &value);
 	if (value != 0xf0)
 		value++;
 	if (value != 0xf0)
 		value++;
-	i2c_write(i2c, ADDR, REG_VOLUME, value);
+	i2c_write(i2cfd, ADDR, REG_VOLUME, value);
 	int db = (value / 2) * -1;
 	dac->dac_volume = db;
 	display_fullscreen_number(dac->dac_volume);
@@ -288,7 +288,7 @@ void dac_mute() {
 	if (!dac->dac_power)
 		return;
 
-	i2c_set_bit(i2c, ADDR, REG_MUTE, 0);
+	i2c_set_bit(i2cfd, ADDR, REG_MUTE, 0);
 	dac->dac_mute = 1;
 	xlog("DAC MUTE");
 }
@@ -297,7 +297,7 @@ void dac_unmute() {
 	if (!dac->dac_power)
 		return;
 
-	i2c_clear_bit(i2c, ADDR, REG_MUTE, 0);
+	i2c_clear_bit(i2cfd, ADDR, REG_MUTE, 0);
 	dac->dac_mute = 0;
 	xlog("DAC UNMUTE");
 }
@@ -319,20 +319,20 @@ void dac_source(int source) {
 
 	switch (source) {
 	case mpd:
-		i2c_write(i2c, ADDR, REG_INPUT, 0x04); // auto detect DSD/PCM
-		i2c_write(i2c, ADDR, REG_SOURCE, 0x00); // DATA_CLK
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x04); // auto detect DSD/PCM
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x00); // DATA_CLK
 		dac_unmute();
 		display_fullscreen_string("MPD");
 		break;
 	case opt:
-		i2c_write(i2c, ADDR, REG_INPUT, 0x01); // SPDIF
-		i2c_write(i2c, ADDR, REG_SOURCE, 0x70); // DATA7
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x70); // DATA7
 		dac_unmute();
 		display_fullscreen_string("OPT");
 		break;
 	case coax:
-		i2c_write(i2c, ADDR, REG_INPUT, 0x01); // SPDIF
-		i2c_write(i2c, ADDR, REG_SOURCE, 0x80); // DATA8
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x80); // DATA8
 		dac_unmute();
 		display_fullscreen_string("COX");
 		break;
@@ -440,8 +440,9 @@ static void loop() {
 static int init() {
 	dac->ir_active = 1;
 
-	if ((i2c = open(I2C, O_RDWR)) < 0)
-		return xerr("error opening  %s", I2C);
+	if ((i2cfd = open(I2C, O_RDWR)) < 0)
+		return xerr("DAC error opening  %s", I2C);
+	xlog("DAC opened I2C device %s as %d", I2C, i2cfd);
 
 	dac->switch2 = gpio_configure(GPIO_SWITCH2, 1, 0, -1);
 	xlog("DAC SWITCH2 is %s", dac->switch2 ? "ON" : "OFF");
@@ -465,8 +466,8 @@ static int init() {
 }
 
 static void stop() {
-	if (i2c > 0)
-		close(i2c);
+	if (i2cfd > 0)
+		close(i2cfd);
 }
 
 MCP_REGISTER(dac_es9028, 3, &init, &stop, &loop);

@@ -74,7 +74,7 @@ static device_t i1 = { .name = "fronius10" };
 static device_t i2 = { .name = "fronius7" };
 
 // devices - consumer
-static device_t a1 = { .name = "akku", .total = 0, .rf = &ramp_akku, .adj = 0, .min = 100 }, *AKKU = &a1;
+static device_t a1 = { .name = "akku",    .id = BYD_AKKU,  .r = 0, .total = 0,    .rf = &ramp_akku,   .adj = 0, .min = 100 }, *AKKU = &a1;
 static device_t b1 = { .name = "boiler1", .id = BOILER1,   .r = 0, .total = 2000, .rf = &ramp_boiler, .adj = 1 };
 static device_t b2 = { .name = "boiler2", .id = BOILER2,   .r = 0, .total = 2000, .rf = &ramp_boiler, .adj = 1 };
 static device_t b3 = { .name = "boiler3", .id = BOILER3,   .r = 0, .total = 1800, .rf = &ramp_boiler, .adj = 1, .min = 100,  .from = 10, .to = 15 };
@@ -1017,14 +1017,11 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 		akku_discharge(AKKU); // update dlimit
 	}
 
-	// mosquitto_pub -h mqtt -t "solar/cmd/toggle" -m "{'id':'B51597', 'r':'1'}"
+	// mosquitto_pub -h mqtt -t "solar/cmd/toggle" -m "{\"id\":\"B51597\", \"r\":\"3\"}"
 	if (!strncmp("solar/cmd/toggle", topic, tsize)) {
-		char *idc = NULL;
-		int r = 0;
-		json_scanf(message, msize, "{id:%Q, r:%d}", &idc, &r);
-		unsigned int id = (unsigned int) strtol(idc, NULL, 16);
+		unsigned int id = 0, r = 0;
+		json_scanf(message, msize, "{id:%x, r:%d}", &id, &r);
 		solar_toggle_id(id, r);
-		free(idc);
 	}
 
 	// mosquitto_pub -h mqtt -t "solar/cmd/potd" -m "auto"

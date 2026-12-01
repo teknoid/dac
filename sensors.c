@@ -10,7 +10,7 @@
 #include "utils.h"
 #include "mcp.h"
 
-// hexdump -v -e '15 "%10d ""\n"' /var/lib/mcp/sensors.bin
+// hexdump -v -e '7 "%10d ""\n"' /var/lib/mcp/sensors.bin
 #define SENSORS_FILE			"sensors.bin"
 
 #define SENSORS_JSON			"sensors.json"
@@ -149,16 +149,6 @@ static void loop() {
 
 static int init() {
 	load_blob(STATE SLASH SENSORS_FILE, sensors, sizeof(sensors));
-
-	// sensor default values
-	sensor->tin = UINT16_MAX;
-	sensor->tout = UINT16_MAX;
-	sensor->hin = UINT16_MAX;
-	sensor->hout = UINT16_MAX;
-	sensor->baro = UINT16_MAX;
-	sensor->lumi = UINT16_MAX;
-	sensor->tvoc = UINT16_MAX;
-
 	return 0;
 }
 
