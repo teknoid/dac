@@ -63,17 +63,41 @@ function loadVideos() {
 	});
 	request.send();
 }
-function updateData() {
+
+
+function updateImage() {
+	var curr = document.getElementById("image");
+	if (curr.src.indexOf("&ts=") > -1) {
+		curr.src = curr.src.substring(0, curr.src.lastIndexOf("&ts=")) + "&ts=" + new Date().getTime();
+	}
+}
+
+function updateTime() {
 	var request = new XMLHttpRequest();
-	request.open("GET", "../weather.php");
+	request.open("GET", "../mtime");
+	request.addEventListener('load', function(event) {
+		if (this.status == 200) {
+			var item = document.querySelector('.sensors .mtime');
+			if (item) { 
+				var value = item.querySelector('.v');
+				value.innerHTML = this.responseText;
+			}
+		}
+	});
+	request.send();
+}
+
+function updateSensors() {
+	var request = new XMLHttpRequest();
+	request.open("GET", "../sensors.json");
 	request.addEventListener('load', function(event) {
 		if (this.status == 200) {
 			var data = JSON.parse(this.responseText);
 			Object.entries(data).forEach(([k, v]) => {
-				var sensor = document.querySelector('#' + k);
-				if (sensor) { 
-					var value = sensor.querySelector('.value');
-					if (value) value.innerHTML = v;
+				var item = document.querySelector('.sensors .' + k);
+				if (item) { 
+					var value = item.querySelector('.v');
+					value.innerHTML = Number(v).toLocaleString('de-DE');
 				}
 			});
 		}
@@ -81,20 +105,16 @@ function updateData() {
 	request.send();
 }
 
-function updateImage() {
-	var curr = document.getElementById("image");
-	if (curr.src.indexOf("&ts=") > -1) {
-		curr.src = curr.src.substring(0, curr.src.lastIndexOf("&ts=")) + "&ts=" + new Date().getTime();
-		updateData();
-	}
-}
-
 function update() {
 	updateImage();
+	updateTime();
 }
 
 window.onload = function() {
-	updateData();
+	update();
+	updateSensors();
 	loadVideos();
+
 	setInterval(update, 10000);
+	setInterval(updateSensors, 30000);
 }

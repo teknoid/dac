@@ -58,43 +58,43 @@ ul li a:hover {
 	display: none;
 }
 
-.label {
-	display: inline-flex;
-}
-
-.value {
-	display: inline-flex;
-}
-
-#sensors {
+.sensors {
 	
 }
 
-#temp {
+.lv {
+	display: inline-flex;
+}
+
+.l {
+	padding-right:5px;
+}
+
+.tout {
 	position: absolute;
 	top: 10px;
 	left: 10px;
 }
 
-#humi {
+.hout {
 	position: absolute;
 	top: 10px;
 	left: 140px;
 }
 
-#lumi {
+.lumi {
 	position: absolute;
 	top: 10px;
 	left: 250px;
 }
 
-#baro {
+.baro {
 	position: absolute;
 	top: 10px;
 	left: 360px;
 }
 
-#mtime {
+.mtime {
 	position: absolute;
 	top: 10px;
 	right: 10px;
