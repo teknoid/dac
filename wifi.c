@@ -58,7 +58,7 @@
 #define NAME(x)					(*x->name ? x->name : *x->ssid ? x->ssid : x->smac)
 #define PPH(x)					(x->ts_last - x->ts_first > 3600 ? x->count / ((int)(x->ts_last - x->ts_first) / 3600) : 0)
 #define PPM(x)					(x->ts_last - x->ts_first > 60 ? x->count / ((int)(x->ts_last - x->ts_first) / 60) : 0)
-#define AGE(x)					(x->ts_last ? (int)(now_ts - x->ts_last) : 0)
+#define AGE(x)					(x->ts_last ? (unsigned int)(now_ts - x->ts_last) : 0)
 
 #define ZOMBIES(x)				find(zombies, x->mac)
 #define BEACONS(x)				find(beacons, x->mac)
@@ -149,7 +149,7 @@ static void notify_new(mac_t *s, mac_t *m) {
 
 static void notify_back(mac_t *s, mac_t *m) {
 	// only after 1+ hour
-	int age = AGE(m);
+	unsigned int age = AGE(m);
 	if (age < SECONDS_1H)
 		return;
 
@@ -823,7 +823,7 @@ static void assign() {
 }
 
 static int station_expired(small_station_t *s) {
-	int age = AGE(s);
+	unsigned int age = AGE(s);
 
 	if (age > SECONDS_3H && s->mcount == 0 && EMPTY(s->ssid))
 		return 1;
@@ -841,7 +841,7 @@ static int station_expired(small_station_t *s) {
 }
 
 static int mac_expired(mac_t *m) {
-	int age = AGE(m);
+	unsigned int age = AGE(m);
 	int fake = EMPTY(m->ou);
 
 	if (age > SECONDS_5M && m->count < 5 && fake)
@@ -868,7 +868,7 @@ static int zombie_expired(mac_t *m) {
 }
 
 static int cache_expired(mac_t *m) {
-	int age = AGE(m);
+	unsigned int age = AGE(m);
 
 	if (age > SECONDS_5M && m->count < 5)
 		return 1;

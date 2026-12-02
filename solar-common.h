@@ -150,6 +150,7 @@ struct _device {
 	int l1rc;
 	int l2rc;
 	int l3rc;
+	time_t ts;
 	ramp_function_t *rf;
 	device_t *interlock;
 };

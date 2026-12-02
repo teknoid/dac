@@ -56,6 +56,7 @@
 #define DSTATE_LAST30			(&dstate_seconds[now->tm_sec > 29 ? now->tm_sec - 30 : (now->tm_sec - 30 + 60)])
 
 #define DD						(*dd)
+#define AGE(x)					(x->ts ? (unsigned int)(now_ts - x->ts) : 0)
 
 // program of the day - choosen by mosmix forecast data
 typedef struct potd_t {
@@ -114,6 +115,7 @@ static const potd_t GREEDY = { .name = "GREEDY", .devices = DEVICES_GREEDY };
 static const potd_t PLENTY = { .name = "PLENTY", .devices = DEVICES_PLENTY };
 static const potd_t MODEST = { .name = "MODEST", .devices = DEVICES_MODEST };
 
+static time_t now_ts;
 static struct tm now_tm, *now = &now_tm;
 static int sock = 0;
 
@@ -387,10 +389,11 @@ static void json() {
 	fprintf(fp, "{\"potd\":\"%s\",", potd->name);
 	fprintf(fp, "\"devices\":[");
 	for (device_t **dd = potd->devices; *dd; dd++) {
+		unsigned int age = AGE(DD);
 		if (i++)
 			fprintf(fp, ",");
-#define DEVICE_TEMPLATE	"{\"id\":\"%06X\", \"r\":\"%d\", \"name\":\"%s\", \"host\":\"%s\", \"state\":%d, \"power\":%d, \"flags\":%d, \"total\":%d, \"load\":%d, \"steal\":%d}"
-		fprintf(fp, DEVICE_TEMPLATE, DD->id, DD->r, DD->name, DD->host, DD->state, DD->power, DD->flags, DD->total, DD->load, DD->steal);
+#define DEVICE_TEMPLATE	"{\"id\":\"%06X\", \"r\":\"%d\", \"name\":\"%s\", \"host\":\"%s\", \"state\":%d, \"power\":%d, \"flags\":%d, \"total\":%d, \"load\":%d, \"steal\":%d, \"age\":%d}"
+		fprintf(fp, DEVICE_TEMPLATE, DD->id, DD->r, DD->name, DD->host, DD->state, DD->power, DD->flags, DD->total, DD->load, DD->steal, age);
 	}
 	fprintf(fp, "]}");
 
@@ -837,6 +840,7 @@ static void calculate_actions() {
 	dstate->flags &= ~ACTION_FLAGS_MASK;
 
 	// update akku
+	AKKU->ts = now_ts;
 	AKKU->load = pstate->akku * -1;
 	AKKU->steal = pstate->steal * -1;
 	AKKU->power = AKKU->total ? AKKU->load * 100 / AKKU->total : 0; // saturation -100%..0..100%
@@ -958,12 +962,17 @@ static void hourly() {
 	xdebug("SOLAR dispatcher executing hourly tasks...");
 
 	for (device_t **dd = DEVICES; *dd; dd++) {
-		// set all devices back to automatic
+		// clear flags
+		DD->flags = 0;
+
+		// set all back to AUTO mode
 		if (DD->state == Manual || DD->state == Standby)
 			DD->state = Auto;
 
-		// clear flags
-		DD->flags = 0;
+		// set to INITIAL if not seen within last three hours
+		unsigned int age = AGE(DD);
+		if (age > 60 * 60 * 3)
+			DD->state = Initial;
 	}
 
 	// set potd back to auto
@@ -1057,8 +1066,11 @@ void solar_tasmota(tasmota_t *t) {
 			continue;
 		}
 
+		d->ts = now_ts;
+
 		if (d->state == Initial)
 			d->state = Auto;
+
 		if (d->adj) {
 			d->power = t->gp8403_pc0;
 			d->load = t->gp8403_pc0 * d->total / 100;
@@ -1066,6 +1078,7 @@ void solar_tasmota(tasmota_t *t) {
 			d->power = t->relay[r];
 			d->load = t->relay[r] ? d->total : 0;
 		}
+
 		xlog("SOLAR update id=%06X name=%s relay=%d power=%d load=%d device=%s", t->id, t->name, r, d->power, d->load, d->name);
 	}
 }
@@ -1110,7 +1123,7 @@ static void loop() {
 		// PROFILING_START
 
 		// get actual time and store global
-		time_t now_ts = time(NULL);
+		now_ts = time(NULL);
 		localtime_r(&now_ts, &now_tm);
 
 		// calculate actions
@@ -1150,7 +1163,7 @@ static void loop() {
 
 static int init() {
 	// initialize global time structure
-	time_t now_ts = time(NULL);
+	now_ts = time(NULL);
 	localtime_r(&now_ts, &now_tm);
 
 	// create a socket for sending UDP messages
@@ -1165,6 +1178,7 @@ static int init() {
 		if (DD->state == Disabled)
 			continue;
 
+		DD->ts = now_ts;
 		DD->state = Initial;
 		DD->l1rc = DD->l2rc = DD->l3rc = 0;
 
