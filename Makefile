@@ -66,8 +66,8 @@ lcd: clean $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
 	$(CC) $(CFLAGS) -o lcd $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
 
 tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
-tasmota: clean $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
-	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o network.o tasmota.o lib/frozen.o
+tasmota: clean $(COM) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
+	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
 simulator: clean $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o

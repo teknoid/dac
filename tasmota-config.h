@@ -8,3 +8,14 @@ static const tasmota_config_t tasmota_config[] = {
 	// relay 0 of HOFLICHT is triggered by HOFLICHT buttons 1 & 2, and has a timer of 120 seconds
 	{ HOFLICHT, 0, HOFLICHT, 1, HOFLICHT, 2, 0, 0, 0, 0, 120 },
 };
+
+static const tasmota_config_t tasmota_config_xmas[] = {
+	{ PLUG2, 0 },
+	{ PLUG3, 0 },
+	{ PLUG4, 0 },
+	{ PLUG5, 0 },
+	{ CARPORT, 1 },
+	{ SCHUPPEN, 1 },
+	{ INFRARED, 4 },
+};
+

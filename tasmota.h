@@ -87,8 +87,8 @@ int tasmota_power_off(unsigned int id);
 int tasmota_power_ask(unsigned int id, int relay);
 int tasmota_status_ask(unsigned int id, int status);
 
+int tasmota_xmas(int power);
 int tasmota_shutter(unsigned int, unsigned int);
-
 int tasmota_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize);
 
 tasmota_t* tasmota_get_by_id(unsigned int id);

@@ -6,7 +6,6 @@
 #include <limits.h>
 #include <time.h>
 
-#include "ledstrip.h"
 #include "flamingo.h"
 #include "tasmota.h"
 #include "sensors.h"
@@ -29,75 +28,53 @@ static char channel_status[128];
 
 static int state;
 
-void xmas_on() {
-	for (int i = 0; i < ARRAY_SIZE(devices); i++) {
-#ifdef TASMOTA
-		const xmas_t *device = &devices[i];
-		tasmota_power(device->id, device->relay, 1);
-#endif
-	}
-
-#ifdef LEDSTRIP
-	ledstrip_mode_fade();
-#endif
-}
-
-void xmas_off() {
-	for (int i = 0; i < ARRAY_SIZE(devices); i++) {
-#ifdef TASMOTA
-		const xmas_t *device = &devices[i];
-		tasmota_power(device->id, device->relay, 0);
-#endif
-	}
-
-#ifdef LEDSTRIP
-	ledstrip_off();
-#endif
-}
-
-static void xmas_on_flamingo(const xmas_timing_t *timing) {
+static void xmas_on(const xmas_timing_t *timing) {
 	int index = timing->channel - 'A';
 	if (!channel_status[index]) {
 		xlog("flamingo_send_FA500 %d %c 1", timing->remote, timing->channel);
 		flamingo_send_FA500(timing->remote, timing->channel, 1, -1);
 		channel_status[index] = 1;
 	}
+
+#ifdef TASMOTA
+	tasmota_xmas(1);
+#endif
 }
 
-static void xmas_off_flamingo(const xmas_timing_t *timing) {
+static void xmas_off(const xmas_timing_t *timing) {
 	int index = timing->channel - 'A';
 	if (channel_status[index]) {
 		xlog("flamingo_send_FA500 %d %c 0", timing->remote, timing->channel);
 		flamingo_send_FA500(timing->remote, timing->channel, 0, -1);
 		channel_status[index] = 0;
 	}
+
+#ifdef TASMOTA
+	tasmota_xmas(0);
+#endif
 }
 
 static void on_sundown(const xmas_timing_t *timing) {
 	xlog("XMAS reached SUNDOWN at %d lux", sensor->lumi);
-	xmas_on();
-	xmas_on_flamingo(timing);
+	xmas_on(timing);
 	state = 1;
 }
 
 static void on_morning(const xmas_timing_t *timing) {
 	xlog("XMAS reached ON time frame");
-	xmas_on();
-	xmas_on_flamingo(timing);
+	xmas_on(timing);
 	state = 1;
 }
 
 static void off_sunrise(const xmas_timing_t *timing) {
 	xlog("XMAS reached SUNRISE at %d lux", sensor->lumi);
-	xmas_off();
-	xmas_off_flamingo(timing);
+	xmas_off(timing);
 	state = 0;
 }
 
 static void off_evening(const xmas_timing_t *timing) {
 	xlog("XMAS reached OFF time frame");
-	xmas_off();
-	xmas_off_flamingo(timing);
+	xmas_off(timing);
 	state = 0;
 }
 

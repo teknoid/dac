@@ -12,7 +12,6 @@
 
 #ifdef TRON
 #define SOLAR
-#define FLAMINGO
 #define TASMOTA
 #define LEDSTRIP
 #define LCD
@@ -28,7 +27,6 @@
 
 #ifdef ODROID
 #define SOLAR
-#define FLAMINGO
 #define TASMOTA
 #define LEDSTRIP
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)

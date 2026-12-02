@@ -9,6 +9,7 @@
 
 #include "tasmota.h"
 #include "tasmota-config.h"
+#include "ledstrip.h"
 #include "flamingo.h"
 #include "solar.h"
 #include "utils.h"
@@ -155,52 +156,36 @@ static void trigger(tasmota_t *t, int button, int action) {
 
 	// check tasmota-config.h
 	for (int i = 0; i < ARRAY_SIZE(tasmota_config); i++) {
-		tasmota_config_t tc = tasmota_config[i];
+		const tasmota_config_t *tc = &tasmota_config[i];
+
 		int power = 0;
-		if (tc.relay == 0)
+		if (tc->relay == 0)
 			power = t->relay[0];
-		else if (tc.relay == 1)
+		else if (tc->relay == 1)
 			power = t->relay[1];
-		else if (tc.relay == 2)
+		else if (tc->relay == 2)
 			power = t->relay[2];
-		else if (tc.relay == 3)
+		else if (tc->relay == 3)
 			power = t->relay[3];
-		else if (tc.relay == 4)
+		else if (tc->relay == 4)
 			power = t->relay[4];
 
-		if (tc.t1 == t->id && tc.t1b == button) {
-			if (power != 1)
-				tasmota_power(tc.id, tc.relay, 1);
-			else
-				tasmota_power(tc.id, tc.relay, 0);
-		}
+		if (tc->t1 == t->id && tc->t1b == button)
+			tasmota_power(tc->id, tc->relay, !power);
 
-		if (tc.t2 == t->id && tc.t2b == button) {
-			if (power != 1)
-				tasmota_power(tc.id, tc.relay, 1);
-			else
-				tasmota_power(tc.id, tc.relay, 0);
-		}
+		if (tc->t2 == t->id && tc->t2b == button)
+			tasmota_power(tc->id, tc->relay, !power);
 
-		if (tc.t3 == t->id && tc.t3b == button) {
-			if (power != 1)
-				tasmota_power(tc.id, tc.relay, 1);
-			else
-				tasmota_power(tc.id, tc.relay, 0);
-		}
+		if (tc->t3 == t->id && tc->t3b == button)
+			tasmota_power(tc->id, tc->relay, !power);
 
-		if (tc.t4 == t->id && tc.t4b == button) {
-			if (power != 1)
-				tasmota_power(tc.id, tc.relay, 1);
-			else
-				tasmota_power(tc.id, tc.relay, 0);
-		}
+		if (tc->t4 == t->id && tc->t4b == button)
+			tasmota_power(tc->id, tc->relay, !power);
 	}
 }
 
 // decode flamingo message
 static int flamingo(unsigned int code) {
-#ifdef FLAMINGO
 	uint16_t xmitter;
 	uint8_t command, channel, payload, rolling;
 
@@ -211,16 +196,15 @@ static int flamingo(unsigned int code) {
 		switch (channel) {
 		case 1:
 			if (command == 2)
-				xmas_on();
+				tasmota_xmas(1);
 			else if (command == 0)
-				xmas_off();
+				tasmota_xmas(0);
 			break;
 		default:
 		}
 		break;
 	default:
 	}
-#endif
 	return 0;
 }
 
@@ -760,6 +744,20 @@ int tasmota_shutter(unsigned int id, unsigned int target) {
 	char value[20];
 	snprintf(value, 20, "ShutterPosition %d", target);
 	return backlog(id, value);
+}
+
+int tasmota_xmas(int power) {
+	// check tasmota-config.h
+	for (int i = 0; i < ARRAY_SIZE(tasmota_config_xmas); i++) {
+		const tasmota_config_t *tcx = &tasmota_config_xmas[i];
+		tasmota_power(tcx->id, tcx->relay, power);
+	}
+
+#ifdef LEDSTRIP
+	power ? ledstrip_mode_fade() : ledstrip_off();
+#endif
+
+	return 0;
 }
 
 tasmota_t* tasmota_get_by_id(unsigned int id) {
