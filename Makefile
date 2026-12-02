@@ -105,6 +105,7 @@ display: CFLAGS += -DDISPLAY_MAIN -DSTDOUT
 display: clean mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o
 	$(CC) $(CFLAGS) -o display mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o -lncurses -lmenu -lm
 
+switch: CFLAGS += -DSTDOUT
 switch: clean mcp.o utils.o switch.o gpio-sunxi.o
 	$(CC) $(CFLAGS) -o switch mcp.o utils.o switch.o gpio-sunxi.o
 

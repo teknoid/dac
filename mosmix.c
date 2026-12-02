@@ -1,4 +1,4 @@
-// gcc -Wall -DMOSMIX_MAIN -I ./include/ -o mosmix mosmix.c utils.c frozen.c
+// gcc -Wall -DMOSMIX_MAIN -I ./include/ -o mosmix mosmix.c utils.c lib/frozen.c
 
 #include <stdio.h>
 #include <stdlib.h>

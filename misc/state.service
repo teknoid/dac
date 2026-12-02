@@ -1,0 +1,20 @@
+[Unit]
+Description=load/store state and run files for mpd + mcp
+Before=mcp.service mpd.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=cp -a /root/state/mpd /tmp
+ExecStart=cp -a /root/state/mcp /tmp
+ExecStart=cp -a /root/run/mcp /run
+ExecStop=/usr/bin/mount -n -o remount,rw /
+ExecStop=mkdir -p /root/state /root/run
+ExecStop=cp -a /tmp/mpd /root/state
+ExecStop=cp -a /tmp/mcp /root/state
+ExecStop=cp -a /run/mcp /root/run
+
+[Install]
+WantedBy=multi-user.target
+

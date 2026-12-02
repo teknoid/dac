@@ -344,13 +344,12 @@ uint32_t gpio_micros_since(uint32_t *when) {
 }
 
 static int init() {
-	int pagesize = sysconf(_SC_PAGESIZE) * 4;
-
 	// access memory
 	int fd = open("/dev/mem", O_RDWR | O_SYNC);
 	if (fd == -1)
 		return xerr("/dev/mem failed: %s", strerror(errno));
 
+	int pagesize = sysconf(_SC_PAGESIZE) * 4;
 	mem = mmap(NULL, pagesize, PROT_WRITE | PROT_READ, MAP_SHARED, fd, MEM_BASE);
 	if (mem == MAP_FAILED)
 		return xerr("mmap gpio failed: %s", strerror(errno));

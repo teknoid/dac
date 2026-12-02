@@ -10,8 +10,14 @@
 // #define TX					"GPIO17"
 // #define RX					"GPIO27"
 
+#define WHITE1			0x53cc
+#define WHITE2			0x835a
+#define WHITE3			0x31e2
+#define BLACK1			0x295c
+#define SF500			0x272d
+
 // transmitter id's of our known remote control units
-const static uint16_t REMOTES[5] = { 0x53cc, 0x835a, 0x31e2, 0x295c, 0x272d };
+const static uint16_t REMOTES[5] = { WHITE1, WHITE2, WHITE3, BLACK1, SF500 };
 //									 White1  White2  White3  Black   SF500
 
 // timings for 28bit rc1 and 24bit rc4 patterns

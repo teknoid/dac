@@ -1,6 +1,6 @@
 /***
  *
- * Library for encoding and decding of 433MHz ELRO Flamingo home device messages
+ * Library for encoding and decoding 433MHz ELRO Flamingo home device messages
  *
  * (C) Copyright 2022 Heiko Jehmlich <hje@jecons.de>
  *

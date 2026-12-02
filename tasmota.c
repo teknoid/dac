@@ -192,7 +192,8 @@ static int flamingo(unsigned int code) {
 	flamingo28_decode(code, &xmitter, &command, &channel, &payload, &rolling);
 
 	switch (xmitter) {
-	case 0x835a:
+	case WHITE1:
+	case WHITE2:
 		switch (channel) {
 		case 1:
 			if (command == 2)
