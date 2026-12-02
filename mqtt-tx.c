@@ -49,7 +49,7 @@ static int init() {
 
 	uint8_t connect_flags = MQTT_CONNECT_CLEAN_SESSION;
 	char client_id[128];
-	snprintf(client_id, 128, "%s-mcp-tx", mcp->hostname);
+	snprintf(client_id, 128, "%s-mcp-tx-%d", mcp->hostname, mcp->pid);
 
 	if (client == NULL)
 		client = malloc(sizeof(*client));

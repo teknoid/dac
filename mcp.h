@@ -49,6 +49,7 @@ struct _mcp_module {
 
 typedef struct mcp_state_t {
 	char hostname[64];
+	pid_t pid;
 	int notify_led;
 	int notify_lcd;
 	int notify_sound;

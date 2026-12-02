@@ -256,6 +256,7 @@ int mcp_main(int argc, char **argv) {
 	ZEROP(cfg);
 	ZEROP(mcp);
 
+	mcp->pid = getpid();
 	gethostname(mcp->hostname, 64);
 
 	mcp->notify_led = 1;
