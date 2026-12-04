@@ -740,7 +740,7 @@ static void steal() {
 
 		// calculate needed power to ramp up thief
 		int need = t->total - t->load;
-		if (!t->power)
+		if (t->min && !t->power)
 			LOCUT(need, t->min)
 		// adjustable devices: all we can get
 		if (t->adj)

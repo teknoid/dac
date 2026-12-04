@@ -106,9 +106,9 @@
 #define PSTATE_SEC_LAST5		(&pstate_seconds[now->tm_sec > 4 ? now->tm_sec - 5 : (now->tm_sec - 5 + 60)])
 
 // stable / unstable
-#define PSTATE_3S_INVALID		( (PSTATE_SEC_LAST1->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST2->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST3->flags & FLAG_INVALID))
-#define GSTATE_3M_STABLE		( (GSTATE_MIN_LAST1->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST2->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST3->flags & FLAG_STABLE))
-#define GSTATE_3M_UNSTABLE		(!(GSTATE_MIN_LAST1->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST2->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST3->flags & FLAG_STABLE))
+#define PSTATE_INVALID_3S		( (PSTATE_SEC_LAST1->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST2->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST3->flags & FLAG_INVALID))
+#define GSTATE_STABLE_3M		( (GSTATE_MIN_LAST1->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST2->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST3->flags & FLAG_STABLE))
+#define GSTATE_UNSTABLE_3M		(!(GSTATE_MIN_LAST1->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST2->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST3->flags & FLAG_STABLE))
 
 // local counter / gstate / pstate / params / statistics memory
 static counter_t counters[11];
@@ -274,7 +274,7 @@ static void print_gstate() {
 		xlogl_int(line, "Needed", gstate->needed);
 		xlogl_percent10(line, "Surv", gstate->survive);
 	}
-	snprintf(value, 10, GSTATE_3M_STABLE ? " -" : GSTATE_3M_UNSTABLE ? " ~" : "  ");
+	snprintf(value, 10, GSTATE_STABLE_3M ? " -" : GSTATE_UNSTABLE_3M ? " ~" : "  ");
 	strcat(line, value);
 	xlogl_end(line, strlen(line), 0);
 }
@@ -391,11 +391,11 @@ static void calculate_gstate_offline() {
 
 	// akku discharge limit
 	// TODO if / else nochmal überdenken
-	if (gstate->survive > SURVIVE110 && GSTATE_3M_STABLE) {
+	if (gstate->survive > SURVIVE110 && GSTATE_STABLE_3M) {
 		// survive and stable over three minutes - no limit
 		params->akku_dlimit = 0;
 
-	} else if (gstate->survive > SURVIVE110 && GSTATE_3M_UNSTABLE) {
+	} else if (gstate->survive > SURVIVE110 && GSTATE_UNSTABLE_3M) {
 
 		// initially set limit to average load
 		int dlimit = params->akku_dlimit ? params->akku_dlimit : PSTATE_MIN_LAST1->load;
@@ -589,8 +589,8 @@ static void calculate_pstate_ramp() {
 	char line[LINEBUF], value[32];
 
 	// suppress ramp when INVALID flag was set in last 3 seconds
-	if (PSTATE_3S_INVALID) {
-		xlog("SOLAR suppress ramp PSTATE_3S_INVALID grid=%d avg=%d", pstate->grid, avgss->grid);
+	if (PSTATE_INVALID_3S) {
+		xlog("SOLAR suppress ramp PSTATE_INVALID_3S grid=%d avg=%d", pstate->grid, avgss->grid);
 		return;
 	}
 

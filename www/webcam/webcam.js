@@ -22,7 +22,7 @@ function live(res) {
 }
 
 function picture(e, src) {
-	document.getElementById('sensors').style.display = "none";
+	document.querySelector('.sensors').style.display = "none";
 	document.getElementById('video').style.display = "none";
 	var hours = document.querySelectorAll('#navigation-top > ul > li');
 	for (var i = 0; i < hours.length; i++) {
@@ -36,7 +36,7 @@ function picture(e, src) {
 }
 
 function video(vidURL) {
-	document.getElementById('sensors').style.display = "none";
+	document.querySelector('.sensors').style.display = "none";
 	document.getElementById('image').style.display = "none";
 	document.getElementById('navigation-top').style.display = "none";
 	var myVideo = document.getElementById('video');
