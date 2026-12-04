@@ -109,6 +109,7 @@ static void dac_on() {
 
 	// power on
 	gpio_set(GPIO_DAC_POWER, 1);
+	xlog("DAC switched on");
 	msleep(100);
 
 	// check status
@@ -139,12 +140,8 @@ static void dac_on() {
 
 	dac_unmute();
 
-	dac->dac_power = 1;
-	xlog("DAC switched on");
-
 	// power on Externals
 	gpio_set(GPIO_EXT_POWER, 1);
-	dac->ext_power = 1;
 	xlog("DAC switched EXT on");
 }
 
@@ -154,13 +151,11 @@ static void dac_off() {
 
 	// power off Externals and wait to avoid speaker plop
 	gpio_set(GPIO_EXT_POWER, 0);
-	dac->ext_power = 0;
 	xlog("DAC switched EXT off");
 	sleep(10);
 
 	// power off DAC
 	gpio_set(GPIO_DAC_POWER, 0);
-	dac->dac_power = 0;
 	xlog("DAC switched off");
 }
 
@@ -241,8 +236,8 @@ void es9028_prepare_menus() {
 void dac_power() {
 	if (!dac->dac_power) {
 		dac_on();
-		// wait for DAC init
-		msleep(1000);
+		// wait for XMOS / Amanero to boot
+		sleep(5);
 		mpdclient_handle(KEY_PLAY);
 	} else {
 		mpdclient_handle(KEY_STOP);
@@ -389,6 +384,9 @@ static void loop() {
 	char *s = 0;
 	while (1) {
 		msleep(250);
+
+		dac->dac_power = gpio_get(GPIO_DAC_POWER);
+		dac->ext_power = gpio_get(GPIO_EXT_POWER);
 
 		if (!dac->dac_power)
 			continue;

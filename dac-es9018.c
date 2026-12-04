@@ -16,33 +16,29 @@ dac_state_t *dac = &dac_state;
 
 static void dac_on() {
 	gpio_set(GPIO_DAC_POWER, 1);
-	dac->dac_power = 1;
 	xlog("DAC switched on");
 
-	msleep(500);
+	sleep(1);
 
 	gpio_set(GPIO_EXT_POWER, 1);
-	dac->ext_power = 1;
 	xlog("DAC switched EXT on");
 }
 
 static void dac_off() {
 	gpio_set(GPIO_EXT_POWER, 0);
-	dac->ext_power = 0;
 	xlog("DAC switched EXT off");
 
-	msleep(500);
+	sleep(1);
 
 	gpio_set(GPIO_DAC_POWER, 0);
-	dac->dac_power = 0;
 	xlog("DAC switched off");
 }
 
 void dac_power() {
 	if (!dac->dac_power) {
 		dac_on();
-		// wait for XMOS USB boot
-		msleep(5000);
+		// wait for XMOS / Amanero to boot
+		sleep(5);
 		mpdclient_handle(KEY_PLAY);
 	} else {
 		mpdclient_handle(KEY_STOP);
@@ -103,6 +99,20 @@ void dac_handle(int c) {
 	}
 }
 
+static void loop() {
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
+		xlog("DAC Error setting pthread_setcancelstate");
+		return;
+	}
+
+	while (1) {
+		sleep(1);
+
+		dac->dac_power = gpio_get(GPIO_DAC_POWER);
+		dac->ext_power = gpio_get(GPIO_EXT_POWER);
+	}
+}
+
 static int init() {
 	dac->ir_active = 1;
 
@@ -130,4 +140,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(dac_es9018, 3, &init, &stop, NULL);
+MCP_REGISTER(dac_es9018, 3, &init, &stop, &loop);
