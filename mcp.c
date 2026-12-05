@@ -169,9 +169,9 @@ static void module_loop(mcp_module_t *m) {
 		module_loop(m->next);
 }
 
-// handle signal
-static void sig_handler(int signo) {
-	xlog("MCP signal %d", signo);
+static void prompt(connection_t *conn) {
+	fprintf(conn->stream, "%s> ", console ? console->name : "");
+	fflush(conn->stream);
 }
 
 // handle telnet console input
@@ -182,19 +182,14 @@ static void cons_handler(connection_t *conn) {
 		return;
 
 	// no input
-	if (!strlen(conn->line)) {
-		fprintf(conn->stream, "%s> ", console ? console->name : "");
-		fflush(conn->stream);
-		return;
-	}
+	if (!strlen(conn->line))
+		return prompt(conn);
 
 	// quit or exit
 	if (strlen(conn->line) == 1 && (conn->line[0] == 'q' || conn->line[0] == 'x')) {
 		if (console) {
 			console = NULL;
-			fprintf(conn->stream, "> ");
-			fflush(conn->stream);
-			return;
+			return prompt(conn);
 		} else {
 			shutdown(conn->sock, SHUT_RDWR);
 			return;
@@ -204,9 +199,7 @@ static void cons_handler(connection_t *conn) {
 	// forward command to actual module
 	if (console && console->cons) {
 		(console->cons)(conn->stream, conn->line);
-		fprintf(conn->stream, "%s> ", console->name);
-		fflush(conn->stream);
-		return;
+		return prompt(conn);
 	}
 
 	// show available modules with console
@@ -217,9 +210,8 @@ static void cons_handler(connection_t *conn) {
 				fprintf(conn->stream, "%s ", m->name);
 			m = m->next;
 		}
-		fprintf(conn->stream, "\n> ");
-		fflush(conn->stream);
-		return;
+		fprintf(conn->stream, "\n");
+		return prompt(conn);
 	}
 
 	// set actual console
@@ -227,9 +219,7 @@ static void cons_handler(connection_t *conn) {
 	while (m) {
 		if (m->cons && !strcmp(m->name, conn->line)) {
 			console = m;
-			fprintf(conn->stream, "%s> ", console->name);
-			fflush(conn->stream);
-			return;
+			return prompt(conn);
 		}
 		m = m->next;
 	}
@@ -241,9 +231,12 @@ static void cons_handler(connection_t *conn) {
 			(m->cons)(conn->stream, conn->line);
 		m = m->next;
 	}
+	prompt(conn);
+}
 
-	fprintf(conn->stream, "> ");
-	fflush(conn->stream);
+// handle signal
+static void sig_handler(int signo) {
+	xlog("MCP signal %d", signo);
 }
 
 // register a new module in the module chain
