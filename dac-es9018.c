@@ -50,11 +50,10 @@ void dac_volume_up() {
 	if (!dac->dac_power)
 		return;
 
-	gpio_configure(GPIO_VOL_UP, 1, 0, 1);
+	gpio_set(GPIO_VOL_UP, 1);
 	msleep(50);
 	gpio_set(GPIO_VOL_UP, 0);
 	msleep(50);
-	gpio_configure(GPIO_VOL_UP, 0, 0, 0);
 	xlog("DAC vol++");
 }
 
@@ -62,11 +61,10 @@ void dac_volume_down() {
 	if (!dac->dac_power)
 		return;
 
-	gpio_configure(GPIO_VOL_DOWN, 1, 0, 1);
+	gpio_set(GPIO_VOL_DOWN, 1);
 	msleep(50);
 	gpio_set(GPIO_VOL_DOWN, 0);
 	msleep(50);
-	gpio_configure(GPIO_VOL_DOWN, 0, 0, 0);
 	xlog("DAC vol--");
 }
 
@@ -116,8 +114,8 @@ static void loop() {
 static int init() {
 	dac->ir_active = 1;
 
-	gpio_configure(GPIO_VOL_UP, 0, 0, 0);
-	gpio_configure(GPIO_VOL_DOWN, 0, 0, 0);
+	gpio_configure(GPIO_VOL_UP, 1, 0, 0);
+	gpio_configure(GPIO_VOL_DOWN, 1, 0, 0);
 
 	dac->switch2 = gpio_configure(GPIO_SWITCH2, 1, 0, -1);
 	xlog("DAC SWITCH2 is %s", dac->switch2 ? "ON" : "OFF");

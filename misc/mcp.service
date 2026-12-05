@@ -11,6 +11,7 @@ RuntimeDirectoryPreserve=yes
 ExecStart=/usr/local/bin/mcp
 #ExecStartPre=sleep 10
 #ExecStartPre=/usr/bin/ir-keytable -c -w /etc/rc_keymaps/universum
+ExecStartPre=/usr/bin/ir-keytable -c -w /etc/rc_keymaps/minidisc
 
 [Install]
 WantedBy=multi-user.target
