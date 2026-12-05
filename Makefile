@@ -7,19 +7,20 @@ LIBS = -lpthread -lmpdclient -lFLAC -lid3tag -lmagic -lm
 SRCS := $(shell find . -maxdepth 2 -name '*.c' | sort)
 OBJS := $(patsubst %.c, %.o, $(SRCS))
 
-# object collections for DAC, MQTT and SOLAR
+# object collections for MCP, DAC, MQTT and SOLAR
+COM		= mcp.o utils.o network.o
 COD		= mpd.o replaygain.o lib/mp3gain-id3.o lib/mp3gain-ape.o
 COQ		= mqtt-rx.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o
 COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
-COBJS-ANUS 		= mcp.o utils.o dac-alsa.o $(COD) 
-COBJS-PIWOLF 	= mcp.o utils.o network.o console.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COD)
-COBJS-SABRE18	= mcp.o utils.o network.o console.o dac-es9018.o devinput-infrared.o gpio-sunxi.o $(COD)
-COBJS-SABRE28	= mcp.o utils.o network.o console.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o $(COD)
-COBJS-TRON 		= mcp.o utils.o network.o console.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COD) $(COQ) $(COS)
-COBJS-ODROID 	= mcp.o utils.o network.o console.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COQ) $(COS)
-COBJS-PICAM		= mcp.o utils.o network.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COQ)
+COBJS-ANUS 		= dac-alsa.o $(COM) $(COD) 
+COBJS-PIWOLF 	= dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COM) $(COD)
+COBJS-SABRE18	= dac-es9018.o devinput-infrared.o gpio-sunxi.o $(COM) $(COD)
+COBJS-SABRE28	= dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o $(COM) $(COD)
+COBJS-TRON 		= xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
+COBJS-ODROID 	= xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
+COBJS-PICAM		= xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COM) $(COQ)
 
 all: $(OBJS)
 	@echo "detected $(UNAME_M) architecture"
@@ -62,52 +63,52 @@ sabre28: clean $(COBJS-SABRE28)
 #
 
 lcd: CFLAGS += -DMCP -DLCD -DSTDOUT -DDEBUG
-lcd: clean $(COQ) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
-	$(CC) $(CFLAGS) -o lcd $(COQ) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
+lcd: clean lcd.o i2c.o lib/frozen.o $(COM) $(COQ) 
+	$(CC) $(CFLAGS) -o lcd lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
 
 tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
-tasmota: clean $(COQ) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
-	$(CC) $(CFLAGS) -o tasmota $(COQ) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
+tasmota: clean tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o tasmota tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-simulator: clean $(COQ) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o
-	$(CC) $(CFLAGS) -o simulator $(COQ) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o -lm
+simulator: clean solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o simulator solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o $(COM) $(COQ) -lm
 
 solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-solar: clean $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o
-	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o -lmodbus -lm -lcurl
+solar: clean sensors.o curl.o lib/frozen.o $(COM) $(COS)
+	$(CC) $(CFLAGS) -o solar sensors.o curl.o lib/frozen.o $(COM) $(COS) -lmodbus -lm -lcurl
 
 wifi: CFLAGS += -DWIFI_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-wifi: clean mcp.o utils.o network.o console.o wifi.o
-	$(CC) $(CFLAGS) -o wifi mcp.o utils.o network.o console.o wifi.o
+wifi: clean wifi.o $(COM)
+	$(CC) $(CFLAGS) -o wifi wifi.o $(COM)
 
 flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
-flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
-	$(CC) $(CFLAGS) -o flamingo mcp.o utils.o flamingo.o gpio-bcm2835.o
+flamingo: clean flamingo.o gpio-bcm2835.o $(COM)
+	$(CC) $(CFLAGS) -o flamingo flamingo.o gpio-bcm2835.o $(COM)
 
 sensors-i2c: CFLAGS += -DMCP -DSTDOUT -DDEBUG
-sensors-i2c: clean mcp.o utils.o i2c.o i2c-sensors.o
-	$(CC) $(CFLAGS) -o sensors mcp.o utils.o i2c.o i2c-sensors.o
+sensors-i2c: clean i2c.o i2c-sensors.o $(COM)
+	$(CC) $(CFLAGS) -o sensors i2c.o i2c-sensors.o $(COM)
 
 sensors-433: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-sensors-433: clean $(COQ) mcp.o utils.o sensors.o network.o lib/frozen.o
-	$(CC) $(CFLAGS) -o sensors $(COQ) mcp.o utils.o sensors.o network.o lib/frozen.o
+sensors-433: clean sensors.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o sensors sensors.o lib/frozen.o $(COM) $(COQ)
 
 gpio-sunxi: CFLAGS += -DGPIO_MAIN -DSTDOUT
-gpio-sunxi: clean mcp.o utils.o gpio-sunxi.o
-	$(CC) $(CFLAGS) -o gpio-sunxi mcp.o utils.o gpio-sunxi.o 
+gpio-sunxi: clean gpio-sunxi.o $(COM)
+	$(CC) $(CFLAGS) -o gpio-sunxi gpio-sunxi.o $(COM) 
 
 gpio-bcm2835: CFLAGS += -DGPIO_MAIN -DSTDOUT
-gpio-bcm2835: clean mcp.o utils.o gpio-bcm2835.o
-	$(CC) $(CFLAGS) -o gpio-bcm2835 mcp.o  utils.o gpio-bcm2835.o
+gpio-bcm2835: clean gpio-bcm2835.o $(COM)
+	$(CC) $(CFLAGS) -o gpio-bcm2835 gpio-bcm2835.o $(COM)
 
 display: CFLAGS += -DDISPLAY_MAIN -DSTDOUT
-display: clean mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o
-	$(CC) $(CFLAGS) -o display mcp.o utils.o display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o -lncurses -lmenu -lm
+display: clean display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM)
+	$(CC) $(CFLAGS) -o display display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM) -lncurses -lmenu -lm
 
 switch: CFLAGS += -DSTDOUT
-switch: clean mcp.o utils.o switch.o gpio-sunxi.o
-	$(CC) $(CFLAGS) -o switch mcp.o utils.o switch.o gpio-sunxi.o
+switch: clean switch.o gpio-sunxi.o $(COM)
+	$(CC) $(CFLAGS) -o switch switch.o gpio-sunxi.o $(COM)
 
 valgrind:
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose --log-file=/tmp/valgrind-out.txt ./mcp

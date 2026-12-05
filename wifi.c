@@ -16,7 +16,6 @@
 #include <string.h>
 
 #include "network.h"
-#include "console.h"
 #include "utils.h"
 #include "wifi.h"
 #include "mqtt.h"
@@ -381,7 +380,7 @@ static mac_t* zombie(uint64_t mac, int channel, int signal, char *ssid) {
 	return 0;
 }
 
-static int parse(connection_t *conn) {
+static void parse(connection_t *conn) {
 //	PROFILING_START
 
 	pthread_mutex_lock(&lock);
@@ -511,8 +510,6 @@ static int parse(connection_t *conn) {
 
 	pthread_mutex_unlock(&lock);
 //	PROFILING_LOG("parse")
-
-	return 0;
 }
 
 static void name(char *smac, char *n) {
@@ -610,8 +607,8 @@ static void delete(char *smac) {
 	}
 }
 
-static void console(connection_t *conn) {
-	char *rest = conn->line;
+static void console(FILE *stream, char *line) {
+	char *rest = line;
 	char *cmnd = strtok_r(rest, " ", &rest);
 	char *arg1 = strtok_r(rest, " ", &rest);
 	char *arg2 = strtok_r(rest, " ", &rest);
@@ -627,8 +624,8 @@ static void console(connection_t *conn) {
 	case 'w':
 		return blacklist(arg1, -1);
 	default:
-		fprintf(conn->stream, "unknown command %s\n", cmnd);
-		fflush(conn->stream);
+		fprintf(stream, "unknown command %s\n", cmnd);
+		fflush(stream);
 	}
 }
 
@@ -1142,9 +1139,6 @@ static int init() {
 	wifi.pmeta[5] = homes;
 	wifi.pmeta[6] = 0; // null terminate
 
-	// register command console
-	console_register("wifi", &console);
-
 #ifdef ODROID
 	popen_x = 1;
 	strcpy(popen_device, "wlx984827ec6e9f");
@@ -1221,4 +1215,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(wifi, 15, &init, &stop, &loop);
+MCP_REGISTER(wifi, 15, &init, &stop, &loop, &console);

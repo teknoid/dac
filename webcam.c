@@ -107,4 +107,4 @@ static void stop() {
 	webcam_stop();
 }
 
-MCP_REGISTER(webcam, 6, &init, &stop, &loop);
+MCP_REGISTER(webcam, 6, &init, &stop, &loop, NULL);

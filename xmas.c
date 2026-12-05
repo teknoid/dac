@@ -163,4 +163,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(xmas, 6, &init, &stop, &loop);
+MCP_REGISTER(xmas, 6, &init, &stop, &loop, NULL);

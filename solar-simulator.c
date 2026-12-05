@@ -130,4 +130,4 @@ static void stop() {
 	sem_close(&finish);
 }
 
-MCP_REGISTER(solar_simulator, 10, &init, &stop, &loop);
+MCP_REGISTER(simulator, 10, &init, &stop, &loop, NULL);

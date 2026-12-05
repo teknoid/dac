@@ -250,4 +250,4 @@ static void stop() {
 		close(client->socketfd);
 }
 
-MCP_REGISTER(mqtt_rx, 2, &init, &stop, &loop);
+MCP_REGISTER(mqtt_rx, 2, &init, &stop, &loop, NULL);

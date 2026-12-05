@@ -153,4 +153,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(aqua, 7, &init, &stop, &loop);
+MCP_REGISTER(aqua, 7, &init, &stop, &loop, NULL);

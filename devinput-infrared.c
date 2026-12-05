@@ -109,4 +109,4 @@ int main(void) {
 }
 #endif
 
-MCP_REGISTER(ir, 5, &init, &stop, &ir);
+MCP_REGISTER(ir, 5, &init, &stop, &ir, NULL);

@@ -1202,4 +1202,4 @@ static void stop() {
 		close(sock);
 }
 
-MCP_REGISTER(solar_dispatcher, 12, &init, &stop, &loop);
+MCP_REGISTER(dispatcher, 12, &init, &stop, &loop, NULL);

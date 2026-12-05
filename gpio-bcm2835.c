@@ -514,4 +514,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(gpio, 1, &init, &stop, NULL);
+MCP_REGISTER(gpio, 1, &init, &stop, NULL, NULL);

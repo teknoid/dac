@@ -1205,4 +1205,4 @@ static void stop() {
 	sem_close(&collector);
 }
 
-MCP_REGISTER(solar_collector, 11, &init, &stop, &loop);
+MCP_REGISTER(collector, 11, &init, &stop, &loop, NULL);

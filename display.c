@@ -415,9 +415,6 @@ static void stop() {
 }
 
 int display_main(int argc, char **argv) {
-	cfg = malloc(sizeof(*cfg));
-	ZEROP(cfg);
-
 	dac = malloc(sizeof(*dac));
 	ZEROP(dac);
 
@@ -475,4 +472,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(display, 2, &init, &stop, &display);
+MCP_REGISTER(display, 2, &init, &stop, &display, NULL);

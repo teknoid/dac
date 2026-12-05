@@ -392,4 +392,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(sensors_i2c, 5, &init, &stop, &loop);
+MCP_REGISTER(sensors_i2c, 5, &init, &stop, &loop, NULL);

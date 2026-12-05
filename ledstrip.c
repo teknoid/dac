@@ -337,4 +337,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(ledstrip, 6, &init, &stop, &loop);
+MCP_REGISTER(ledstrip, 6, &init, &stop, &loop, NULL);

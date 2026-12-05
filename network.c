@@ -150,6 +150,8 @@ static void* server_thread(void *arg) {
 }
 
 int network_server(server_t *server, char *description, int port, char prompt, handler_t handler) {
+	ZEROP(server);
+
 	server->port = port;
 	server->prompt = prompt;
 	server->handler = handler;

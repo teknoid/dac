@@ -7,8 +7,6 @@
 
 #include <linux/input-event-codes.h>
 
-#include "network.h"
-#include "console.h"
 #include "dac.h"
 #include "mpd.h"
 #include "mcp.h"
@@ -66,8 +64,8 @@ static void dac_off() {
 	xlog("DAC switched DAC off");
 }
 
-static void console(connection_t *conn) {
-	switch (conn->line[0]) {
+static void console(FILE *stream, char *line) {
+	switch (line[0]) {
 	case 's':
 		return dac_power();
 	case '+':
@@ -75,10 +73,11 @@ static void console(connection_t *conn) {
 	case '-':
 		return dac_volume_down();
 	default:
-		fprintf(conn->stream, "unknown command %s\n", conn->line);
-		fflush(conn->stream);
+		fprintf(stream, "unknown command %s\n", line);
+		fflush(stream);
 	}
 }
+
 void dac_power() {
 	if (!dac->dac_power) {
 		dac_on();
@@ -150,13 +149,10 @@ static int init() {
 	else
 		xlog("DAC power is OFF");
 
-	// register command console
-	console_register("dac", &console);
-
 	return 0;
 }
 
 static void stop() {
 }
 
-MCP_REGISTER(dac_piwolf, 3, &init, &stop, NULL);
+MCP_REGISTER(dac, 3, &init, &stop, NULL, &console);

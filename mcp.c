@@ -91,6 +91,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "network.h"
 #include "utils.h"
 #include "mcp.h"
 
@@ -102,16 +103,17 @@
 #include "ledstrip.h"
 #endif
 
-// module chain
-static mcp_module_t *chain = NULL;
+// module chain and active module console
+static mcp_module_t *module = NULL, *console = NULL;
+
+// telnet console server
+static server_t console_server, *server = &console_server;
 
 // local memory
 static mcp_state_t mcp_local;
-static mcp_config_t cfg_local;
 
 // global pointer
 mcp_state_t *mcp = &mcp_local;
-mcp_config_t *cfg = &cfg_local;
 
 // initialize logging at the very first beginning
 static void __attribute__((constructor(101))) constructor() {
@@ -167,27 +169,101 @@ static void module_loop(mcp_module_t *m) {
 		module_loop(m->next);
 }
 
+// handle signal
 static void sig_handler(int signo) {
 	xlog("MCP signal %d", signo);
 }
 
+// handle telnet console input
+static void cons_handler(connection_t *conn) {
+	mcp_module_t *m;
+
+	if (!conn)
+		return;
+
+	// no input
+	if (!strlen(conn->line)) {
+		fprintf(conn->stream, "%s> ", console ? console->name : "");
+		fflush(conn->stream);
+		return;
+	}
+
+	// quit or exit
+	if (strlen(conn->line) == 1 && (conn->line[0] == 'q' || conn->line[0] == 'x')) {
+		if (console) {
+			console = NULL;
+			fprintf(conn->stream, "> ");
+			fflush(conn->stream);
+			return;
+		} else {
+			shutdown(conn->sock, SHUT_RDWR);
+			return;
+		}
+	}
+
+	// forward command to actual module
+	if (console && console->cons) {
+		(console->cons)(conn->stream, conn->line);
+		fprintf(conn->stream, "%s> ", console->name);
+		fflush(conn->stream);
+		return;
+	}
+
+	// show available modules with console
+	if (strlen(conn->line) == 1 && conn->line[0] == '?') {
+		m = module;
+		while (m) {
+			if (m->cons)
+				fprintf(conn->stream, "%s ", m->name);
+			m = m->next;
+		}
+		fprintf(conn->stream, "\n> ");
+		fflush(conn->stream);
+		return;
+	}
+
+	// set actual console
+	m = module;
+	while (m) {
+		if (m->cons && !strcmp(m->name, conn->line)) {
+			console = m;
+			fprintf(conn->stream, "%s> ", console->name);
+			fflush(conn->stream);
+			return;
+		}
+		m = m->next;
+	}
+
+	// forward command to all modules with console
+	m = module;
+	while (m) {
+		if (m->cons)
+			(m->cons)(conn->stream, conn->line);
+		m = m->next;
+	}
+
+	fprintf(conn->stream, "> ");
+	fflush(conn->stream);
+}
+
 // register a new module in the module chain
 // called in each module via macro MCP_REGISTER(...) before main()
-void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop) {
+void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop, const cons_t cons) {
 	mcp_module_t *m_new = calloc(1, sizeof(mcp_module_t));
 
 	m_new->name = name;
 	m_new->init = init;
 	m_new->stop = stop;
 	m_new->loop = loop;
+	m_new->cons = cons;
 	m_new->next = NULL;
 
-	if (chain == NULL)
+	if (module == NULL)
 		// this is the head
-		chain = m_new;
+		module = m_new;
 	else {
 		// append to last in chain
-		mcp_module_t *m = chain;
+		mcp_module_t *m = module;
 		while (m->next != NULL)
 			m = m->next;
 		m->next = m_new;
@@ -238,21 +314,20 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 }
 
 void mcp_init() {
-	module_init(chain);
+	module_init(module);
 }
 
 void mcp_stop() {
-	module_stop(chain);
+	module_stop(module);
 }
 
 void mcp_loop() {
-	module_loop(chain);
+	module_loop(module);
 }
 
 int mcp_main(int argc, char **argv) {
 	xlog("MCP startup");
 
-	ZEROP(cfg);
 	ZEROP(mcp);
 
 	mcp->pid = getpid();
@@ -262,17 +337,6 @@ int mcp_main(int argc, char **argv) {
 	mcp->notify_lcd = 1;
 	mcp->notify_sound = 1;
 	mcp->notify_desktop = 1;
-
-	// parse command line arguments
-	int c;
-	while ((c = getopt(argc, argv, "i")) != -1) {
-		switch (c) {
-		case 'i':
-//			cfg->interactive = 1;
-			break;
-		default:
-		}
-	}
 
 	// install signal handler
 	if (signal(SIGINT, sig_handler) == SIG_ERR) {
@@ -292,18 +356,33 @@ int mcp_main(int argc, char **argv) {
 		exit(EXIT_FAILURE);
 	}
 
+	// start telnet console server
+#ifdef CONSOLE_PORT
+	network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
+#else
+	cons_handler(NULL); // avoid -Wunused-function
+#endif
+
 	// initialize all modules
-	module_init(chain);
+	module_init(module);
 
 	// start main loop of all modules
-	module_loop(chain);
+	module_loop(module);
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();
 
 	// stop all modules
-	module_stop(chain);
+	module_stop(module);
 	xlog("MCP all modules terminated");
+
+	// shut down telnet console server
+	if (server->thread) {
+		pthread_cancel(server->thread);
+		pthread_join(server->thread, NULL);
+	}
+	if (server->sock)
+		close(server->sock);
 
 	xlog_close();
 	return EXIT_SUCCESS;

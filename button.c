@@ -117,4 +117,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(button, 5, &init, &stop, &loop);
+MCP_REGISTER(button, 5, &init, &stop, &loop, NULL);

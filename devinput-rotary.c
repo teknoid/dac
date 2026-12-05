@@ -162,4 +162,4 @@ int main(void) {
 }
 #endif
 
-MCP_REGISTER(rotary, 5, &init, &stop, NULL);
+MCP_REGISTER(rotary, 5, &init, &stop, NULL, NULL);

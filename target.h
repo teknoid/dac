@@ -23,6 +23,7 @@
 #define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
 #define SUNDOWN					25
 #define SUNRISE					50
+#define CONSOLE_PORT			6666
 #endif
 
 #ifdef ODROID
@@ -32,6 +33,7 @@
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define SUNDOWN					25
 #define SUNRISE					50
+#define CONSOLE_PORT			6666
 #endif
 
 #ifdef PICAM
@@ -43,10 +45,12 @@
 
 #ifdef PIWOLF
 #define DEVINPUT_IR				"/dev/input/infrared"
+#define CONSOLE_PORT			6666
 #endif
 
 #ifdef SABRE18
 #define DEVINPUT_IR				"/dev/input/infrared"
+#define CONSOLE_PORT			6666
 #endif
 
 #ifdef SABRE28
@@ -55,6 +59,7 @@
 #define DEVINPUT_RA				"/dev/input/rotary_axis"
 #define DEVINPUT_RB				"/dev/input/rotary_button"
 #define DISPLAY					"/dev/tty1"
+#define CONSOLE_PORT			6666
 #endif
 
 #ifdef LCD
@@ -64,3 +69,29 @@
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
 #endif
+
+#ifndef STATE
+#define STATE					"/var/lib/mcp"
+#endif
+
+#ifndef RUN
+#define RUN						"/run/mcp"
+#endif
+
+#ifndef TMP
+#define TMP						"/tmp"
+#endif
+
+#ifndef RAM
+#define RAM						"/ram"
+#endif
+
+#ifndef WORK
+#define WORK					"/work"
+#endif
+
+#ifndef NOTIFY
+#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
+#endif
+
+#define SLASH					"/"

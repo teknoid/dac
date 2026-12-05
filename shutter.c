@@ -99,4 +99,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(shutter, 6, &init, &stop, &loop);
+MCP_REGISTER(shutter, 6, &init, &stop, &loop, NULL);

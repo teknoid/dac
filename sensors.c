@@ -154,4 +154,4 @@ static void stop() {
 	store_blob(STATE SLASH SENSORS_FILE, sensors, sizeof(sensors));
 }
 
-MCP_REGISTER(sensors, 5, &init, &stop, &loop);
+MCP_REGISTER(sensors, 5, &init, &stop, &loop, NULL);
