@@ -607,28 +607,6 @@ static void delete(char *smac) {
 	}
 }
 
-static void console(FILE *stream, char *line) {
-	char *rest = line;
-	char *cmnd = strtok_r(rest, " ", &rest);
-	char *arg1 = strtok_r(rest, " ", &rest);
-	char *arg2 = strtok_r(rest, " ", &rest);
-	// xdebug("WIFI console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
-
-	switch (cmnd[0]) {
-	case 'b':
-		return blacklist(arg1, 1);
-	case 'd':
-		return delete(arg1);
-	case 'n':
-		return name(arg1, arg2);
-	case 'w':
-		return blacklist(arg1, -1);
-	default:
-		fprintf(stream, "unknown command %s\n", cmnd);
-		fflush(stream);
-	}
-}
-
 static void report() {
 	FILE *fp = fopen(RUN SLASH WIFI_REPORT, "wt");
 	if (fp == NULL)
@@ -1082,6 +1060,28 @@ static int main_test() {
 
 	mcp_stop();
 	return 0;
+}
+
+static void console(FILE *stream, char *line) {
+	char *rest = line;
+	char *cmnd = strtok_r(rest, " ", &rest);
+	char *arg1 = strtok_r(rest, " ", &rest);
+	char *arg2 = strtok_r(rest, " ", &rest);
+	// xdebug("WIFI console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
+
+	switch (cmnd[0]) {
+	case 'b':
+		return blacklist(arg1, 1);
+	case 'd':
+		return delete(arg1);
+	case 'n':
+		return name(arg1, arg2);
+	case 'w':
+		return blacklist(arg1, -1);
+	default:
+		fprintf(stream, "unknown command %s\n", cmnd);
+		fflush(stream);
+	}
 }
 
 static void loop() {

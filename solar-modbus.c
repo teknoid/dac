@@ -638,7 +638,7 @@ static int storage_standby(char *arg) {
 // switch inverter on or off
 static int inverter_on_off(char *arg) {
 	sunspec_t *ss = sunspec_init("fronius10", "fronius10", 1);
-	int rc = sunspec_controls_conn(inverter1, atoi(arg));
+	int rc = sunspec_controls_conn(ss, atoi(arg));
 	sunspec_stop(ss);
 	return rc;
 }
@@ -719,6 +719,30 @@ static int latency() {
 
 	sunspec_stop(ss);
 	return 0;
+}
+
+static void console(FILE *stream, char *line) {
+	char *rest = line;
+	char *cmnd = strtok_r(rest, " ", &rest);
+	char *arg1 = strtok_r(rest, " ", &rest);
+	// char *arg2 = strtok_r(rest, " ", &rest);
+	// xdebug("SOLAR console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
+
+	switch (cmnd[0]) {
+	case 'a':
+		return (void) sunspec_storage_auto(inverter1);
+	case 'c':
+		return (void) sunspec_storage_charge(inverter1, atoi(arg1));
+	case 'd':
+		return (void) sunspec_storage_discharge(inverter1, atoi(arg1));
+	case 'o':
+		return (void) sunspec_controls_conn(inverter1, atoi(arg1));
+	case 's':
+		return (void) sunspec_storage_standby(inverter1);
+	default:
+		fprintf(stream, "unknown command %s\n", cmnd);
+		fflush(stream);
+	}
 }
 
 static int init() {
@@ -817,4 +841,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(modbus, 10, &init, &stop, NULL, NULL);
+MCP_REGISTER(modbus, 10, &init, &stop, NULL, &console);

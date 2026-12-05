@@ -1013,12 +1013,14 @@ void solar_toggle_id(unsigned int id, int relay) {
 void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize) {
 
 	// mosquitto_pub -h mqtt -t "solar/params/climit" -m 2500
+	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/climit", topic, tsize)) {
 		AKKU->climit = params->akku_climit_override = params->akku_climit = atoin(message, msize);
 		akku_charge(AKKU); // update climit
 	}
 
 	// mosquitto_pub -h mqtt -t "solar/params/dlimit" -m 500
+	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/dlimit", topic, tsize)) {
 		AKKU->dlimit = params->akku_dlimit_override = params->akku_dlimit = atoin(message, msize);
 		akku_discharge(AKKU); // update dlimit
@@ -1052,7 +1054,7 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 	// TODO weitere kommandos z.B.
 	// "reset" --> alle devices zurück in AUTO mode setzen
 	// "force_standby"
-	// akku in standby oder auto setzen
+	// akku in standby oder auto setzen --> use modbus console
 }
 
 // update device status from tasmota mqtt response
