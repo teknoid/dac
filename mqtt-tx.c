@@ -60,7 +60,7 @@ static int init() {
 	client->keep_alive = 30;
 
 	// create new socket
-	int fd = init_socket_nb(MQTT_HOST, MQTT_PORT);
+	int fd = network_socket_nb(MQTT_HOST, MQTT_PORT);
 	if (fd == -1)
 		return xerr("MQTT-TX Failed to open socket: ");
 

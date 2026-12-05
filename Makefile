@@ -9,17 +9,17 @@ OBJS := $(patsubst %.c, %.o, $(SRCS))
 
 # object collections for DAC, MQTT and SOLAR
 COD		= mpd.o replaygain.o lib/mp3gain-id3.o lib/mp3gain-ape.o
-COM		= mqtt-rx.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o
+COQ		= mqtt-rx.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o
 COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
-COBJS-ANUS 		= mcp.o utils.o $(COD) dac-alsa.o 
-COBJS-PIWOLF 	= mcp.o utils.o $(COD) dac-piwolf.o devinput-infrared.o gpio-bcm2835.o
-COBJS-SABRE18 	= mcp.o utils.o $(COD) dac-es9018.o devinput-infrared.o gpio-sunxi.o
-COBJS-SABRE28 	= mcp.o utils.o $(COD) dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o
-COBJS-TRON 		= mcp.o utils.o $(COD) $(COM) $(COS) network.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o
-COBJS-ODROID 	= mcp.o utils.o        $(COM) $(COS) network.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o
-COBJS-PICAM		= mcp.o utils.o        $(COM)        network.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o
+COBJS-ANUS 		= mcp.o utils.o dac-alsa.o $(COD) 
+COBJS-PIWOLF 	= mcp.o utils.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COD)
+COBJS-SABRE18	= mcp.o utils.o network.o console.o dac-es9018.o devinput-infrared.o gpio-sunxi.o $(COD)
+COBJS-SABRE28	= mcp.o utils.o network.o console.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o $(COD)
+COBJS-TRON 		= mcp.o utils.o network.o console.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COD) $(COQ) $(COS)
+COBJS-ODROID 	= mcp.o utils.o network.o console.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COQ) $(COS)
+COBJS-PICAM		= mcp.o utils.o network.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COQ)
 
 all: $(OBJS)
 	@echo "detected $(UNAME_M) architecture"
@@ -62,24 +62,24 @@ sabre28: clean $(COBJS-SABRE28)
 #
 
 lcd: CFLAGS += -DMCP -DLCD -DSTDOUT -DDEBUG
-lcd: clean $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
-	$(CC) $(CFLAGS) -o lcd $(COM) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
+lcd: clean $(COQ) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
+	$(CC) $(CFLAGS) -o lcd $(COQ) mcp.o utils.o network.o lcd.o i2c.o lib/frozen.o
 
 tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
-tasmota: clean $(COM) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
-	$(CC) $(CFLAGS) -o tasmota $(COM) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
+tasmota: clean $(COQ) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
+	$(CC) $(CFLAGS) -o tasmota $(COQ) mcp.o utils.o network.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-simulator: clean $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o
-	$(CC) $(CFLAGS) -o simulator $(COM) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o -lm
+simulator: clean $(COQ) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o
+	$(CC) $(CFLAGS) -o simulator $(COQ) mcp.o utils.o network.o solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o -lm
 
 solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
 solar: clean $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o
 	$(CC) $(CFLAGS) -o solar $(COS) mcp.o utils.o network.o sensors.o curl.o lib/frozen.o -lmodbus -lm -lcurl
 
 wifi: CFLAGS += -DWIFI_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-wifi: clean mcp.o utils.o network.o wifi.o
-	$(CC) $(CFLAGS) -o wifi mcp.o utils.o network.o wifi.o
+wifi: clean mcp.o utils.o network.o console.o wifi.o
+	$(CC) $(CFLAGS) -o wifi mcp.o utils.o network.o console.o wifi.o
 
 flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean mcp.o utils.o flamingo.o gpio-bcm2835.o
@@ -90,8 +90,8 @@ sensors-i2c: clean mcp.o utils.o i2c.o i2c-sensors.o
 	$(CC) $(CFLAGS) -o sensors mcp.o utils.o i2c.o i2c-sensors.o
 
 sensors-433: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-sensors-433: clean $(COM) mcp.o utils.o sensors.o network.o lib/frozen.o
-	$(CC) $(CFLAGS) -o sensors $(COM) mcp.o utils.o sensors.o network.o lib/frozen.o
+sensors-433: clean $(COQ) mcp.o utils.o sensors.o network.o lib/frozen.o
+	$(CC) $(CFLAGS) -o sensors $(COQ) mcp.o utils.o sensors.o network.o lib/frozen.o
 
 gpio-sunxi: CFLAGS += -DGPIO_MAIN -DSTDOUT
 gpio-sunxi: clean mcp.o utils.o gpio-sunxi.o

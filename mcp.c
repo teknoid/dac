@@ -103,7 +103,7 @@
 #endif
 
 // module chain
-static mcp_module_t *module = NULL;
+static mcp_module_t *chain = NULL;
 
 // local memory
 static mcp_state_t mcp_local;
@@ -174,24 +174,23 @@ static void sig_handler(int signo) {
 // register a new module in the module chain
 // called in each module via macro MCP_REGISTER(...) before main()
 void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop) {
-	mcp_module_t *new_module = malloc(sizeof(mcp_module_t));
-	ZEROP(new_module);
+	mcp_module_t *m_new = calloc(1, sizeof(mcp_module_t));
 
-	new_module->name = name;
-	new_module->init = init;
-	new_module->stop = stop;
-	new_module->loop = loop;
-	new_module->next = NULL;
+	m_new->name = name;
+	m_new->init = init;
+	m_new->stop = stop;
+	m_new->loop = loop;
+	m_new->next = NULL;
 
-	if (module == NULL)
+	if (chain == NULL)
 		// this is the head
-		module = new_module;
+		chain = m_new;
 	else {
 		// append to last in chain
-		mcp_module_t *m = module;
+		mcp_module_t *m = chain;
 		while (m->next != NULL)
 			m = m->next;
-		m->next = new_module;
+		m->next = m_new;
 	}
 
 	xlog("MCP registered module {%d} %s", prio, name);
@@ -239,15 +238,15 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 }
 
 void mcp_init() {
-	module_init(module);
+	module_init(chain);
 }
 
 void mcp_stop() {
-	module_stop(module);
+	module_stop(chain);
 }
 
 void mcp_loop() {
-	module_loop(module);
+	module_loop(chain);
 }
 
 int mcp_main(int argc, char **argv) {
@@ -294,16 +293,16 @@ int mcp_main(int argc, char **argv) {
 	}
 
 	// initialize all modules
-	module_init(module);
+	module_init(chain);
 
 	// start main loop of all modules
-	module_loop(module);
+	module_loop(chain);
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();
 
 	// stop all modules
-	module_stop(module);
+	module_stop(chain);
 	xlog("MCP all modules terminated");
 
 	xlog_close();

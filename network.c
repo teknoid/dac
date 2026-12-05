@@ -67,6 +67,12 @@ static void* connection_thread(void *arg) {
 	if (conn->stream == NULL)
 		return xerrv("NETWORK fdopen failed");
 
+	// print initial prompt
+	if (conn->prompt) {
+		fprintf(conn->stream, "%c ", conn->prompt);
+		fflush(conn->stream);
+	}
+
 	while (!feof(conn->stream))
 		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream) != NULL) {
 			conn->line_count++;
@@ -118,6 +124,7 @@ static void* server_thread(void *arg) {
 		conn->addr_len = sizeof(conn->address);
 		conn->description = server->description;
 		conn->handler = server->handler;
+		conn->prompt = server->prompt;
 
 		// wait for client connection
 		conn->sock = accept(server->sock, &conn->address, &conn->addr_len);
@@ -142,8 +149,9 @@ static void* server_thread(void *arg) {
 	pthread_exit(NULL);
 }
 
-int init_server(server_t *server, char *description, int port, handler_t handler) {
+int network_server(server_t *server, char *description, int port, char prompt, handler_t handler) {
 	server->port = port;
+	server->prompt = prompt;
 	server->handler = handler;
 	server->description = description;
 	server->addr_len = sizeof(server->address);
@@ -175,7 +183,7 @@ int init_server(server_t *server, char *description, int port, handler_t handler
 	return 0;
 }
 
-int init_popen(server_t *local, char *description, char *command, handler_t handler) {
+int network_popen(server_t *local, char *description, char *command, handler_t handler) {
 	local->description = description;
 	local->command = command;
 	local->handler = handler;
@@ -186,7 +194,7 @@ int init_popen(server_t *local, char *description, char *command, handler_t hand
 	return 0;
 }
 
-int init_socket_nb(const char *addr, const char *port) {
+int network_socket_nb(const char *addr, const char *port) {
 	struct addrinfo hints = { 0 };
 	hints.ai_family = AF_UNSPEC; /* IPv4 or IPv6 */
 	hints.ai_socktype = SOCK_STREAM; /* Must be TCP */

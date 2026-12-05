@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include "network.h"
+#include "console.h"
 #include "utils.h"
 #include "wifi.h"
 #include "mqtt.h"
@@ -34,7 +35,7 @@
 #define SSID_HOME				"HOME"
 
 // TODO cmdline parameter
-#define PORT					6666
+#define PORT					7777
 #define DIRTY					10
 #define PPH_MIN					10
 
@@ -582,7 +583,7 @@ static int blacklist(char *smac, int op) {
 
 static int delete(char *smac) {
 	if (EMPTY(smac))
-		xerr("Usage: wifi -d <mac>");
+		return xerr("Usage: wifi -d <mac>");
 
 	uint64_t mac = string2mac(smac);
 
@@ -615,12 +616,12 @@ static int delete(char *smac) {
 	return 0;
 }
 
-static int command(connection_t *conn) {
+static int console(connection_t *conn) {
 	char *rest = conn->line;
 	char *cmnd = strtok_r(rest, " ", &rest);
 	char *arg1 = strtok_r(rest, " ", &rest);
 	char *arg2 = strtok_r(rest, " ", &rest);
-	// xdebug("WIFI command cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
+	// xdebug("WIFI console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
 
 	switch (cmnd[0]) {
 	case 'b':
@@ -629,8 +630,6 @@ static int command(connection_t *conn) {
 		return delete(arg1);
 	case 'n':
 		return name(arg1, arg2);
-	case 'q':
-		return shutdown(conn->sock, SHUT_RDWR);
 	case 'w':
 		return blacklist(arg1, -1);
 	default:
@@ -1161,6 +1160,9 @@ static int init() {
 	wifi.pmeta[5] = homes;
 	wifi.pmeta[6] = 0; // null terminate
 
+	// register command console
+	console_register("wifi", &console);
+
 #ifdef ODROID
 	popen_x = 1;
 	strcpy(popen_device, "wlx984827ec6e9f");
@@ -1170,12 +1172,11 @@ static int init() {
 	if (popen_x) {
 		char command[64];
 		snprintf(command, 64, "/usr/bin/tcpdump -nevi %s", popen_device);
-		init_popen(&local, "tcpdump", command, &parse);
+		network_popen(&local, "tcpdump", command, &parse);
 	}
 
-	// start data and command servers
-	init_server(&data, "tcpdump", PORT, &parse);
-	init_server(&cmnd, "command", PORT + 1, &command);
+	// start tcpdump server
+	network_server(&data, "tcpdump", PORT, 0, &parse);
 
 	return 0;
 }

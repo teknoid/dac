@@ -220,7 +220,7 @@ static int init() {
 	ZEROP(client);
 	client->keep_alive = 30;
 
-	int fd = init_socket_nb(MQTT_HOST, MQTT_PORT);
+	int fd = network_socket_nb(MQTT_HOST, MQTT_PORT);
 	if (fd == -1)
 		return xerr("MQTT-RX Failed to open socket: ");
 
