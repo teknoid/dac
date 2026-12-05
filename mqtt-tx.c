@@ -33,10 +33,8 @@ static uint8_t sendbuf[4096];
 static uint8_t recvbuf[1024];
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("MQTT-RX Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		mqtt_sync(client);

@@ -281,10 +281,8 @@ static void ramp_boiler(device_t *boiler) {
 	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
 
 	int ret = sendto(sock, message, strlen(message), 0, sa, sizeof(*sa));
-	if (ret < 0) {
-		xerr(0, "Sendto failed on %s %s", boiler->addr, strerror(ret));
-		return;
-	}
+	if (ret < 0)
+		return xlog(0, "Sendto failed on %s %s", boiler->addr, strerror(ret));
 #endif
 
 	// update power values
@@ -1084,10 +1082,8 @@ void solar_tasmota(tasmota_t *t) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// wait for tasmota discovery + sensor update
 	sleep(1);

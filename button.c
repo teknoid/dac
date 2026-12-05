@@ -83,10 +83,8 @@ static void handle_button(unsigned char c) {
 static void loop() {
 	unsigned char c, c_old, hold = 0;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	i2c_get(i2cfd, ADDR, &c_old);
 

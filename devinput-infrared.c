@@ -27,10 +27,8 @@ static void ir() {
 	struct input_event ev;
 	int n, seq = 0;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		n = read(fd_ir, &ev, sizeof(ev));

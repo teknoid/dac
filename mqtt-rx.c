@@ -200,10 +200,8 @@ static void callback(void **unused, struct mqtt_response_publish *p) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("MQTT-RX Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		mqtt_sync(client);

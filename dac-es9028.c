@@ -119,10 +119,8 @@ static void dac_on() {
 	int timeout = 10;
 	while (i2c_read(i2cfd, ADDR, REG_STATUS, &value) < 0) {
 		msleep(100);
-		if (--timeout == 0) {
-			xlog("DAC no answer, aborting.");
-			return;
-		}
+		if (--timeout == 0)
+			return xlog("DAC no answer, aborting.");
 		xlog("DAC waiting for status %d", timeout);
 	}
 	value >>= 2;
@@ -393,10 +391,8 @@ void dac_handle(int c) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("DAC Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	char *s = 0;
 	while (1) {

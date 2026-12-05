@@ -72,10 +72,8 @@ void akku_state(device_t *akku) {
 static void loop() {
 	int load = 0, grid = 0;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sem_wait(&start);

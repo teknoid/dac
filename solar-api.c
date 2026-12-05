@@ -192,10 +192,8 @@ static int parse_inverter2(response_t *resp) {
 static void loop() {
 	time_t ts_now = time(NULL), ts_next = ts_now;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sem_wait(&start);

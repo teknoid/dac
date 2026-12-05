@@ -634,10 +634,8 @@ static void console(connection_t *conn) {
 
 static void report() {
 	FILE *fp = fopen(RUN SLASH WIFI_REPORT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_REPORT);
-		return;
-	}
+	if (fp == NULL)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_REPORT);
 
 	fprintf(fp, "### find multiple BECONS at same device on similar mac addresses ###\n");
 	for (mac_t **x = beacons->pmacs; *x; x++) {
@@ -678,10 +676,8 @@ static void report() {
 
 static void dump_flat() {
 	FILE *fp = fopen(RUN SLASH WIFI_FLAT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_FLAT);
-		return;
-	}
+	if (fp == NULL)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_FLAT);
 
 	fprintf(fp, HFLAT, "Station MAC", "Station SSID", "Station Name", "T", "Client MAC", "Client SSID", "Client Name", "Chan", "Sig", "Age", "Rate", "Count", "Hardware");
 	for (small_station_t **ss = wifi.pstation; *ss; ss++)
@@ -699,10 +695,8 @@ static void dump_flat() {
 
 static void dump_compact() {
 	FILE *fp = fopen(RUN SLASH WIFI_COMPACT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_COMPACT);
-		return;
-	}
+	if (fp == NULL)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_COMPACT);
 
 	fprintf(fp, TCOMP, wifi.station_count, beacons->mcount, zombies->mcount, cache->mcount, homes->mcount, line_count);
 	fprintf(fp, "\n\n");
@@ -722,10 +716,8 @@ static void dump_meta(big_station_t *s) {
 	snprintf(filename, DESCRIPTION2, "%s/wifi-%s.txt", RUN, NAME(s));
 
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", filename);
-		return;
-	}
+	if (fp == NULL)
+		return xlog("WIFI Cannot open file %s for writing", filename);
 
 	fprintf(fp, HCOMP, "MAC", "SSID", "Name", "Channel", "Signal", "Age", "Rate", "Count", "Hardware");
 	for (mac_t **mm = s->pmacs; *mm; mm++)
@@ -1096,10 +1088,8 @@ static int main_test() {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sleep(1);

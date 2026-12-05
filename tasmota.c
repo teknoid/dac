@@ -47,10 +47,8 @@ static void split(const char *topic, size_t size, unsigned int *id, char *prefix
 	*id = *idx = 0;
 
 	// check size
-	if (size > (PREFIX_LEN + SUFFIX_LEN + 6 + 2)) {
-		xlog("TASMOTA topic size exceeds buffer");
-		return;
-	}
+	if (size > (PREFIX_LEN + SUFFIX_LEN + 6 + 2))
+		return xlog("TASMOTA topic size exceeds buffer");
 
 	// find the two slashes
 	for (int i = 0; i < size; i++)
@@ -782,10 +780,8 @@ tasmota_t* tasmota_get_by_name(const char *name) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	time_t now_ts;
 	struct tm now_tm, *now = &now_tm;

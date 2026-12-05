@@ -128,16 +128,12 @@ static void process(int h, int m, const xmas_timing_t *timing) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("XMAS Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// elevate realtime priority for flamingo 433MHz transmit
-	if (elevate_realtime(1) < 0) {
-		xlog("XMAS Error elevating realtime");
-		return;
-	}
+	if (elevate_realtime(1) < 0)
+		return xlog("XMAS Error elevating realtime");
 
 	while (1) {
 		LOCALTIME

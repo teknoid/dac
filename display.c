@@ -351,10 +351,8 @@ void display_interactive() {
 }
 
 static void display() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	clear_clocktick(); // dummy warning [-Wunused-function]
 	while (1) {

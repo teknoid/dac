@@ -14,10 +14,8 @@
 #include "mcp.h"
 
 static void summer(struct tm *now, potd_t *potd) {
-	if (sensor->tout >= UINT16_MAX || sensor->lumi == UINT16_MAX) {
-		xlog("SHUTTER Warning no sensor data");
-		return;
-	}
+	if (sensor->tout >= UINT16_MAX || sensor->lumi == UINT16_MAX)
+		return xlog("SHUTTER Warning no sensor data");
 
 	int hot = sensor->tout >= potd->temp && sensor->lumi >= potd->lumi;
 	// xdebug("SHUTTER %s program temp=%.1f lumi=%d hot=%d", potd->name, temp, lumi, hot);
@@ -48,10 +46,8 @@ static void summer(struct tm *now, potd_t *potd) {
 }
 
 static void winter(struct tm *now, potd_t *potd) {
-	if (sensor->tout >= UINT16_MAX || sensor->lumi == UINT16_MAX) {
-		xlog("SHUTTER Warning no sensor data");
-		return;
-	}
+	if (sensor->tout >= UINT16_MAX || sensor->lumi == UINT16_MAX)
+		return xlog("SHUTTER Warning no sensor data");
 
 	int dn = now->tm_hour > 12 && sensor->lumi < potd->lumi && sensor->tout <= potd->temp;
 	int up = now->tm_hour < 12 && sensor->lumi > potd->lumi;
@@ -81,10 +77,8 @@ static void winter(struct tm *now, potd_t *potd) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("SHUTTER Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		LOCALTIME

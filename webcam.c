@@ -71,10 +71,8 @@ static void control() {
 }
 
 static void startup() {
-	if (sensor->lumi == UINT16_MAX) {
-		xlog("WEBCAM Warning no sensor data");
-		return;
-	}
+	if (sensor->lumi == UINT16_MAX)
+		return xlog("WEBCAM Warning no sensor data");
 
 	// state unknown (e.g. system startup) --> check need for switching on
 	if (sensor->lumi > WEBCAM_SUNRISE)
@@ -84,10 +82,8 @@ static void startup() {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// wait till network & nfs available
 	sleep(15);

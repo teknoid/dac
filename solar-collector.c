@@ -589,10 +589,8 @@ static void calculate_pstate_ramp() {
 	char line[LINEBUF], value[32];
 
 	// suppress ramp when INVALID flag was set in last 3 seconds
-	if (PSTATE_INVALID_3S) {
-		xlog("SOLAR suppress ramp PSTATE_INVALID_3S grid=%d avg=%d", pstate->grid, avgss->grid);
-		return;
-	}
+	if (PSTATE_INVALID_3S)
+		return xlog("SOLAR suppress ramp PSTATE_INVALID_3S grid=%d avg=%d", pstate->grid, avgss->grid);
 
 	// always ramp down on akku discharge
 	if (PSTATE_AKKU_DCHARGE) {
@@ -1125,10 +1123,8 @@ static void minly() {
 static void loop() {
 	struct timespec tspec, *t = &tspec;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// wait for tasmota discovery + sensor update
 	sleep(1);
