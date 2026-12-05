@@ -1,4 +1,4 @@
-typedef int (*chandler_t)(connection_t *conn);
+typedef void (*chandler_t)(connection_t *conn);
 typedef struct _console console_t;
 
 struct _console {

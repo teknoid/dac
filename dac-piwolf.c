@@ -1,11 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <string.h>
+#include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 
 #include <linux/input-event-codes.h>
 
+#include "network.h"
+#include "console.h"
 #include "dac.h"
 #include "mpd.h"
 #include "mcp.h"
@@ -63,6 +66,19 @@ static void dac_off() {
 	xlog("DAC switched DAC off");
 }
 
+static void console(connection_t *conn) {
+	switch (conn->line[0]) {
+	case 's':
+		return dac_power();
+	case '+':
+		return dac_volume_up();
+	case '-':
+		return dac_volume_down();
+	default:
+		fprintf(conn->stream, "unknown command %s\n", conn->line);
+		fflush(conn->stream);
+	}
+}
 void dac_power() {
 	if (!dac->dac_power) {
 		dac_on();
@@ -133,6 +149,9 @@ static int init() {
 		xlog("DAC power is ON");
 	else
 		xlog("DAC power is OFF");
+
+	// register command console
+	console_register("dac", &console);
 
 	return 0;
 }

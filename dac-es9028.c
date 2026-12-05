@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 #include <math.h>
 
 #include <linux/input-event-codes.h>
@@ -10,6 +11,8 @@
 #include "display.h"
 #include "display-menu.h"
 
+#include "network.h"
+#include "console.h"
 #include "dac.h"
 #include "mcp.h"
 #include "mpd.h"
@@ -157,6 +160,20 @@ static void dac_off() {
 	// power off DAC
 	gpio_set(GPIO_DAC_POWER, 0);
 	xlog("DAC switched off");
+}
+
+static void console(connection_t *conn) {
+	switch (conn->line[0]) {
+	case 's':
+		return dac_power();
+	case '+':
+		return dac_volume_up();
+	case '-':
+		return dac_volume_down();
+	default:
+		fprintf(conn->stream, "unknown command %s\n", conn->line);
+		fflush(conn->stream);
+	}
 }
 
 int es9028_config_get(const void *p1, const void *p2) {
@@ -459,6 +476,9 @@ static int init() {
 
 	// prepare the menus
 	es9028_prepare_menus();
+
+	// register command console
+	console_register("dac", &console);
 
 	return 0;
 }

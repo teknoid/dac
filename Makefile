@@ -14,7 +14,7 @@ COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
 COBJS-ANUS 		= mcp.o utils.o dac-alsa.o $(COD) 
-COBJS-PIWOLF 	= mcp.o utils.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COD)
+COBJS-PIWOLF 	= mcp.o utils.o network.o console.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COD)
 COBJS-SABRE18	= mcp.o utils.o network.o console.o dac-es9018.o devinput-infrared.o gpio-sunxi.o $(COD)
 COBJS-SABRE28	= mcp.o utils.o network.o console.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o $(COD)
 COBJS-TRON 		= mcp.o utils.o network.o console.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COD) $(COQ) $(COS)

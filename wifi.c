@@ -515,9 +515,9 @@ static int parse(connection_t *conn) {
 	return 0;
 }
 
-static int name(char *smac, char *n) {
+static void name(char *smac, char *n) {
 	if (EMPTY(smac) || EMPTY(n))
-		return xerr("Usage: wifi -n <mac> <name>");
+		return xlog("Usage: wifi -n <mac> <name>");
 
 	// insert or update NAMES
 	uint64_t mac = string2mac(smac);
@@ -552,13 +552,11 @@ static int name(char *smac, char *n) {
 			strncpy(SS->name, n, SSID_LEN);
 		}
 	}
-
-	return 0;
 }
 
-static int blacklist(char *smac, int op) {
+static void blacklist(char *smac, int op) {
 	if (EMPTY(smac))
-		return xerr("Usage: wifi -b <mac> | -w <mac>");
+		return xlog("Usage: wifi -b <mac> | -w <mac>");
 
 	uint64_t mac = string2mac(smac);
 
@@ -567,7 +565,7 @@ static int blacklist(char *smac, int op) {
 		mac_t *m = mac_big(black, mac, 0, 0, NULL, 'x');
 		if (m)
 			m->ts_first = m->ts_last = m->signal = m->count = 0;
-		return 0;
+		return;
 	}
 
 	// delete
@@ -575,15 +573,13 @@ static int blacklist(char *smac, int op) {
 		mac_t *m = find(black, mac);
 		if (m)
 			m->mac = 0;
-		return 0;
+		return;
 	}
-
-	return 0;
 }
 
-static int delete(char *smac) {
+static void delete(char *smac) {
 	if (EMPTY(smac))
-		return xerr("Usage: wifi -d <mac>");
+		return xlog("Usage: wifi -d <mac>");
 
 	uint64_t mac = string2mac(smac);
 
@@ -612,11 +608,9 @@ static int delete(char *smac) {
 			SS->mac = 0;
 		}
 	}
-
-	return 0;
 }
 
-static int console(connection_t *conn) {
+static void console(connection_t *conn) {
 	char *rest = conn->line;
 	char *cmnd = strtok_r(rest, " ", &rest);
 	char *arg1 = strtok_r(rest, " ", &rest);
@@ -636,8 +630,6 @@ static int console(connection_t *conn) {
 		fprintf(conn->stream, "unknown command %s\n", cmnd);
 		fflush(conn->stream);
 	}
-
-	return 0;
 }
 
 static void report() {
