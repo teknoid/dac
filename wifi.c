@@ -85,7 +85,7 @@ static big_station_t *black = &wifi.black;
 static big_station_t *names = &wifi.name;
 static big_station_t *homes = &wifi.home;
 
-static server_t data, cmnd, local;
+static server_t netcat, local;
 static pthread_mutex_t lock;
 static time_t now_ts;
 
@@ -1145,14 +1145,14 @@ static int init() {
 	wifi.pmeta[5] = homes;
 	wifi.pmeta[6] = 0; // null terminate
 
-	// start local tcpdump thread
+	// start tcpdump local thread
 #ifdef TCPDUMP_POPEN
-	network_popen(&local, "tcpdump", TCPDUMP_POPEN, &parse);
+	network_popen(&local, "tcpdump local", TCPDUMP_POPEN, &parse);
 #endif
 
 	// start tcpdump netcat server
 #ifdef TCPDUMP_PORT
-	network_server(&data, "tcpdump", TCPDUMP_PORT, 0, &parse);
+	network_server(&netcat, "tcpdump netcat", TCPDUMP_PORT, 0, &parse);
 #endif
 
 	return 0;
@@ -1166,21 +1166,13 @@ static void stop() {
 		pthread_join(local.thread, NULL);
 	}
 
-	if (data.thread) {
-		pthread_cancel(data.thread);
-		pthread_join(data.thread, NULL);
+	if (netcat.thread) {
+		pthread_cancel(netcat.thread);
+		pthread_join(netcat.thread, NULL);
 	}
 
-	if (cmnd.thread) {
-		pthread_cancel(cmnd.thread);
-		pthread_join(cmnd.thread, NULL);
-	}
-
-	if (data.sock)
-		close(data.sock);
-
-	if (cmnd.sock)
-		close(cmnd.sock);
+	if (netcat.sock)
+		close(netcat.sock);
 
 	pthread_mutex_destroy(&lock);
 }
