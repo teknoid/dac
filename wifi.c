@@ -1,4 +1,4 @@
-// gcc -Wall -DWIFI_MAIN -DMQTT_HOST=\"mqtt\" -I./include -L./lib/x86_64 -o wifi wifi.c mcp.c utils.c network.c mqtt-tx.c -lmqttc
+// gcc -Wall -DWIFI_MAIN -DMQTT_HOST=\"mqtt\" -I./include -o wifi wifi.c mcp.c utils.c network.c
 
 // setup remote tcpdump instance --> misc/wifi-*.service
 
