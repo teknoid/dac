@@ -177,11 +177,8 @@ static void prompt(connection_t *conn) {
 }
 
 // handle telnet console input
-static void cons_handler(connection_t *conn) {
+static void console_handler(connection_t *conn) {
 	mcp_module_t *m;
-
-	if (!conn)
-		return;
 
 	// no input
 	if (!strlen(conn->line))
@@ -238,18 +235,18 @@ static void cons_handler(connection_t *conn) {
 	prompt(conn);
 }
 
-static void module_console() {
+// handle signal
+static void signal_handler(int signo) {
+	xlog("MCP signal %d", signo);
+}
+
+static void start_console() {
 	mcp_module_t *m = module;
 	while (m) {
 		if (m->cons)
-			return (void) network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
+			return (void) network_server(server, "console", CONSOLE_PORT, '>', &console_handler);
 		m = m->next;
 	}
-}
-
-// handle signal
-static void sig_handler(int signo) {
-	xlog("MCP signal %d", signo);
 }
 
 // register a new module in the module chain
@@ -345,19 +342,19 @@ int mcp_main(int argc, char **argv) {
 	mcp->notify_desktop = 1;
 
 	// install signal handler
-	if (signal(SIGINT, sig_handler) == SIG_ERR) {
+	if (signal(SIGINT, signal_handler) == SIG_ERR) {
 		xlog("can't catch SIGINT");
 		exit(EXIT_FAILURE);
 	}
-	if (signal(SIGTERM, sig_handler) == SIG_ERR) {
+	if (signal(SIGTERM, signal_handler) == SIG_ERR) {
 		xlog("can't catch SIGTERM");
 		exit(EXIT_FAILURE);
 	}
-	if (signal(SIGHUP, sig_handler) == SIG_ERR) {
+	if (signal(SIGHUP, signal_handler) == SIG_ERR) {
 		xlog("can't catch SIGHUP");
 		exit(EXIT_FAILURE);
 	}
-	if (signal(SIGALRM, sig_handler) == SIG_ERR) {
+	if (signal(SIGALRM, signal_handler) == SIG_ERR) {
 		xlog("can't catch SIGALRM");
 		exit(EXIT_FAILURE);
 	}
@@ -369,7 +366,7 @@ int mcp_main(int argc, char **argv) {
 	module_loop(module);
 
 	// start telnet console server if we have modules with console
-	module_console();
+	start_console();
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();
