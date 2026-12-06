@@ -349,6 +349,12 @@ int mcp_main(int argc, char **argv) {
 		exit(EXIT_FAILURE);
 	}
 
+	// initialize all modules
+	module_init(module);
+
+	// start main loop of all modules
+	module_loop(module);
+
 	// start telnet console server
 #ifdef CONSOLE_PORT
 	network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
@@ -356,18 +362,8 @@ int mcp_main(int argc, char **argv) {
 	cons_handler(NULL); // avoid -Wunused-function
 #endif
 
-	// initialize all modules
-	module_init(module);
-
-	// start main loop of all modules
-	module_loop(module);
-
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();
-
-	// stop all modules
-	module_stop(module);
-	xlog("MCP all modules terminated");
 
 	// shut down telnet console server
 	if (server->thread) {
@@ -376,6 +372,10 @@ int mcp_main(int argc, char **argv) {
 	}
 	if (server->sock)
 		close(server->sock);
+
+	// stop all modules
+	module_stop(module);
+	xlog("MCP all modules terminated");
 
 	xlog_close();
 	return EXIT_SUCCESS;
