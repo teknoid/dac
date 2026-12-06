@@ -17,7 +17,6 @@ struct _server {
 	int sock;
 	int port;
 	char *description;
-	char *command;
 	char prompt;
 	pthread_t thread;
 	handler_t handler;

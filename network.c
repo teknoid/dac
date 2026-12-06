@@ -25,16 +25,7 @@ static description_t ieee[0xffff];
 static int ieee_index[0xff];
 
 static void* popen_thread(void *arg) {
-	server_t *local = (server_t*) arg;
-
-	xlog("NETWORK %s opening pipe to '%s'", local->description, local->command);
-
-	FILE *stream = popen(local->command, "r");
-	if (!stream)
-		return xerrv("NETWORK popen failed");
-
-	connection_t *conn = calloc(1, sizeof(connection_t));
-	conn->stream = stream;
+	connection_t *conn = (connection_t*) arg;
 
 	while (!feof(conn->stream))
 		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream)) {
@@ -42,7 +33,7 @@ static void* popen_thread(void *arg) {
 
 			// make a copy for line dumping after strtok()
 			memcpy(conn->copy, conn->line, NETWORK_LINEBUF);
-			(local->handler)(conn);
+			(conn->handler)(conn);
 		}
 
 	fclose(conn->stream);
@@ -187,12 +178,19 @@ int network_server(server_t *server, char *description, int port, char prompt, h
 
 int network_popen(server_t *local, char *description, char *command, handler_t handler) {
 	local->description = description;
-	local->command = command;
-	local->handler = handler;
 
-	if (pthread_create(&local->thread, NULL, &popen_thread, (void*) local))
+	FILE *stream = popen(command, "r");
+	if (!stream)
+		return xerr("NETWORK popen failed");
+
+	connection_t *conn = calloc(1, sizeof(connection_t));
+	conn->stream = stream;
+	conn->handler = handler;
+
+	if (pthread_create(&local->thread, NULL, &popen_thread, (void*) conn))
 		return xerr("NETWORK Error creating thread");
 
+	xlog("NETWORK %s opened pipe to '%s'", local->description, command);
 	return 0;
 }
 
