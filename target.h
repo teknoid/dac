@@ -21,6 +21,7 @@
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define NOTIFY_SEND				"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
 #define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
+#define TCPDUMP_PORT			7777
 #define SUNDOWN					25
 #define SUNRISE					50
 #endif
@@ -29,6 +30,7 @@
 #define SOLAR
 #define TASMOTA
 #define LEDSTRIP
+#define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi wlx984827ec6e9f"
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define SUNDOWN					25
 #define SUNRISE					50

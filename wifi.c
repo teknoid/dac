@@ -21,6 +21,14 @@
 #include "mqtt.h"
 #include "mcp.h"
 
+#ifndef TCPDUMP_POPEN
+#define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi mon0"
+#endif
+
+#ifndef TCPDUMP_PORT
+#define TCPDUMP_PORT			7777
+#endif
+
 #define WIFI_REPORT				"wifi-report.txt"
 #define WIFI_COMPACT			"wifi-compact.txt"
 #define WIFI_FLAT				"wifi-flat.txt"
@@ -33,8 +41,6 @@
 #define SSID_NAME				"NAME"
 #define SSID_HOME				"HOME"
 
-// TODO cmdline parameter
-#define PORT					7777
 #define DIRTY					10
 #define PPH_MIN					10
 
@@ -1139,20 +1145,15 @@ static int init() {
 	wifi.pmeta[5] = homes;
 	wifi.pmeta[6] = 0; // null terminate
 
-#ifdef ODROID
-	popen_x = 1;
-	strcpy(popen_device, "wlx984827ec6e9f");
+	// start local tcpdump thread
+#ifdef TCPDUMP_POPEN
+	network_popen(&local, "tcpdump", TCPDUMP_POPEN, &parse);
 #endif
 
-	// start local tcpdump thread
-	if (popen_x) {
-		char command[64];
-		snprintf(command, 64, "/usr/bin/tcpdump -nevi %s", popen_device);
-		network_popen(&local, "tcpdump", command, &parse);
-	}
-
-	// start tcpdump server
-	network_server(&data, "tcpdump", PORT, 0, &parse);
+	// start tcpdump netcat server
+#ifdef TCPDUMP_PORT
+	network_server(&data, "tcpdump", TCPDUMP_PORT, 0, &parse);
+#endif
 
 	return 0;
 }
