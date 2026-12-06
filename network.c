@@ -60,7 +60,7 @@ static void* connection_thread(void *arg) {
 
 	// print initial prompt
 	if (conn->prompt) {
-		fprintf(conn->stream, "%c ", conn->prompt);
+		fprintf(conn->stream, "%s ", conn->prompt);
 		fflush(conn->stream);
 	}
 
@@ -140,7 +140,7 @@ static void* server_thread(void *arg) {
 	pthread_exit(NULL);
 }
 
-int network_server(server_t *server, char *description, int port, char prompt, handler_t handler) {
+int network_server(server_t *server, char *description, int port, char *prompt, handler_t handler) {
 	ZEROP(server);
 
 	server->port = port;

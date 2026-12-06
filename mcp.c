@@ -244,7 +244,7 @@ static void start_console() {
 	mcp_module_t *m = module;
 	while (m) {
 		if (m->cons)
-			return (void) network_server(server, "console", CONSOLE_PORT, '>', &console_handler);
+			return (void) network_server(server, "console", CONSOLE_PORT, "This is the MCP console, press ? to show available modules, q or x to exit\n>", &console_handler);
 		m = m->next;
 	}
 }
