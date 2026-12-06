@@ -93,7 +93,7 @@ static char* mac2xname(char *name, uint64_t mac, size_t size) {
 			return strncpy(name, names->macs[i].name, size); // name from NAMES
 
 	const char *n = get_ethers_name(mac);
-	if (n != NULL)
+	if (n)
 		return strncpy(name, n, size); // name from ETHERS
 
 	*name = 0;
@@ -410,17 +410,17 @@ static void parse(connection_t *conn) {
 			ta = string2mac(t + 3);
 
 		if (!strcmp("signal", t))
-			if (!signal && oldt != NULL)
+			if (!signal && oldt)
 				sscanf(oldt, "%ddBm", &signal);
 
 		if (!strcmp("MHz", t))
-			if (!freq && oldt != NULL)
+			if (!freq && oldt)
 				freq = (int) strtol(oldt, NULL, 0);
 
 		if (!strcmp("Beacon", t) || !strcmp("Probe", t)) {
 			char *x = strchr(rest, '(') + 1;
 			char *y = strchr(rest, ')');
-			if (x != NULL && y != NULL && x != y) {
+			if (x && y && x != y) {
 				size_t size = y - x;
 				HICUT(size, SSID_LEN * 8);
 				strncpy(ssid, x, size);
@@ -609,7 +609,7 @@ static void delete(char *smac) {
 
 static void report() {
 	FILE *fp = fopen(RUN SLASH WIFI_REPORT, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_REPORT);
 
 	fprintf(fp, "### find multiple BECONS at same device on similar mac addresses ###\n");
@@ -651,7 +651,7 @@ static void report() {
 
 static void dump_flat() {
 	FILE *fp = fopen(RUN SLASH WIFI_FLAT, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_FLAT);
 
 	fprintf(fp, HFLAT, "Station MAC", "Station SSID", "Station Name", "T", "Client MAC", "Client SSID", "Client Name", "Chan", "Sig", "Age", "Rate", "Count", "Hardware");
@@ -670,7 +670,7 @@ static void dump_flat() {
 
 static void dump_compact() {
 	FILE *fp = fopen(RUN SLASH WIFI_COMPACT, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_COMPACT);
 
 	fprintf(fp, TCOMP, wifi.station_count, beacons->mcount, zombies->mcount, cache->mcount, homes->mcount, line_count);
@@ -691,7 +691,7 @@ static void dump_meta(big_station_t *s) {
 	snprintf(filename, DESCRIPTION2, "%s/wifi-%s.txt", RUN, NAME(s));
 
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return xlog("WIFI Cannot open file %s for writing", filename);
 
 	fprintf(fp, HCOMP, "MAC", "SSID", "Name", "Channel", "Signal", "Age", "Rate", "Count", "Hardware");

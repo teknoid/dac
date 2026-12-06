@@ -95,6 +95,8 @@
 #include "utils.h"
 #include "mcp.h"
 
+#define CONSOLE_PORT			6666
+
 #ifdef LCD
 #include "lcd.h"
 #endif
@@ -135,13 +137,13 @@ static void module_init(mcp_module_t *m) {
 
 	xlog("MCP initialized %s", m->name);
 
-	if (m->next != NULL)
+	if (m->next)
 		module_init(m->next);
 }
 
 // loop recursively (inverted) over module chain, stop loop() threads and call stop() function
 static void module_stop(mcp_module_t *m) {
-	if (m->next != NULL)
+	if (m->next)
 		module_stop(m->next);
 
 	if (m->thread) {
@@ -159,13 +161,13 @@ static void module_stop(mcp_module_t *m) {
 
 // loop recursively over module chain and call each module's loop() function in a new thread
 static void module_loop(mcp_module_t *m) {
-	if (m->loop != NULL) {
+	if (m->loop) {
 		if (pthread_create(&m->thread, NULL, (void* (*)(void*)) m->loop, NULL))
 			exit(EXIT_FAILURE);
 		xlog("MCP loop %s", m->name);
 	}
 
-	if (m->next != NULL)
+	if (m->next)
 		module_loop(m->next);
 }
 
@@ -186,7 +188,9 @@ static void cons_handler(connection_t *conn) {
 		return prompt(conn);
 
 	// quit or exit
-	if (strlen(conn->line) == 1 && (conn->line[0] == 'q' || conn->line[0] == 'x')) {
+	int q = strlen(conn->line) == 1 && conn->line[0] == 'q';
+	int x = strlen(conn->line) == 1 && conn->line[0] == 'x';
+	if (q || x) {
 		if (console) {
 			console = NULL;
 			return prompt(conn);
@@ -234,6 +238,14 @@ static void cons_handler(connection_t *conn) {
 	prompt(conn);
 }
 
+static void module_console(mcp_module_t *m) {
+	if (m->cons)
+		return (void) network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
+
+	if (m->next)
+		module_console(m->next);
+}
+
 // handle signal
 static void sig_handler(int signo) {
 	xlog("MCP signal %d", signo);
@@ -251,13 +263,13 @@ void mcp_register(const char *name, const int prio, const init_t init, const sto
 	m_new->cons = cons;
 	m_new->next = NULL;
 
-	if (module == NULL)
+	if (!module)
 		// this is the head
 		module = m_new;
 	else {
 		// append to last in chain
 		mcp_module_t *m = module;
-		while (m->next != NULL)
+		while (m->next)
 			m = m->next;
 		m->next = m_new;
 	}
@@ -355,12 +367,8 @@ int mcp_main(int argc, char **argv) {
 	// start main loop of all modules
 	module_loop(module);
 
-	// start telnet console server
-#ifdef CONSOLE_PORT
-	network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
-#else
-	cons_handler(NULL); // avoid -Wunused-function
-#endif
+	// start telnet console server if we have modules with console
+	module_console(module);
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();

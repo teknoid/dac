@@ -282,7 +282,7 @@ void* xerrv(const char *format, ...) {
 }
 
 void xlogl_start(char *line, const char *s) {
-	if (s != NULL)
+	if (s)
 		strncpy(line, s, XLOG_LINEBUF);
 	else
 		line[0] = '\0';
@@ -290,7 +290,7 @@ void xlogl_start(char *line, const char *s) {
 
 void xlogl_bits(char *line, const char *name, int bits) {
 	char c[32];
-	if (name != NULL)
+	if (name)
 		snprintf(c, 32, " %s:"BYTE2BIN_PATTERN, name, BYTE2BIN(bits));
 	else
 		snprintf(c, 32, BYTE2BIN_PATTERN, BYTE2BIN(bits));
@@ -299,7 +299,7 @@ void xlogl_bits(char *line, const char *name, int bits) {
 
 void xlogl_bits16(char *line, const char *name, int bits) {
 	char c[32];
-	if (name != NULL)
+	if (name)
 		snprintf(c, 32, " %s:"BYTE2BIN_PATTERN16, name, BYTE2BIN16(bits));
 	else
 		snprintf(c, 32, BYTE2BIN_PATTERN16, BYTE2BIN16(bits));
@@ -448,7 +448,7 @@ void xlogl_int_noise(char *line, int noise, int invers, const char *name, int va
 }
 
 void xlogl_end(char *line, size_t len, const char *s) {
-	if (s != NULL) {
+	if (s) {
 		strcat(line, " ");
 		strncat(line, s, XLOG_LINEBUF);
 	}
@@ -627,12 +627,12 @@ char* string_replace_char(const char *string, char x, char y) {
 	if (EMPTY(string))
 		return (char*) string;
 
-	if (strchr(string, x) == NULL)
+	if (!strchr(string, x))
 		return (char*) string;
 
 	char *copy = strdup(string);
 	char *pos = strchr(copy, x);
-	while (pos != NULL) {
+	while (pos) {
 		*pos = y;
 		pos = strchr(pos, x);
 	}
@@ -683,7 +683,7 @@ void decode_meta_utf8(char *string) {
 
 	// does not contain meta sequence intro
 	char *m = strstr(string, "M-");
-	if (m == NULL)
+	if (!m)
 		return;
 
 	// at end of string or not a full meta sequence 'M-*M-*'
@@ -768,7 +768,7 @@ void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...
 	// file
 	strcat(path, "/");
 	strcat(path, fname);
-	if ((fp = fopen(path, "w")) != NULL) {
+	if ((fp = fopen(path, "w"))) {
 		while (*fvalue)
 			fputc(*fvalue++, fp);
 		fputc('\n', fp);
@@ -779,7 +779,7 @@ void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...
 
 char* devinput_keyname(unsigned int key) {
 	struct parse_event *p;
-	for (p = key_events; p->name != NULL; p++) {
+	for (p = key_events; p->name; p++) {
 		if (key == p->value) {
 			return p->name;
 		}
@@ -789,7 +789,7 @@ char* devinput_keyname(unsigned int key) {
 
 int devinput_find_key(const char *name) {
 	struct parse_event *p;
-	for (p = key_events; p->name != NULL; p++) {
+	for (p = key_events; p->name; p++) {
 		if (!strcmp(name, p->name)) {
 			return p->value;
 		}
@@ -877,7 +877,7 @@ void append_timeframe(char *message, int sec) {
 int load_blob(const char *filename, void *data, size_t size) {
 	memset(data, 0, size); // zero content
 	FILE *fp = fopen(filename, "rb");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("UTILS Cannot open file %s for reading", filename);
 	size_t count = fread(data, size, 1, fp);
 	fclose(fp);
@@ -887,7 +887,7 @@ int load_blob(const char *filename, void *data, size_t size) {
 
 int store_blob(const char *filename, void *data, size_t size) {
 	FILE *fp = fopen(filename, "wb");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("UTILS Cannot open file %s for writing", filename);
 	size_t count = fwrite(data, size, 1, fp);
 	fflush(fp);
@@ -898,7 +898,7 @@ int store_blob(const char *filename, void *data, size_t size) {
 
 int store_blob_offset(const char *filename, void *data, size_t rsize, int count, int offset) {
 	FILE *fp = fopen(filename, "wb");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("UTILS Cannot open file %s for writing", filename);
 
 	// xdebug("UTILS rsize=%d count=%d offset=%d", rsize, count, offset);
@@ -1084,7 +1084,7 @@ void idiv_const(void *dst, int cols, int divisor) {
 
 void store_csv_header(const char *header, const char *filename) {
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL) {
+	if (!fp) {
 		xerr("UTILS Cannot open file %s for writing", filename);
 		return;
 	}
@@ -1097,7 +1097,7 @@ void store_csv_header(const char *header, const char *filename) {
 
 void store_table_csv(void *table, int cols, int rows, const char *header, const char *filename) {
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL) {
+	if (!fp) {
 		xerr("UTILS Cannot open file %s for writing", filename);
 		return;
 	}
@@ -1120,7 +1120,7 @@ void store_table_csv(void *table, int cols, int rows, const char *header, const 
 
 void append_table_csv(void *table, int cols, int rows, int offset, const char *filename) {
 	FILE *fp = fopen(filename, "at");
-	if (fp == NULL) {
+	if (!fp) {
 		xerr("UTILS Cannot open file %s for writing", filename);
 		return;
 	}
@@ -1140,7 +1140,7 @@ void append_table_csv(void *table, int cols, int rows, int offset, const char *f
 
 void append_line_csv(void *line, int cols, int offset, const char *filename) {
 	FILE *fp = fopen(filename, "at");
-	if (fp == NULL) {
+	if (!fp) {
 		xerr("UTILS Cannot open file %s for writing", filename);
 		return;
 	}
@@ -1201,7 +1201,7 @@ void dump_array(void *array, int size, const char *idx, const char *title) {
 
 void store_array_json(void *array, int size, const char *header, const char *filename) {
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL) {
+	if (!fp) {
 		xerr("UTILS Cannot open file %s for writing", filename);
 		return;
 	}

@@ -427,7 +427,7 @@ int sunspec_meter_read(sunspec_t *ss) {
 
 sunspec_t* sunspec_init(const char *name, const char *host, int slave) {
 	const char *ip = resolve_ip(host);
-	if (ip == NULL)
+	if (!ip)
 		return 0;
 
 	sunspec_t *ss = malloc(sizeof(sunspec_t));
@@ -464,7 +464,7 @@ sunspec_t* sunspec_init(const char *name, const char *host, int slave) {
 
 sunspec_t* sunspec_init_poll(const char *name, const char *host, int slave, const sunspec_callback_t callback) {
 	const char *ip = resolve_ip(host);
-	if (ip == NULL)
+	if (!ip)
 		return 0;
 
 	sunspec_t *ss = malloc(sizeof(sunspec_t));

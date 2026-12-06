@@ -84,7 +84,7 @@ static void write_sensors_json() {
 	FILE *fp = fopen(RUN SLASH SENSORS_JSON, "wt");
 #endif
 
-	if (fp == NULL)
+	if (!fp)
 		return;
 
 	fprintf(fp, "\{");

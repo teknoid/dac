@@ -292,7 +292,7 @@ static int calibrate(char *name) {
 	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
 
 	CURL *curl = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl == NULL)
+	if (!curl)
 		perror("Error initializing libcurl");
 
 	printf("starting calibration on %s (%s)\n", name, addr);
@@ -418,7 +418,7 @@ static int grid() {
 	pstate_t pp, *p = &pp;
 
 	CURL *curl = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl == NULL)
+	if (!curl)
 		perror("Error initializing libcurl");
 
 	while (1) {
@@ -445,12 +445,12 @@ static int init() {
 
 	// libcurl handle for inverter1 API
 	curl1 = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl1 == NULL)
+	if (!curl1)
 		return xerr("Error initializing libcurl");
 
 	// libcurl handle for inverter2 API
 	curl2 = curl_init(URL_READABLE_INVERTER2, &memory);
-	if (curl2 == NULL)
+	if (!curl2)
 		return xerr("Error initializing libcurl");
 
 	params->akku_capacity = AKKU_CAPACITY;

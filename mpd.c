@@ -189,12 +189,12 @@ static void process_song(struct mpd_song *song, int pos) {
 	// update status
 	dac->plist_key = plist_key;
 	dac->plist_pos = pos;
-	int valid = artist != NULL && title != NULL;
+	int valid = artist && title;
 	if (valid) {
 		xlog("MPD [%d:%d] %s - %s", plist_key, pos, artist, title);
 		strcpy(dac->artist, artist);
 		strcpy(dac->title, title);
-		if (album != NULL)
+		if (album)
 			strcpy(dac->album, album);
 		strcpy(dac->extension, get_filename_ext(path));
 		upper(dac->extension);
@@ -206,7 +206,7 @@ void mpdclient_handle(int key) {
 	struct plist *playlist;
 
 	// check connection
-	// assert(conn != NULL);
+	// assert(conn);
 	struct mpd_status *status = mpd_run_status(conn);
 	if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS) {
 		xlog("MPD status: %s", mpd_connection_get_error_message(conn));
@@ -218,7 +218,7 @@ void mpdclient_handle(int key) {
 			// xlog("reconnected");
 		}
 	}
-	if (status != NULL)
+	if (status)
 		mpd_status_free(status);
 	// xlog("connection ok");
 

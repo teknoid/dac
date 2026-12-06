@@ -172,12 +172,12 @@ static void lcd_print_break(const char *text) {
 }
 
 void lcd_print(const char *t1, const char *t2) {
-	if (t1 != NULL)
+	if (t1)
 		strncpy(text1, t1, TEXTSIZE);
 	else
 		*text1 = 0;
 
-	if (t2 != NULL)
+	if (t2)
 		strncpy(text2, t2, TEXTSIZE);
 	else
 		*text2 = 0;

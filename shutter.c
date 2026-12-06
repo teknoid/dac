@@ -20,7 +20,7 @@ static void summer(struct tm *now, potd_t *potd) {
 	int hot = sensor->tout >= potd->temp && sensor->lumi >= potd->lumi;
 	// xdebug("SHUTTER %s program temp=%.1f lumi=%d hot=%d", potd->name, temp, lumi, hot);
 
-	for (shutter_t **potds = potd->shutters; *potds != NULL; potds++) {
+	for (shutter_t **potds = potd->shutters; *potds; potds++) {
 		shutter_t *s = *potds;
 
 		int down = s->down_from <= now->tm_hour && now->tm_hour < s->down_to;
@@ -53,7 +53,7 @@ static void winter(struct tm *now, potd_t *potd) {
 	int up = now->tm_hour < 12 && sensor->lumi > potd->lumi;
 	// xdebug("SHUTTER %s program temp=%.1f lumi=%d", potd->name, temp, lumi);
 
-	for (shutter_t **potds = potd->shutters; *potds != NULL; potds++) {
+	for (shutter_t **potds = potd->shutters; *potds; potds++) {
 		shutter_t *s = *potds;
 
 		// down

@@ -206,7 +206,7 @@ static void ramp_boiler(device_t *boiler) {
 		return;
 
 	// cannot send UDP if we don't have an IP
-	if (boiler->addr == NULL)
+	if (!boiler->addr)
 		return;
 
 	// already full up
@@ -380,7 +380,7 @@ static void json() {
 	store_array_json(dstate, DSTATE_SIZE, DSTATE_HEADER, RUN SLASH DSTATE_JSON);
 
 	FILE *fp = fopen(RUN SLASH DEVICES_JSON, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return;
 
 	int i = 0;

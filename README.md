@@ -7,6 +7,7 @@ a MPD + DAC Controller for *Pi Boards
 # Features
 
 * written in plain C using eclipse CDT
+* strictly following KISS principle - keep it simple and stupid
 * running on many ARM Boards (tested on Raspberry 2, Odroid C2, Nanopi Neo Plus2, even on x86)
 * modular concept and easy to enhance by auto-registering in main program (see [template.c](template.c))
 * DAC connection via XMOS / Amanero USB device or I2S

@@ -49,7 +49,7 @@ static int init() {
 	char client_id[128];
 	snprintf(client_id, 128, "%s-mcp-tx-%d", mcp->hostname, mcp->pid);
 
-	if (client == NULL)
+	if (!client)
 		client = malloc(sizeof(*client));
 	else
 		close(client->socketfd);
@@ -73,7 +73,7 @@ static int init() {
 }
 
 static void stop() {
-	if (client != NULL && client->socketfd > 0)
+	if (client && client->socketfd > 0)
 		close(client->socketfd);
 }
 
@@ -82,7 +82,7 @@ int publish(const char *topic, const char *message, int retain) {
 
 	// xlog("MQTT-TX publish topic('%s') = %s", topic, message);
 
-	if (client == NULL)
+	if (!client)
 		return xerr("MQTT-TX publish(): client not ready yet, check module registration priority");
 
 	/* check that we don't have any errors */
@@ -111,7 +111,7 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 	rtxt = string_replace_char(rtxt, '\\', ' ');
 
 	char message[0xff];
-	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd != NULL ? snd : "", color);
+	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color);
 	return publish(TOPIC_NOTIFICATION, message, 0);
 }
 

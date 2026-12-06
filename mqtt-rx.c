@@ -246,7 +246,7 @@ static int init() {
 }
 
 static void stop() {
-	if (client != NULL && client->socketfd > 0)
+	if (client && client->socketfd > 0)
 		close(client->socketfd);
 }
 

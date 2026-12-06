@@ -23,7 +23,6 @@
 #define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
 #define SUNDOWN					25
 #define SUNRISE					50
-#define CONSOLE_PORT			6666
 #endif
 
 #ifdef ODROID
@@ -33,7 +32,6 @@
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define SUNDOWN					25
 #define SUNRISE					50
-#define CONSOLE_PORT			6666
 #endif
 
 #ifdef PICAM
@@ -45,12 +43,10 @@
 
 #ifdef PIWOLF
 #define DEVINPUT_IR				"/dev/input/infrared"
-#define CONSOLE_PORT			6666
 #endif
 
 #ifdef SABRE18
 #define DEVINPUT_IR				"/dev/input/infrared"
-#define CONSOLE_PORT			6666
 #endif
 
 #ifdef SABRE28
@@ -59,7 +55,6 @@
 #define DEVINPUT_RA				"/dev/input/rotary_axis"
 #define DEVINPUT_RB				"/dev/input/rotary_button"
 #define DISPLAY					"/dev/tty1"
-#define CONSOLE_PORT			6666
 #endif
 
 #ifdef LCD

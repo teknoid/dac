@@ -173,7 +173,7 @@ static void json() {
 
 // feed Fronius powerflow web application
 	FILE *fp = fopen(RUN SLASH POWERFLOW_JSON, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return;
 
 	// Fronius expects negative load

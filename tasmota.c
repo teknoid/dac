@@ -101,7 +101,7 @@ static const tasmota_config_t* get_config(unsigned int id) {
 // find existing tasmota state or create a new one
 static tasmota_t* get_by_id(unsigned int id) {
 	tasmota_t *t = tasmota;
-	while (t != NULL) {
+	while (t) {
 		if (t->id == id)
 			return t;
 		t = t->next;
@@ -112,13 +112,13 @@ static tasmota_t* get_by_id(unsigned int id) {
 	tnew->online = 0;
 	tnew->next = NULL;
 
-	if (tasmota == NULL)
+	if (!tasmota)
 		// this is the head
 		tasmota = tnew;
 	else {
 		// append to last in chain
 		t = tasmota;
-		while (t->next != NULL)
+		while (t->next)
 			t = t->next;
 		t->next = tnew;
 	}
@@ -273,61 +273,61 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 #define PATTERN_SENSORS "{ANALOG:%Q, DS18B20:%Q, BH1750:%Q, BMP280:%Q, BMP085:%Q, SHT3X:%Q, HTU21:%Q, GP8403:%Q, SGP30:%Q, SGP41:%Q}"
 	json_scanf(message, msize, PATTERN_SENSORS, &analog, &ds18b20, &bh1750, &bmp280, &bmp085, &sht31, &htu21, &gp8403, &sgp30, &sgp41);
 
-	if (analog != NULL) {
+	if (analog) {
 		json_scanf(analog, strlen(analog), "{A0:%d}", &t->ml8511_uv);
 		free(analog);
 		xdebug("TASMOTA sensor ML8511 %d mV", t->ml8511_uv);
 	}
 
-	if (ds18b20 != NULL) {
+	if (ds18b20) {
 		json_scanf(ds18b20, strlen(ds18b20), "{Id:%x, Temperature:%f}", &t->ds18b20_id, &t->ds18b20_temp);
 		free(ds18b20);
 		xdebug("TASMOTA sensor DS18B20 id %d, %.1f °C", t->ds18b20_id, t->ds18b20_temp);
 	}
 
-	if (bh1750 != NULL) {
+	if (bh1750) {
 		json_scanf(bh1750, strlen(bh1750), "{Illuminance:%d}", &t->bh1750_lux);
 		free(bh1750);
 		xdebug("TASMOTA sensor BH1750 %d lux", t->bh1750_lux);
 	}
 
-	if (bmp280 != NULL) {
+	if (bmp280) {
 		json_scanf(bmp280, strlen(bmp280), "{Temperature:%f, Pressure:%f}", &t->bmp280_temp, &t->bmp280_baro);
 		free(bmp280);
 		xdebug("TASMOTA sensor BMP280 %.1f °C, %.1f hPa", t->bmp280_temp, t->bmp280_baro);
 	}
 
-	if (bmp085 != NULL) {
+	if (bmp085) {
 		json_scanf(bmp085, strlen(bmp085), "{Temperature:%f, Pressure:%f}", &t->bmp085_temp, &t->bmp085_baro);
 		free(bmp085);
 		xdebug("TASMOTA sensor BMP085 %.1f °C, %.1f hPa", t->bmp085_temp, t->bmp085_baro);
 	}
 
-	if (sht31 != NULL) {
+	if (sht31) {
 		json_scanf(sht31, strlen(sht31), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->sht31_temp, &t->sht31_humi, &t->sht31_dew);
 		free(sht31);
 		xdebug("TASMOTA sensor SHT31 %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->sht31_temp, t->sht31_humi, t->sht31_dew);
 	}
 
-	if (htu21 != NULL) {
+	if (htu21) {
 		json_scanf(htu21, strlen(htu21), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->htu21_temp, &t->htu21_humi, &t->htu21_dew);
 		free(htu21);
 		xdebug("TASMOTA sensor HTU21 %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->htu21_temp, t->htu21_humi, t->htu21_dew);
 	}
 
-	if (gp8403 != NULL) {
+	if (gp8403) {
 		json_scanf(gp8403, strlen(gp8403), "{vc0:%d, vc1:%d, pc0:%d, pc1:%d}", &t->gp8403_vc0, &t->gp8403_vc1, &t->gp8403_pc0, &t->gp8403_pc1);
 		free(gp8403);
 		xdebug("TASMOTA sensor GP8403 vc0=%d vc1=%d, pc0=%d pc1=%d", t->gp8403_vc0, t->gp8403_vc1, t->gp8403_pc0, t->gp8403_pc1);
 	}
 
-	if (sgp30 != NULL) {
+	if (sgp30) {
 		json_scanf(sgp30, strlen(sgp30), "{eCO2:%d, TVOC:%d}", &t->sgp30_eco2, &t->sgp30_tvoc);
 		free(sgp30);
 		xdebug("TASMOTA sensor SGP30 eCO2=%d TVOC=%d", t->sgp30_eco2, t->sgp30_tvoc);
 	}
 
-	if (sgp41 != NULL) {
+	if (sgp41) {
 		json_scanf(sgp41, strlen(sgp41), "{NOx:%d, TVOC:%d}", &t->sgp41_nox, &t->sgp41_tvoc);
 		free(sgp41);
 		xdebug("TASMOTA sensor SGP41 NOx=%d TVOC=%d", t->sgp41_nox, t->sgp41_tvoc);
@@ -343,7 +343,7 @@ static int dispatch_status(tasmota_t *t, const char *message, size_t msize) {
 
 	char *sns = NULL;
 	json_scanf(message, msize, "{StatusSNS:%Q}", &sns);
-	if (sns != NULL) {
+	if (sns) {
 		scan_sensor(t, sns, strlen(sns));
 		free(sns);
 	}
@@ -422,7 +422,7 @@ static int dispatch_result(tasmota_t *t, const char *message, size_t msize) {
 	char *rf = NULL;
 
 	json_scanf(message, msize, "{RfReceived:%Q}", &rf);
-	if (rf != NULL) {
+	if (rf) {
 		unsigned int data, bits, proto, pulse;
 
 		json_scanf(rf, strlen(rf), "{Data:%x, Bits:%d, Protocol:%d, Pulse:%d}", &data, &bits, &proto, &pulse);
@@ -761,7 +761,7 @@ int tasmota_xmas(int power) {
 
 tasmota_t* tasmota_get_by_id(unsigned int id) {
 	tasmota_t *t = tasmota;
-	while (t != NULL) {
+	while (t) {
 		if (t->id == id)
 			return t;
 		t = t->next;
@@ -771,7 +771,7 @@ tasmota_t* tasmota_get_by_id(unsigned int id) {
 
 tasmota_t* tasmota_get_by_name(const char *name) {
 	tasmota_t *t = tasmota;
-	while (t != NULL) {
+	while (t) {
 		if (!strcmp(name, t->name))
 			return t;
 		t = t->next;
@@ -794,7 +794,7 @@ static void loop() {
 
 		// decrease timers and switch off if timer reached 0
 		tasmota_t *t = tasmota;
-		while (t != NULL) {
+		while (t) {
 			if (t->timer) {
 				t->timer--;
 				if (t->timer == 0) {
