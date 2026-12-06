@@ -6,17 +6,17 @@ a MPD + DAC Controller for *Pi Boards
 
 # Features
 
-* written in plain C using eclipse CDT
+* written in plain C99 using eclipse CDT
+* running on many ARM Boards (tested on Raspberry Pi 2, Odroid C2, Nanopi Neo Plus2, even on x86)
+* modular concept and easy to enhance by self-registering in mcp's main() function (see [template.c](template.c))
 * strictly following KISS principle - keep it simple and stupid
-* running on many ARM Boards (tested on Raspberry 2, Odroid C2, Nanopi Neo Plus2, even on x86)
-* modular concept and easy to enhance by auto-registering in main program (see [template.c](template.c))
 * DAC connection via XMOS / Amanero USB device or I2S
 * MPD player + playlist support
 * command input via infrared, rotary encoder, console 
 * hardware controlled volume up / down + input selection
 * hardware(!) replaygain support for FLAC and MP3
 * fbtft display support + ncurses menu control
-* MQTT Support for controlling [Tasmota](https://tasmota.github.io/) devices, e.g. lights, shutters. sensors, etc.
+* MQTT Support for controlling [Tasmota](https://tasmota.github.io/) devices, e.g. lights, shutters, sensors, relay boards, etc.
 * I2C PCF8574X connected LCD Displays and Buttons 
 * control wireless [Flamingo](https://www.flamingo.eu/en-gb/flamingo-products/) wall plugs and webcam by environment luminosity
 * surplus power and storage management of [sunspec](https://sunspec.org/)-compatible PV inverters via modbus/api (Fronius, SMA, ...)

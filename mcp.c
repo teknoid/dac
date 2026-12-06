@@ -238,12 +238,13 @@ static void cons_handler(connection_t *conn) {
 	prompt(conn);
 }
 
-static void module_console(mcp_module_t *m) {
-	if (m->cons)
-		return (void) network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
-
-	if (m->next)
-		module_console(m->next);
+static void module_console() {
+	mcp_module_t *m = module;
+	while (m) {
+		if (m->cons)
+			return (void) network_server(server, "console", CONSOLE_PORT, '>', &cons_handler);
+		m = m->next;
+	}
 }
 
 // handle signal
@@ -368,7 +369,7 @@ int mcp_main(int argc, char **argv) {
 	module_loop(module);
 
 	// start telnet console server if we have modules with console
-	module_console(module);
+	module_console();
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();
