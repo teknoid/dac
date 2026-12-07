@@ -16,33 +16,32 @@ body, html {
 }
 
 .flex-row	 				{ margin:0; padding:0; display:flex; flex-direction:row; justify-content:center }
-.flex-column 				{ margin:0; padding:0; display:flex; flex-direction:column }
+.flex-column 					{ margin:0; padding:0; display:flex; flex-direction:column }
 
-.devices					{ margin-top:5px }
+.devices					{ margin-top:20px }
 .potd input					{ cursor:pointer }
 
 dl .d						{ background:gainsboro; color:gray }
 dl .z						{ background:silver }
 dl .p						{ background:skyblue }
 
-dl dd.akku .p				{ background:palegreen }
-dl dd.akku .m				{ background:#FEAD00 }
+dl dd.akku .p					{ background:palegreen }
+dl dd.akku .m					{ background:#FEAD00 }
 
 dl dd						{ margin:0 3px 0 0; border:1px solid lightgrey; cursor:pointer }
 dl dd.d						{ cursor:default }
 
 /* desktop */
 @media (max-width: 2000px) {
-	.page					{ display:flex; flex-direction:row-reverse; margin-right:10px }
-	.powerflow				{ width:440px; position:fixed; top:-10px }
-	iframe					{ width:100%; height:440px }
-	.mosmix					{ overflow:scroll; position:relative; left:-440px }
+	.page					{ display:flex; flex-direction:row }
+	.powerflow				{ width:440px; margin-top:10px; position:fixed; right:10px }
+	.mosmix					{ overflow:scroll; }
 	.svg					{ max-width:1460px }
 
-	.potd					{ margin-top:3px !important; align-items:flex-end }
+	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 	
-	dl 						{ }
+	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:120px }
 	dl dd .bar				{ position:absolute; bottom:0px; width:35px; display:block }
 	dl dd .load				{ position:relative; top:100px; text-align:center }
@@ -51,16 +50,15 @@ dl dd.d						{ cursor:default }
 
 /* laptop */
 @media (max-width: 1400px) {
-	.page					{ display:flex; flex-direction:row-reverse; margin-right:10px }
-	.powerflow				{ width:440px; position:unset }
-	iframe					{ width:100%; height:440px }
-	.mosmix					{ overflow:scroll; position:relative; left:0 }
+	.page					{ display:flex; flex-direction:row }
+	.powerflow				{ width:440px; margin-top:10px; position:fixed; right:10px }
+	.mosmix					{ overflow:scroll; }
 	.svg					{ max-width:880px }
 
-	.potd					{ margin-top:3px !important; align-items:flex-end }
+	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 
-	dl 						{ }
+	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:100px }
 	dl dd .bar				{ position:absolute; bottom:0px; width:35px; display:block }
 	dl dd .load				{ position:relative; top:80px; text-align:center }
@@ -69,19 +67,17 @@ dl dd.d						{ cursor:default }
 
 /* mobile */
 @media (max-width: 1000px) {
-	.page					{ display:flex; flex-direction:column; margin-right:0; align-items:center }
-	iframe					{ width:100%; height: 940px }
-	.powerflow				{ width:100%; position:relative }
-	.state					{ font-size:32px; margin:10px 5px }
-	.devices				{ margin:10px 7px }
-	.mosmix					{ position:relative; left:0 }
+	.page					{ display:flex; flex-direction:column; gap:10px; align-items:center }
+	.powerflow				{ width:100%; position:unset; margin-top:10px }
+	.state					{ font-size:32px; margin:10px }
+	.mosmix					{ }
 	.svg					{ max-width:1000px }
 
-	.potd					{ align-items:center }
+	.potd					{ margin-top:20px; align-items:center }
 	.potd input				{ margin: 0 10px 0 15px; transform:scale(2) }
 	.potd label				{ font-size:32px; margin:0 20px 0 0 }
 
-	dl 						{ font-size:32px }
+	dl 					{ font-size:32px }
 	dl dd					{ position:relative; width:75px; height:300px; margin:0 5px 0 0 }
 	dl dd .bar				{ position:absolute; bottom:0px; width:75px; display:block }
 	dl dd .load				{ position:relative; top:250px; text-align:center }

@@ -2,7 +2,7 @@
 
 pstates="/run/mcp/pstate-seconds.csv"
 
-set terminal svg size 1920,800
+set terminal svg size 1920,800 font "Sans, 16"
 set datafile separator whitespace
 set key autotitle columnhead
 
