@@ -1,4 +1,4 @@
-// gcc -Wall -DWIFI_MAIN -DMQTT_HOST=\"mqtt\" -I./include -L./lib/x86_64 -o wifi wifi.c mcp.c utils.c network.c mqtt-tx.c -lmqttc
+// gcc -Wall -DWIFI_MAIN -DMQTT_HOST=\"mqtt\" -I./include -o wifi wifi.c mcp.c utils.c network.c
 
 // setup remote tcpdump instance --> misc/wifi-*.service
 
@@ -21,6 +21,14 @@
 #include "mqtt.h"
 #include "mcp.h"
 
+#ifndef TCPDUMP_POPEN
+#define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi mon0"
+#endif
+
+#ifndef TCPDUMP_PORT
+#define TCPDUMP_PORT			7777
+#endif
+
 #define WIFI_REPORT				"wifi-report.txt"
 #define WIFI_COMPACT			"wifi-compact.txt"
 #define WIFI_FLAT				"wifi-flat.txt"
@@ -33,8 +41,6 @@
 #define SSID_NAME				"NAME"
 #define SSID_HOME				"HOME"
 
-// TODO cmdline parameter
-#define PORT					6666
 #define DIRTY					10
 #define PPH_MIN					10
 
@@ -79,7 +85,7 @@ static big_station_t *black = &wifi.black;
 static big_station_t *names = &wifi.name;
 static big_station_t *homes = &wifi.home;
 
-static server_t data, cmnd, local;
+static server_t netcat, local;
 static pthread_mutex_t lock;
 static time_t now_ts;
 
@@ -93,7 +99,7 @@ static char* mac2xname(char *name, uint64_t mac, size_t size) {
 			return strncpy(name, names->macs[i].name, size); // name from NAMES
 
 	const char *n = get_ethers_name(mac);
-	if (n != NULL)
+	if (n)
 		return strncpy(name, n, size); // name from ETHERS
 
 	*name = 0;
@@ -380,7 +386,7 @@ static mac_t* zombie(uint64_t mac, int channel, int signal, char *ssid) {
 	return 0;
 }
 
-static int parse(connection_t *conn) {
+static void parse(connection_t *conn) {
 //	PROFILING_START
 
 	pthread_mutex_lock(&lock);
@@ -410,17 +416,17 @@ static int parse(connection_t *conn) {
 			ta = string2mac(t + 3);
 
 		if (!strcmp("signal", t))
-			if (!signal && oldt != NULL)
+			if (!signal && oldt)
 				sscanf(oldt, "%ddBm", &signal);
 
 		if (!strcmp("MHz", t))
-			if (!freq && oldt != NULL)
+			if (!freq && oldt)
 				freq = (int) strtol(oldt, NULL, 0);
 
 		if (!strcmp("Beacon", t) || !strcmp("Probe", t)) {
 			char *x = strchr(rest, '(') + 1;
 			char *y = strchr(rest, ')');
-			if (x != NULL && y != NULL && x != y) {
+			if (x && y && x != y) {
 				size_t size = y - x;
 				HICUT(size, SSID_LEN * 8);
 				strncpy(ssid, x, size);
@@ -510,13 +516,11 @@ static int parse(connection_t *conn) {
 
 	pthread_mutex_unlock(&lock);
 //	PROFILING_LOG("parse")
-
-	return 0;
 }
 
-static int name(char *smac, char *n) {
+static void name(char *smac, char *n) {
 	if (EMPTY(smac) || EMPTY(n))
-		return xerr("Usage: wifi -n <mac> <name>");
+		return xlog("Usage: wifi -n <mac> <name>");
 
 	// insert or update NAMES
 	uint64_t mac = string2mac(smac);
@@ -551,13 +555,11 @@ static int name(char *smac, char *n) {
 			strncpy(SS->name, n, SSID_LEN);
 		}
 	}
-
-	return 0;
 }
 
-static int blacklist(char *smac, int op) {
+static void blacklist(char *smac, int op) {
 	if (EMPTY(smac))
-		return xerr("Usage: wifi -b <mac> | -w <mac>");
+		return xlog("Usage: wifi -b <mac> | -w <mac>");
 
 	uint64_t mac = string2mac(smac);
 
@@ -566,7 +568,7 @@ static int blacklist(char *smac, int op) {
 		mac_t *m = mac_big(black, mac, 0, 0, NULL, 'x');
 		if (m)
 			m->ts_first = m->ts_last = m->signal = m->count = 0;
-		return 0;
+		return;
 	}
 
 	// delete
@@ -574,15 +576,13 @@ static int blacklist(char *smac, int op) {
 		mac_t *m = find(black, mac);
 		if (m)
 			m->mac = 0;
-		return 0;
+		return;
 	}
-
-	return 0;
 }
 
-static int delete(char *smac) {
+static void delete(char *smac) {
 	if (EMPTY(smac))
-		xerr("Usage: wifi -d <mac>");
+		return xlog("Usage: wifi -d <mac>");
 
 	uint64_t mac = string2mac(smac);
 
@@ -611,42 +611,12 @@ static int delete(char *smac) {
 			SS->mac = 0;
 		}
 	}
-
-	return 0;
-}
-
-static int command(connection_t *conn) {
-	char *rest = conn->line;
-	char *cmnd = strtok_r(rest, " ", &rest);
-	char *arg1 = strtok_r(rest, " ", &rest);
-	char *arg2 = strtok_r(rest, " ", &rest);
-	// xdebug("WIFI command cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
-
-	switch (cmnd[0]) {
-	case 'b':
-		return blacklist(arg1, 1);
-	case 'd':
-		return delete(arg1);
-	case 'n':
-		return name(arg1, arg2);
-	case 'q':
-		return shutdown(conn->sock, SHUT_RDWR);
-	case 'w':
-		return blacklist(arg1, -1);
-	default:
-		fprintf(conn->stream, "unknown command %s\n", cmnd);
-		fflush(conn->stream);
-	}
-
-	return 0;
 }
 
 static void report() {
 	FILE *fp = fopen(RUN SLASH WIFI_REPORT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_REPORT);
-		return;
-	}
+	if (!fp)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_REPORT);
 
 	fprintf(fp, "### find multiple BECONS at same device on similar mac addresses ###\n");
 	for (mac_t **x = beacons->pmacs; *x; x++) {
@@ -687,10 +657,8 @@ static void report() {
 
 static void dump_flat() {
 	FILE *fp = fopen(RUN SLASH WIFI_FLAT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_FLAT);
-		return;
-	}
+	if (!fp)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_FLAT);
 
 	fprintf(fp, HFLAT, "Station MAC", "Station SSID", "Station Name", "T", "Client MAC", "Client SSID", "Client Name", "Chan", "Sig", "Age", "Rate", "Count", "Hardware");
 	for (small_station_t **ss = wifi.pstation; *ss; ss++)
@@ -708,10 +676,8 @@ static void dump_flat() {
 
 static void dump_compact() {
 	FILE *fp = fopen(RUN SLASH WIFI_COMPACT, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", RUN SLASH WIFI_COMPACT);
-		return;
-	}
+	if (!fp)
+		return xlog("WIFI Cannot open file %s for writing", RUN SLASH WIFI_COMPACT);
 
 	fprintf(fp, TCOMP, wifi.station_count, beacons->mcount, zombies->mcount, cache->mcount, homes->mcount, line_count);
 	fprintf(fp, "\n\n");
@@ -731,10 +697,8 @@ static void dump_meta(big_station_t *s) {
 	snprintf(filename, DESCRIPTION2, "%s/wifi-%s.txt", RUN, NAME(s));
 
 	FILE *fp = fopen(filename, "wt");
-	if (fp == NULL) {
-		xerr("WIFI Cannot open file %s for writing", filename);
-		return;
-	}
+	if (!fp)
+		return xlog("WIFI Cannot open file %s for writing", filename);
 
 	fprintf(fp, HCOMP, "MAC", "SSID", "Name", "Channel", "Signal", "Age", "Rate", "Count", "Hardware");
 	for (mac_t **mm = s->pmacs; *mm; mm++)
@@ -1104,11 +1068,31 @@ static int main_test() {
 	return 0;
 }
 
-static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
+static void console(FILE *stream, char *line) {
+	char *rest = line;
+	char *cmnd = strtok_r(rest, " ", &rest);
+	char *arg1 = strtok_r(rest, " ", &rest);
+	char *arg2 = strtok_r(rest, " ", &rest);
+	// xdebug("WIFI console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
+
+	switch (cmnd[0]) {
+	case 'b':
+		return blacklist(arg1, 1);
+	case 'd':
+		return delete(arg1);
+	case 'n':
+		return name(arg1, arg2);
+	case 'w':
+		return blacklist(arg1, -1);
+	default:
+		fprintf(stream, "unknown command %s\n", cmnd);
+		fflush(stream);
 	}
+}
+
+static void loop() {
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sleep(1);
@@ -1161,21 +1145,15 @@ static int init() {
 	wifi.pmeta[5] = homes;
 	wifi.pmeta[6] = 0; // null terminate
 
-#ifdef ODROID
-	popen_x = 1;
-	strcpy(popen_device, "wlx984827ec6e9f");
+	// start tcpdump local thread
+#ifdef TCPDUMP_POPEN
+	network_popen(&local, "tcpdump local", TCPDUMP_POPEN, &parse);
 #endif
 
-	// start local tcpdump thread
-	if (popen_x) {
-		char command[64];
-		snprintf(command, 64, "/usr/bin/tcpdump -nevi %s", popen_device);
-		init_popen(&local, "tcpdump", command, &parse);
-	}
-
-	// start data and command servers
-	init_server(&data, "tcpdump", PORT, &parse);
-	init_server(&cmnd, "command", PORT + 1, &command);
+	// start tcpdump netcat server
+#ifdef TCPDUMP_PORT
+	network_server(&netcat, "tcpdump netcat", TCPDUMP_PORT, 0, &parse);
+#endif
 
 	return 0;
 }
@@ -1188,21 +1166,13 @@ static void stop() {
 		pthread_join(local.thread, NULL);
 	}
 
-	if (data.thread) {
-		pthread_cancel(data.thread);
-		pthread_join(data.thread, NULL);
+	if (netcat.thread) {
+		pthread_cancel(netcat.thread);
+		pthread_join(netcat.thread, NULL);
 	}
 
-	if (cmnd.thread) {
-		pthread_cancel(cmnd.thread);
-		pthread_join(cmnd.thread, NULL);
-	}
-
-	if (data.sock)
-		close(data.sock);
-
-	if (cmnd.sock)
-		close(cmnd.sock);
+	if (netcat.sock)
+		close(netcat.sock);
 
 	pthread_mutex_destroy(&lock);
 }
@@ -1238,4 +1208,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(wifi, 15, &init, &stop, &loop);
+MCP_REGISTER(wifi, 15, &init, &stop, &loop, &console);

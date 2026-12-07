@@ -1,7 +1,10 @@
-#include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdint.h>
+#include <fcntl.h>
 #include <unistd.h>
+#include <ctype.h>
+#include <string.h>
 
 #include <mpd/audio_format.h>
 #include <mpd/connection.h>
@@ -28,18 +31,9 @@
 static int current_song = -1;
 static int playlist_mode = 1;
 
-static struct plist playlists[] = {
-		{ 0, 0, "00_incoming", 		"00 incoming" },
-		{ 1, 0, "01_top", 			"01 sortiert/01 top" },
-		{ 2, 0, "02_aktuell", 		"01 sortiert/02 aktuell" },
-		{ 3, 0, "03_modern", 		"01 sortiert/03 modern" },
-		{ 4, 0, "04_eurodance", 	"01 sortiert/04 eurodance" },
-		{ 5, 0, "05_umz", 			"01 sortiert/05 umz" },
-		{ 6, 0, "06_extended", 		"01 sortiert/06 extended" },
-		{ 7, 0, "07_chill", 		"01 sortiert/07 chill" },
-		{ 8, 0, "08_slow", 			"01 sortiert/08 slow" },
-		{ 9, 0, "09_house", 		"01 sortiert/09 house" },
-};
+static struct plist playlists[] = { { 0, 0, "00_incoming", "00 incoming" }, { 1, 0, "01_top", "01 sortiert/01 top" }, { 2, 0, "02_aktuell", "01 sortiert/02 aktuell" }, { 3, 0,
+		"03_modern", "01 sortiert/03 modern" }, { 4, 0, "04_eurodance", "01 sortiert/04 eurodance" }, { 5, 0, "05_umz", "01 sortiert/05 umz" }, { 6, 0, "06_extended",
+		"01 sortiert/06 extended" }, { 7, 0, "07_chill", "01 sortiert/07 chill" }, { 8, 0, "08_slow", "01 sortiert/08 slow" }, { 9, 0, "09_house", "01 sortiert/09 house" }, };
 
 static struct mpd_connection *conn;
 
@@ -98,9 +92,8 @@ static struct plist* find_current_playlist() {
 		const char *path = mpd_song_get_uri(song);
 		for (int i = 0; i <= 9; i++) {
 			struct plist *playlist = &playlists[i];
-			if (starts_with(playlist->path, path, strlen(path))) {
+			if (starts_with(playlist->path, path, strlen(path)))
 				return playlist;
-			}
 		}
 		mpd_song_free(song);
 	}
@@ -113,9 +106,8 @@ static void create_playlist(struct plist *playlist) {
 	mpd_run_add(conn, playlist->path);
 	mpd_run_shuffle(conn);
 	mpd_run_rm(conn, playlist->name);
-	if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS) {
+	if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS)
 		mpd_connection_clear_error(conn);
-	}
 	mpd_run_save(conn, playlist->name);
 	playlist->pos = 0;
 	xlog("MPD [%d] generated new playlist from %s", playlist->key, playlist->path);
@@ -181,7 +173,7 @@ static void process_song(struct mpd_song *song, int pos) {
 
 	// find current playlist and save position
 	int plist_key = -1;
-	if (playlist_mode) {
+	if (playlist_mode)
 		for (int i = 0; i <= 9; i++) {
 			struct plist *playlist = &playlists[i];
 			if (starts_with(playlist->path, path, strlen(path))) {
@@ -189,7 +181,6 @@ static void process_song(struct mpd_song *song, int pos) {
 				playlist->pos = pos;
 			}
 		}
-	}
 
 	const char *artist = mpd_song_get_tag(song, MPD_TAG_ARTIST, 0);
 	const char *title = mpd_song_get_tag(song, MPD_TAG_TITLE, 0);
@@ -198,42 +189,37 @@ static void process_song(struct mpd_song *song, int pos) {
 	// update status
 	dac->plist_key = plist_key;
 	dac->plist_pos = pos;
-	int valid = artist != NULL && title != NULL;
+	int valid = artist && title;
 	if (valid) {
 		xlog("MPD [%d:%d] %s - %s", plist_key, pos, artist, title);
 		strcpy(dac->artist, artist);
 		strcpy(dac->title, title);
-		if (album != NULL) {
+		if (album)
 			strcpy(dac->album, album);
-		}
 		strcpy(dac->extension, get_filename_ext(path));
 		upper(dac->extension);
-	} else {
+	} else
 		xlog("MPD [%d:%d] %s", plist_key, pos, path);
-	}
 }
 
 void mpdclient_handle(int key) {
 	struct plist *playlist;
 
 	// check connection
-	// assert(conn != NULL);
+	// assert(conn);
 	struct mpd_status *status = mpd_run_status(conn);
 	if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS) {
 		xlog("MPD status: %s", mpd_connection_get_error_message(conn));
 		if (!mpd_connection_clear_error(conn)) {
 			mpd_connection_free(conn);
 			conn = mpd_connection_new(MPD_HOST, MPD_PORT, 0);
-			if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS) {
-				xlog("MPD connect: %s", mpd_connection_get_error_message(conn));
-				return;
-			}
+			if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS)
+				return xlog("MPD connect: %s", mpd_connection_get_error_message(conn));
 			// xlog("reconnected");
 		}
 	}
-	if (status != NULL) {
+	if (status)
 		mpd_status_free(status);
-	}
 	// xlog("connection ok");
 
 	if (key == KEY_0) {
@@ -241,9 +227,8 @@ void mpdclient_handle(int key) {
 		current_song = -1;
 		sleep(1);
 		struct mpd_song *song = mpd_run_current_song(conn);
-		if (song) {
+		if (song)
 			process_song(song, 0);
-		}
 		return;
 	}
 
@@ -254,9 +239,8 @@ void mpdclient_handle(int key) {
 		current_song = -1;
 		sleep(1);
 		struct mpd_song *song = mpd_run_current_song(conn);
-		if (song) {
+		if (song)
 			process_song(song, playlist->pos);
-		}
 		return;
 	}
 
@@ -317,20 +301,16 @@ void mpdclient_handle(int key) {
 	}
 }
 
-static void mpdclient() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("MPD Error setting pthread_setcancelstate");
-		return;
-	}
+static void loop() {
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	sleep(1);
 
 	// get connection for sending events
 	conn = mpdclient_get_connection();
-	if (!conn) {
-		xlog("MPD Error connecting mpd conn");
-		return;
-	}
+	if (!conn)
+		return xlog("MPD Error connecting mpd conn");
 
 	struct mpd_connection *conn_status = NULL;
 	while (1) {
@@ -338,10 +318,8 @@ static void mpdclient() {
 
 		if (!conn_status) {
 			conn_status = mpdclient_get_connection();
-			if (!conn_status) {
-				xlog("MPD Error connecting mpd conn_status");
-				return;
-			}
+			if (!conn_status)
+				return xlog("MPD Error connecting mpd conn_status");
 		}
 
 		enum mpd_idle idle = mpd_run_idle(conn_status);
@@ -405,4 +383,4 @@ static void stop() {
 //		mpd_connection_free(conn);
 }
 
-MCP_REGISTER(mpd, 9, &init, &stop, &mpdclient);
+MCP_REGISTER(mpd, 9, &init, &stop, &loop, NULL);

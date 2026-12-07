@@ -192,10 +192,8 @@ static int parse_inverter2(response_t *resp) {
 static void loop() {
 	time_t ts_now = time(NULL), ts_next = ts_now;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sem_wait(&start);
@@ -294,7 +292,7 @@ static int calibrate(char *name) {
 	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
 
 	CURL *curl = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl == NULL)
+	if (!curl)
 		perror("Error initializing libcurl");
 
 	printf("starting calibration on %s (%s)\n", name, addr);
@@ -420,7 +418,7 @@ static int grid() {
 	pstate_t pp, *p = &pp;
 
 	CURL *curl = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl == NULL)
+	if (!curl)
 		perror("Error initializing libcurl");
 
 	while (1) {
@@ -447,12 +445,12 @@ static int init() {
 
 	// libcurl handle for inverter1 API
 	curl1 = curl_init(URL_READABLE_INVERTER1, &memory);
-	if (curl1 == NULL)
+	if (!curl1)
 		return xerr("Error initializing libcurl");
 
 	// libcurl handle for inverter2 API
 	curl2 = curl_init(URL_READABLE_INVERTER2, &memory);
-	if (curl2 == NULL)
+	if (!curl2)
 		return xerr("Error initializing libcurl");
 
 	params->akku_capacity = AKKU_CAPACITY;
@@ -508,4 +506,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(solar_api, 10, &init, &stop, &loop);
+MCP_REGISTER(solar_api, 10, &init, &stop, &loop, NULL);

@@ -172,12 +172,12 @@ static void lcd_print_break(const char *text) {
 }
 
 void lcd_print(const char *t1, const char *t2) {
-	if (t1 != NULL)
+	if (t1)
 		strncpy(text1, t1, TEXTSIZE);
 	else
 		*text1 = 0;
 
-	if (t2 != NULL)
+	if (t2)
 		strncpy(text2, t2, TEXTSIZE);
 	else
 		*text2 = 0;
@@ -194,10 +194,8 @@ static void lcd() {
 	int overflow, scroll1, scroll2;
 	int counter = 10;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		msleep(100);
@@ -288,4 +286,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(lcd, 3, &init, &stop, &lcd);
+MCP_REGISTER(lcd, 3, &init, &stop, &lcd, NULL);

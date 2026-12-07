@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 #include <math.h>
 
 #include <linux/input-event-codes.h>
@@ -116,10 +117,8 @@ static void dac_on() {
 	int timeout = 10;
 	while (i2c_read(i2cfd, ADDR, REG_STATUS, &value) < 0) {
 		msleep(100);
-		if (--timeout == 0) {
-			xlog("DAC no answer, aborting.");
-			return;
-		}
+		if (--timeout == 0)
+			return xlog("DAC no answer, aborting.");
 		xlog("DAC waiting for status %d", timeout);
 	}
 	value >>= 2;
@@ -157,6 +156,20 @@ static void dac_off() {
 	// power off DAC
 	gpio_set(GPIO_DAC_POWER, 0);
 	xlog("DAC switched off");
+}
+
+static void console(FILE *stream, char *line) {
+	switch (line[0]) {
+	case 's':
+		return dac_power();
+	case '+':
+		return dac_volume_up();
+	case '-':
+		return dac_volume_down();
+	default:
+		fprintf(stream, "unknown command %s\n", line);
+		fflush(stream);
+	}
 }
 
 int es9028_config_get(const void *p1, const void *p2) {
@@ -376,10 +389,8 @@ void dac_handle(int c) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("DAC Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	char *s = 0;
 	while (1) {
@@ -468,4 +479,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(dac_es9028, 3, &init, &stop, &loop);
+MCP_REGISTER(dac_es9028, 3, &init, &stop, &loop, &console);

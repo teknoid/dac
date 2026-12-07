@@ -312,7 +312,7 @@ int flamingo_main(int argc, char *argv[]) {
 
 		// optional: send rolling code index
 		int rolling = -1;
-		if (argv[4] != NULL) {
+		if (argv[4]) {
 			rolling = atoi(argv[4]);
 			if (rolling < 0 || rolling > 3) {
 				xlog("wrong rolling code index %i", rolling);
@@ -342,4 +342,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(flamingo, 3, &init, &stop, NULL);
+MCP_REGISTER(flamingo, 3, &init, &stop, NULL, NULL);

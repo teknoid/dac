@@ -1,6 +1,9 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 
 #include <linux/input-event-codes.h>
 
@@ -91,4 +94,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(dac_alsa, 3, &init, &stop, NULL);
+MCP_REGISTER(dac, 3, &init, &stop, NULL, NULL);

@@ -712,23 +712,23 @@ int mosmix_load_csv(struct tm *now, const char *station, int clear) {
 
 	snprintf(filename, 64, TMP SLASH "%s" CSV, station);
 	FILE *fp = fopen(filename, "rt");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("MOSMIX Cannot open file %s for reading", filename);
 
 	ZERO(mosmix_csv);
 
 	// header
-	if (fgets(buf, LINEBUF, fp) == NULL) {
+	if (!fgets(buf, LINEBUF, fp)) {
 		fclose(fp);
 		return xerr("MOSMIX no data available");
 	}
 
 	int lines = 0;
-	while (fgets(buf, LINEBUF, fp) != NULL) {
+	while (fgets(buf, LINEBUF, fp)) {
 		ZERO(column);
 		int i = 0;
 		char *p = strtok(buf, ",");
-		while (p != NULL) {
+		while (p) {
 			column[i++] = p;
 			p = strtok(NULL, ",");
 		}
@@ -760,7 +760,7 @@ int mosmix_load_json(struct tm *now, const char *station, int clear) {
 	// read time stamp file
 	snprintf(filename, 64, TMP SLASH "mosmix-timestamps.json");
 	char *timestamps = json_fread(filename);
-	if (timestamps == NULL)
+	if (!timestamps)
 		return xerr("MOSMIX Cannot open file %s for reading", filename);
 
 	for (int i = 0; i < 256; i++)
@@ -772,23 +772,23 @@ int mosmix_load_json(struct tm *now, const char *station, int clear) {
 	// read forecast file
 	snprintf(filename, 64, TMP SLASH "mosmix-forecasts-%s.json", station);
 	char *forecasts = json_fread(filename);
-	if (forecasts == NULL)
+	if (!forecasts)
 		return xerr("MOSMIX Cannot open file %s for reading", filename);
 
 	char *rad1h = strstr(forecasts, "\"Rad1h\"") + 9;
-	if (rad1h != NULL)
+	if (rad1h)
 		for (int i = 0; i < 256; i++)
 			if (json_scanf_array_elem(rad1h, strlen(rad1h), "", i, &t) > 0)
 				sscanf(t.ptr, "%d", &mosmix_csv[i].Rad1h);
 
 	char *sund1 = strstr(forecasts, "\"SunD1\"") + 9;
-	if (sund1 != NULL)
+	if (sund1)
 		for (int i = 0; i < 256; i++)
 			if (json_scanf_array_elem(sund1, strlen(sund1), "", i, &t) > 0)
 				sscanf(t.ptr, "%d", &mosmix_csv[i].SunD1);
 
 	char *ttt = strstr(forecasts, "\"TTT\"") + 7;
-	if (ttt != NULL)
+	if (ttt)
 		for (int i = 0; i < 256; i++)
 			if (json_scanf_array_elem(ttt, strlen(ttt), "", i, &t) > 0)
 				sscanf(t.ptr, "%f", &mosmix_csv[i].TTT);

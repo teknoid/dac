@@ -102,25 +102,21 @@ void replaygain(const char *filename) {
 	double new_replaygain = 0;
 	int res, i;
 
-	if (magic == NULL) {
+	if (!magic) {
 		magic = magic_open(MAGIC_CONTINUE | MAGIC_MIME | MAGIC_SYMLINK);
 		magic_load(magic, NULL);
 	}
 
 	const char *mime = magic_file(magic, filename);
-	if (strstr(mime, "flac") != NULL) {
+	if (strstr(mime, "flac"))
 		res = flac_get_replaygain(filename, &new_replaygain);
-	} else if (strstr(mime, "mpeg") != NULL) {
+	else if (strstr(mime, "mpeg"))
 		res = mp3_get_replaygain(filename, &new_replaygain);
-	} else {
-		xlog("REPLAYGAIN not supported for %s", filename);
-		return;
-	}
+	else
+		return xlog("REPLAYGAIN not supported for %s", filename);
 
-	if (res < 0) {
-		xlog("REPLAYGAIN not found in %s", filename);
-		return;
-	}
+	if (res < 0)
+		return xlog("REPLAYGAIN not found in %s", filename);
 
 	if (new_replaygain < -12.0) {
 		xlog("REPLAYGAIN limiting to -12 (%f)", new_replaygain);

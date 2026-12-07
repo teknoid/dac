@@ -72,10 +72,8 @@ void akku_state(device_t *akku) {
 static void loop() {
 	int load = 0, grid = 0;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sem_wait(&start);
@@ -132,4 +130,4 @@ static void stop() {
 	sem_close(&finish);
 }
 
-MCP_REGISTER(solar_simulator, 10, &init, &stop, &loop);
+MCP_REGISTER(simulator, 10, &init, &stop, &loop, NULL);

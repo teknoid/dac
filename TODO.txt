@@ -1,6 +1,15 @@
 BUGS
 --------------------------------------------------------------------------------------------
 
+04.12.2026 21:35:00 SUNSPEC set storage to STANDBY
+04.12.2026 21:35:00 SUNSPEC set controls Conn 0
+04.12.2026 21:35:00 WIFI 126 Stations, 243 Beacons, 176 Zombies, 301 Cached, 181 Home, 5505582 Lines
+04.12.2026 21:35:01 SUNSPEC fronius10 modbus_read_registers Illegal data address
+04.12.2026 21:35:01 SOLAR fronius10 inverter St=7 Evt1=0 Evt2=0 F_Active_State_Code=0
+und dann 10min lang noch akku discharge obwohl längst im standby:
+04.12.2026 21:50:00 PSTATE 00001100 00000000 Load:692 Akku:206 Grid:521 I:7:0
+04.12.2026 21:51:00 PSTATE 00001000 00000000 Load:563 Akku:0 Grid:563 I:8:0
+
 
 
 TODO

@@ -447,12 +447,12 @@ static int init() {
 
 	// figure out the IO Base Address
 	FILE *f = fopen("/proc/cpuinfo", "r");
-	if (f == NULL)
+	if (!f)
 		return xerr("Cannot open file /proc/cpuinfo for reading");
 
-	if (fgets(buf, sizeof(buf), f) != NULL)
+	if (fgets(buf, sizeof(buf), f))
 		// skip first line
-		if (fgets(buf, sizeof(buf), f) != NULL) {
+		if (fgets(buf, sizeof(buf), f)) {
 			// model name
 			if (strstr(buf, "ARMv6"))
 				base = 0x20000000;
@@ -514,4 +514,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(gpio, 1, &init, &stop, NULL);
+MCP_REGISTER(gpio, 1, &init, &stop, NULL, NULL);

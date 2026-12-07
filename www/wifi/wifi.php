@@ -57,7 +57,7 @@ while (!feof($file)) {
 	$array = array($tag, $ssid, $channel, $signal, $age, $rate, $count, $name, $mac, $hardware);
 	$json = json_encode($array);
 	
-	if ($lines > 2)
+	if ($json && $lines > 2)
 		print(",");
 	print($json);
 }

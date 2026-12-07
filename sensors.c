@@ -84,7 +84,7 @@ static void write_sensors_json() {
 	FILE *fp = fopen(RUN SLASH SENSORS_JSON, "wt");
 #endif
 
-	if (fp == NULL)
+	if (!fp)
 		return;
 
 	fprintf(fp, "\{");
@@ -101,10 +101,8 @@ static void write_sensors_json() {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// wait for tasmota discovery and i2c sensors
 	sleep(5);
@@ -156,4 +154,4 @@ static void stop() {
 	store_blob(STATE SLASH SENSORS_FILE, sensors, sizeof(sensors));
 }
 
-MCP_REGISTER(sensors, 5, &init, &stop, &loop);
+MCP_REGISTER(sensors, 5, &init, &stop, &loop, NULL);

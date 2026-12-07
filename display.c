@@ -351,10 +351,8 @@ void display_interactive() {
 }
 
 static void display() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	clear_clocktick(); // dummy warning [-Wunused-function]
 	while (1) {
@@ -417,9 +415,6 @@ static void stop() {
 }
 
 int display_main(int argc, char **argv) {
-	cfg = malloc(sizeof(*cfg));
-	ZEROP(cfg);
-
 	dac = malloc(sizeof(*dac));
 	ZEROP(dac);
 
@@ -477,4 +472,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(display, 2, &init, &stop, &display);
+MCP_REGISTER(display, 2, &init, &stop, &display, NULL);

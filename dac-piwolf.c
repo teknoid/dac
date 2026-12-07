@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <string.h>
+#include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 
 #include <linux/input-event-codes.h>
 
@@ -61,6 +62,20 @@ static void dac_off() {
 	gpio_set(GPIO_POWER, 0);
 	dac->dac_power = 0;
 	xlog("DAC switched DAC off");
+}
+
+static void console(FILE *stream, char *line) {
+	switch (line[0]) {
+	case 's':
+		return dac_power();
+	case '+':
+		return dac_volume_up();
+	case '-':
+		return dac_volume_down();
+	default:
+		fprintf(stream, "unknown command %s\n", line);
+		fflush(stream);
+	}
 }
 
 void dac_power() {
@@ -140,4 +155,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(dac_piwolf, 3, &init, &stop, NULL);
+MCP_REGISTER(dac, 3, &init, &stop, NULL, &console);

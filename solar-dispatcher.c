@@ -206,7 +206,7 @@ static void ramp_boiler(device_t *boiler) {
 		return;
 
 	// cannot send UDP if we don't have an IP
-	if (boiler->addr == NULL)
+	if (!boiler->addr)
 		return;
 
 	// already full up
@@ -281,10 +281,8 @@ static void ramp_boiler(device_t *boiler) {
 	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
 
 	int ret = sendto(sock, message, strlen(message), 0, sa, sizeof(*sa));
-	if (ret < 0) {
-		xerr(0, "Sendto failed on %s %s", boiler->addr, strerror(ret));
-		return;
-	}
+	if (ret < 0)
+		return xlog(0, "Sendto failed on %s %s", boiler->addr, strerror(ret));
 #endif
 
 	// update power values
@@ -382,7 +380,7 @@ static void json() {
 	store_array_json(dstate, DSTATE_SIZE, DSTATE_HEADER, RUN SLASH DSTATE_JSON);
 
 	FILE *fp = fopen(RUN SLASH DEVICES_JSON, "wt");
-	if (fp == NULL)
+	if (!fp)
 		return;
 
 	int i = 0;
@@ -1015,12 +1013,14 @@ void solar_toggle_id(unsigned int id, int relay) {
 void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize) {
 
 	// mosquitto_pub -h mqtt -t "solar/params/climit" -m 2500
+	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/climit", topic, tsize)) {
 		AKKU->climit = params->akku_climit_override = params->akku_climit = atoin(message, msize);
 		akku_charge(AKKU); // update climit
 	}
 
 	// mosquitto_pub -h mqtt -t "solar/params/dlimit" -m 500
+	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/dlimit", topic, tsize)) {
 		AKKU->dlimit = params->akku_dlimit_override = params->akku_dlimit = atoin(message, msize);
 		akku_discharge(AKKU); // update dlimit
@@ -1054,7 +1054,7 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 	// TODO weitere kommandos z.B.
 	// "reset" --> alle devices zurück in AUTO mode setzen
 	// "force_standby"
-	// akku in standby oder auto setzen
+	// akku in standby oder auto setzen --> use modbus console
 }
 
 // update device status from tasmota mqtt response
@@ -1084,10 +1084,8 @@ void solar_tasmota(tasmota_t *t) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	// wait for tasmota discovery + sensor update
 	sleep(1);
@@ -1206,4 +1204,4 @@ static void stop() {
 		close(sock);
 }
 
-MCP_REGISTER(solar_dispatcher, 12, &init, &stop, &loop);
+MCP_REGISTER(dispatcher, 12, &init, &stop, &loop, NULL);

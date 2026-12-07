@@ -200,10 +200,8 @@ static void callback(void **unused, struct mqtt_response_publish *p) {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("MQTT-RX Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		mqtt_sync(client);
@@ -220,7 +218,7 @@ static int init() {
 	ZEROP(client);
 	client->keep_alive = 30;
 
-	int fd = init_socket_nb(MQTT_HOST, MQTT_PORT);
+	int fd = network_socket_nb(MQTT_HOST, MQTT_PORT);
 	if (fd == -1)
 		return xerr("MQTT-RX Failed to open socket: ");
 
@@ -248,8 +246,8 @@ static int init() {
 }
 
 static void stop() {
-	if (client != NULL && client->socketfd > 0)
+	if (client && client->socketfd > 0)
 		close(client->socketfd);
 }
 
-MCP_REGISTER(mqtt_rx, 2, &init, &stop, &loop);
+MCP_REGISTER(mqtt_rx, 2, &init, &stop, &loop, NULL);

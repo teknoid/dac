@@ -262,7 +262,7 @@ void menu_create(menu_t *menu, menu_t *parent) {
 	xlog("creating '%s' with %d entries", menu->title, length);
 
 	ITEM **citems = malloc((length + 2) * sizeof(citems[0])); // +back +NULL
-	if (citems == NULL) {
+	if (!citems) {
 		xlog("not enough memory");
 		exit(EXIT_FAILURE);
 	}

@@ -25,24 +25,15 @@ static description_t ieee[0xffff];
 static int ieee_index[0xff];
 
 static void* popen_thread(void *arg) {
-	server_t *local = (server_t*) arg;
-
-	xlog("NETWORK %s opening pipe to '%s'", local->description, local->command);
-
-	FILE *stream = popen(local->command, "r");
-	if (stream == NULL)
-		return xerrv("NETWORK popen failed");
-
-	connection_t *conn = calloc(1, sizeof(connection_t));
-	conn->stream = stream;
+	connection_t *conn = (connection_t*) arg;
 
 	while (!feof(conn->stream))
-		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream) != NULL) {
+		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream)) {
 			conn->line_count++;
 
 			// make a copy for line dumping after strtok()
 			memcpy(conn->copy, conn->line, NETWORK_LINEBUF);
-			(local->handler)(conn);
+			(conn->handler)(conn);
 		}
 
 	fclose(conn->stream);
@@ -58,17 +49,23 @@ static void* connection_thread(void *arg) {
 	char fname[NETWORK_DESCRIPTION];
 	snprintf(fname, NETWORK_DESCRIPTION, "/tmp/network-%s-%s.txt", conn->description, conn->ip);
 	conn->trace = fopen(fname, "wt");
-	if (conn->trace == NULL)
+	if (!conn->trace)
 		return xerrv("NETWORK error opening trace file %s", fname);
 #endif
 
 	// convert socket into file stream for reading line by line
 	conn->stream = fdopen(conn->sock, "r+");
-	if (conn->stream == NULL)
+	if (!conn->stream)
 		return xerrv("NETWORK fdopen failed");
 
+	// print initial prompt
+	if (conn->prompt) {
+		fprintf(conn->stream, "%s ", conn->prompt);
+		fflush(conn->stream);
+	}
+
 	while (!feof(conn->stream))
-		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream) != NULL) {
+		if (fgets(conn->line, NETWORK_LINEBUF, conn->stream)) {
 			conn->line_count++;
 
 #ifdef TRACE_FILE
@@ -118,6 +115,7 @@ static void* server_thread(void *arg) {
 		conn->addr_len = sizeof(conn->address);
 		conn->description = server->description;
 		conn->handler = server->handler;
+		conn->prompt = server->prompt;
 
 		// wait for client connection
 		conn->sock = accept(server->sock, &conn->address, &conn->addr_len);
@@ -142,8 +140,11 @@ static void* server_thread(void *arg) {
 	pthread_exit(NULL);
 }
 
-int init_server(server_t *server, char *description, int port, handler_t handler) {
+int network_server(server_t *server, char *description, int port, char *prompt, handler_t handler) {
+	ZEROP(server);
+
 	server->port = port;
+	server->prompt = prompt;
 	server->handler = handler;
 	server->description = description;
 	server->addr_len = sizeof(server->address);
@@ -175,18 +176,25 @@ int init_server(server_t *server, char *description, int port, handler_t handler
 	return 0;
 }
 
-int init_popen(server_t *local, char *description, char *command, handler_t handler) {
+int network_popen(server_t *local, char *description, char *command, handler_t handler) {
 	local->description = description;
-	local->command = command;
-	local->handler = handler;
 
-	if (pthread_create(&local->thread, NULL, &popen_thread, (void*) local))
+	FILE *stream = popen(command, "r");
+	if (!stream)
+		return xerr("NETWORK popen failed");
+
+	connection_t *conn = calloc(1, sizeof(connection_t));
+	conn->stream = stream;
+	conn->handler = handler;
+
+	if (pthread_create(&local->thread, NULL, &popen_thread, (void*) conn))
 		return xerr("NETWORK Error creating thread");
 
+	xlog("NETWORK %s opened pipe to '%s'", local->description, command);
 	return 0;
 }
 
-int init_socket_nb(const char *addr, const char *port) {
+int network_socket_nb(const char *addr, const char *port) {
 	struct addrinfo hints = { 0 };
 	hints.ai_family = AF_UNSPEC; /* IPv4 or IPv6 */
 	hints.ai_socktype = SOCK_STREAM; /* Must be TCP */
@@ -199,7 +207,7 @@ int init_socket_nb(const char *addr, const char *port) {
 
 	// open the first possible socket
 	int sock = -1;
-	for (p = servinfo; p != NULL; p = p->ai_next) {
+	for (p = servinfo; p; p = p->ai_next) {
 		sock = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
 		if (sock != -1)
 			break;
@@ -295,7 +303,7 @@ const char* get_ieee_ou(uint64_t mac) {
 
 void mac2name(char *name, uint64_t mac, size_t size) {
 	const char *c = get_ethers_name(mac);
-	if (c != NULL)
+	if (c)
 		strncpy(name, c, size);
 	else
 		*name = 0;
@@ -303,7 +311,7 @@ void mac2name(char *name, uint64_t mac, size_t size) {
 
 void mac2ou(char *ou, uint64_t mac, size_t size) {
 	const char *c = get_ieee_ou(mac);
-	if (c != NULL)
+	if (c)
 		strncpy(ou, c, size);
 	else
 		*ou = 0;
@@ -339,11 +347,11 @@ int load_ethers() {
 
 	ZERO(ethers);
 	FILE *fp = fopen(ETHERS, "rt");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("NETWORK Cannot open file %s for reading", ETHERS);
 
 	int ii = 0;
-	while (fgets(line, NETWORK_LINEBUF, fp) != NULL) {
+	while (fgets(line, NETWORK_LINEBUF, fp)) {
 
 		// not a ether entry
 		if (!starts_with("dhcp-host", line, strlen(line)))
@@ -364,7 +372,7 @@ int load_ethers() {
 			if (*(t + 2) != ':' && *(t + 5) != ':' && *(t + 8) != ':')
 				break; // not a mac
 		}
-		if (t != NULL) {
+		if (t) {
 			while (*(t + strlen(t) - 1) == '\n')
 				*(t + strlen(t) - 1) = 0; // trim
 			strncpy(name, t, NETWORK_DESCRIPTION);
@@ -400,11 +408,11 @@ int load_ieee() {
 
 	ZERO(ieee);
 	FILE *fp = fopen(IEEE_SORTED, "rt");
-	if (fp == NULL)
+	if (!fp)
 		return xerr("NETWORK Cannot open file %s for reading", IEEE_SORTED);
 
 	int ii = 0;
-	while (fgets(line, NETWORK_LINEBUF, fp) != NULL) {
+	while (fgets(line, NETWORK_LINEBUF, fp)) {
 
 		// pointer to next entry
 		description_t *d = &ieee[ii++];
@@ -462,7 +470,7 @@ void mac2name_grep(char *buf, uint64_t mac, size_t size) {
 	mac2string(smac, mac);
 	snprintf(cmd, 128, "grep %s /server/mikrotik/INSTALL/mnt/sda1/etc/dnsmasq.d/ethers", smac);
 	FILE *fd = popen(cmd, "r");
-	if (fd == NULL)
+	if (!fd)
 		return;
 
 	fgets(line, 1024, fd);
@@ -476,7 +484,7 @@ void mac2name_grep(char *buf, uint64_t mac, size_t size) {
 
 	// name is next after mac
 	char *t = strtok(v, ",");
-	while (t != NULL) {
+	while (t) {
 		while (*t == ' ')
 			t++; // trim
 		if (*(t + 2) != ':' && *(t + 5) != ':' && *(t + 8) != ':')
@@ -484,7 +492,7 @@ void mac2name_grep(char *buf, uint64_t mac, size_t size) {
 		t = strtok(NULL, ",");
 	}
 
-	if (t == NULL)
+	if (!t)
 		return;
 
 	while (*(t + strlen(t) - 1) == '\n')
@@ -501,7 +509,7 @@ void mac2ou_grep(char *ou, uint64_t mac, size_t size) {
 	snprintf(smac, 16, "%06lX", mac >> 24);
 	snprintf(cmd, 128, "grep %s %s", smac, IEEE);
 	FILE *fd = popen(cmd, "r");
-	if (fd == NULL)
+	if (!fd)
 		return;
 
 	fgets(line, 1024, fd);

@@ -71,10 +71,8 @@ static int get_rain(int valve, int hour) {
 
 static void process(int hour) {
 	xdebug("AQUA sensors temp=%.1f humi=%.1f lumi=%d", sensor->tout, sensor->hout, sensor->lumi);
-	if (sensor->tout > 1000 || sensor->hout > 1000 || sensor->lumi == UINT16_MAX) {
-		xlog("AQUA Warning no sensor data");
-		return;
-	}
+	if (sensor->tout > 1000 || sensor->hout > 1000 || sensor->lumi == UINT16_MAX)
+		return xlog("AQUA Warning no sensor data");
 
 	for (int v = 0; v < VALVES; v++) {
 		int rain = get_rain(v, hour);
@@ -93,10 +91,9 @@ static void process(int hour) {
 static void loop() {
 	int hour = -1;
 
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
+
 
 	// the AQUA main loop
 	while (1) {
@@ -156,4 +153,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(aqua, 7, &init, &stop, &loop);
+MCP_REGISTER(aqua, 7, &init, &stop, &loop, NULL);

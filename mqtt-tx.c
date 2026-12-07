@@ -33,10 +33,8 @@ static uint8_t sendbuf[4096];
 static uint8_t recvbuf[1024];
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("MQTT-RX Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		mqtt_sync(client);
@@ -51,7 +49,7 @@ static int init() {
 	char client_id[128];
 	snprintf(client_id, 128, "%s-mcp-tx-%d", mcp->hostname, mcp->pid);
 
-	if (client == NULL)
+	if (!client)
 		client = malloc(sizeof(*client));
 	else
 		close(client->socketfd);
@@ -60,7 +58,7 @@ static int init() {
 	client->keep_alive = 30;
 
 	// create new socket
-	int fd = init_socket_nb(MQTT_HOST, MQTT_PORT);
+	int fd = network_socket_nb(MQTT_HOST, MQTT_PORT);
 	if (fd == -1)
 		return xerr("MQTT-TX Failed to open socket: ");
 
@@ -75,7 +73,7 @@ static int init() {
 }
 
 static void stop() {
-	if (client != NULL && client->socketfd > 0)
+	if (client && client->socketfd > 0)
 		close(client->socketfd);
 }
 
@@ -84,7 +82,7 @@ int publish(const char *topic, const char *message, int retain) {
 
 	// xlog("MQTT-TX publish topic('%s') = %s", topic, message);
 
-	if (client == NULL)
+	if (!client)
 		return xerr("MQTT-TX publish(): client not ready yet, check module registration priority");
 
 	/* check that we don't have any errors */
@@ -113,8 +111,8 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 	rtxt = string_replace_char(rtxt, '\\', ' ');
 
 	char message[0xff];
-	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd != NULL ? snd : "", color);
+	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color);
 	return publish(TOPIC_NOTIFICATION, message, 0);
 }
 
-MCP_REGISTER(mqtt_tx, 2, &init, &stop, &loop);
+MCP_REGISTER(mqtt_tx, 2, &init, &stop, &loop, NULL);

@@ -14,7 +14,7 @@ static size_t curl_callback(const char *data, size_t size, size_t nmemb, const v
 	size_t chunksize = size * nmemb;
 
 	// initial buffer allocation
-	if (r->buffer == NULL) {
+	if (!r->buffer) {
 		r->buffer = malloc(chunksize + 1);
 		r->buflen = chunksize + 1;
 		xdebug("CURL callback() malloc %d", r->buflen);
@@ -37,10 +37,10 @@ static size_t curl_callback(const char *data, size_t size, size_t nmemb, const v
 
 CURL* curl_init(const char *url, response_t *memory) {
 	CURL *curl = curl_easy_init();
-	if (curl != NULL) {
+	if (curl) {
 		curl_easy_setopt(curl, CURLOPT_URL, url);
 		curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_callback);
-		if (memory != NULL)
+		if (memory)
 			curl_easy_setopt(curl, CURLOPT_WRITEDATA, memory);
 		curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 4096);
 		curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, 1L);
@@ -52,7 +52,7 @@ CURL* curl_init(const char *url, response_t *memory) {
 }
 
 int curl_perform(CURL *curl, response_t *memory, parser_t *parser) {
-	if (memory != NULL)
+	if (memory)
 		memory->size = 0;
 
 	CURLcode ret = curl_easy_perform(curl);
@@ -64,7 +64,7 @@ int curl_perform(CURL *curl, response_t *memory, parser_t *parser) {
 	if (http_code != 200)
 		return xerri(http_code, "CURL got response code %d", http_code);
 
-	if (parser != NULL)
+	if (parser)
 		return (parser)(memory);
 
 	return 0;
@@ -72,7 +72,7 @@ int curl_perform(CURL *curl, response_t *memory, parser_t *parser) {
 
 int curl_oneshot(const char *url) {
 	CURL *curl = curl_easy_init();
-	if (curl == NULL)
+	if (!curl)
 		return xerr("CURL Error creating CURL handle");
 
 	curl_easy_setopt(curl, CURLOPT_URL, url);

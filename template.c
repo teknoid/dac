@@ -1,4 +1,4 @@
-// gcc -DTEMPLATE_MAIN -I./include -o template mcp.c utils.c template.c
+// gcc -DTEMPLATE_MAIN -I./include -o template mcp.c utils.c network.c template.c
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,11 +9,23 @@
 #include "utils.h"
 #include "mcp.h"
 
-static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
+static void command() {
+	xlog("executing command");
+}
+
+static void console(FILE *stream, char *line) {
+	switch (line[0]) {
+	case 'c':
+		return command();
+	default:
+		fprintf(stream, "unknown command %s\n", line);
+		fflush(stream);
 	}
+}
+
+static void loop() {
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		sleep(1);
@@ -64,4 +76,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(template, 99, &init, &stop, &loop);
+MCP_REGISTER(template, 99, &init, &stop, &loop, &console);

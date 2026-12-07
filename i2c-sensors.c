@@ -147,10 +147,8 @@ static void read_bmp085() {
 	// read id register
 	uint8_t id;
 	i2c_read(i2cfd, BMP085_ADDR, 0xD0, &id);
-	if (id != 0x55) {
-		xerr("No BMP085 detected");
-		return;
-	}
+	if (id != 0x55)
+		return xlog("No BMP085 detected");
 
 	// temperature
 	i2c_write(i2cfd, BMP085_ADDR, 0xF4, 0x2E);
@@ -202,10 +200,8 @@ static void read_bmp280() {
 	// read id register
 	uint8_t id;
 	i2c_read(i2cfd, BMP280_ADDR, 0xD0, &id);
-	if (id != 0x58) {
-		xerr("No BMP280 detected");
-		return;
-	}
+	if (id != 0x58)
+		return xlog("No BMP280 detected");
 
 	// control: T oversample x2, P oversample x2, normal mode
 	uint8_t control = ((2 & 0x7) << 5) | ((5 & 0x7) << 2) | (3 & 0x3);
@@ -332,10 +328,8 @@ static void write_sensors_sysfslike() {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		read_bmp085();
@@ -398,4 +392,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(sensors_i2c, 5, &init, &stop, &loop);
+MCP_REGISTER(sensors_i2c, 5, &init, &stop, &loop, NULL);

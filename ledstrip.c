@@ -242,10 +242,8 @@ static void loop_mode() {
 }
 
 static void loop() {
-	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL)) {
-		xlog("Error setting pthread_setcancelstate");
-		return;
-	}
+	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
+		return xlog("Error setting pthread_setcancelstate");
 
 	while (1) {
 		msleep(100);
@@ -339,4 +337,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(ledstrip, 6, &init, &stop, &loop);
+MCP_REGISTER(ledstrip, 6, &init, &stop, &loop, NULL);
