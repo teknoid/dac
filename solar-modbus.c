@@ -68,26 +68,18 @@ int inverter_off() {
 }
 
 int akku_auto(device_t *akku) {
-	if (akku->flags & FLAG_MANUAL)
-		return 0;
 	return sunspec_storage_auto(inverter1);
 }
 
 int akku_standby(device_t *akku) {
-	if (akku->flags & FLAG_MANUAL)
-		return 0;
 	return sunspec_storage_standby(inverter1);
 }
 
 int akku_charge(device_t *akku) {
-	if (akku->flags & FLAG_MANUAL)
-		return 0;
 	return sunspec_storage_charge(inverter1, akku->climit);
 }
 
 int akku_discharge(device_t *akku) {
-	if (akku->flags & FLAG_MANUAL)
-		return 0;
 	return sunspec_storage_discharge(inverter1, akku->dlimit);
 }
 

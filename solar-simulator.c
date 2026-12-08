@@ -33,40 +33,35 @@ int inverter_off() {
 // dummy implementation
 int akku_auto(device_t *akku) {
 	akku->state = Auto;
-	akku->power = 0;
-	akku->total = 0;
+	akku->power = akku->total = 0;
 	return 0;
 }
 
 // dummy implementation
 int akku_standby(device_t *akku) {
 	akku->state = Standby;
-	akku->power = 0;
-	akku->total = 0;
+	akku->power = akku->total = 0;
 	return 0;
 }
 
 // dummy implementation
 int akku_charge(device_t *akku) {
 	akku->state = Charge;
-	akku->power = 0;
-	akku->total = 0;
+	akku->power = akku->total = 0;
 	return 0;
 }
 
 // dummy implementation
 int akku_discharge(device_t *akku) {
 	akku->state = Discharge;
-	akku->power = 0;
-	akku->total = 0;
+	akku->power = akku->total = 0;
 	return 0;
 }
 
 // dummy implementation
 void akku_state(device_t *akku) {
 	akku->state = Auto;
-	akku->power = 0;
-	akku->total = 0;
+	akku->power = akku->total = 0;
 }
 
 static void loop() {

@@ -348,6 +348,10 @@ static void ramp_akku(device_t *akku) {
 			return;
 		}
 
+		// akku is manually controlled
+		if (akku->flags & FLAG_MANUAL)
+			return;
+
 		// start charging, set mode to CHARGE if limit is given or AUTO when not
 		int ret = akku->climit ? akku_charge(akku) : akku_auto(akku);
 		if (!ret) {
@@ -506,21 +510,6 @@ static int choose_program() {
 static void offline() {
 	xdebug("SOLAR dispatcher offline");
 
-	// update discharge limit or set to AUTO
-	if (AKKU_DISCHARGING)
-		AKKU->dlimit ? akku_discharge(AKKU) : akku_auto(AKKU);
-
-	// enable discharge if we have grid download
-	if (gstate->soc > 100 && !AKKU_DISCHARGING && GSTATE_GRID_DLOAD)
-		akku_discharge(AKKU);
-
-	// go not below 10% in winter to avoid forced charging from grid
-	if (gstate->soc < 100 && WINTER) {
-		akku_standby(AKKU);
-		if (pstate->mppt1v < MPPT_VOLTAGE_STANDBY && pstate->mppt2v < MPPT_VOLTAGE_STANDBY)
-			inverter_off();
-	}
-
 	// device loop
 	for (device_t **dd = DEVICES; *dd; dd++) {
 		if (DD == AKKU)
@@ -536,18 +525,29 @@ static void offline() {
 
 	// clear dstate
 	ZEROP(dstate);
-}
 
-static void online() {
-	xdebug("SOLAR dispatcher online");
+	// akku is manually controlled
+	if (AKKU->flags & FLAG_MANUAL)
+		return;
 
-	// update charge limit or set to AUTO
-	if (AKKU_CHARGING && gstate->soc < 1000)
-		AKKU->climit ? akku_charge(AKKU) : akku_auto(AKKU);
+	// update discharge limit or set to AUTO
+	if (AKKU_DISCHARGING)
+		AKKU->dlimit ? akku_discharge(AKKU) : akku_auto(AKKU);
 
 	// enable discharge if we have grid download
 	if (gstate->soc > 100 && !AKKU_DISCHARGING && GSTATE_GRID_DLOAD)
 		akku_discharge(AKKU);
+
+	// go not below 10% in winter to avoid forced charging from grid
+	if (gstate->soc < 100 && WINTER) {
+		akku_standby(AKKU);
+		if (pstate->mppt1v < MPPT_VOLTAGE_STANDBY && pstate->mppt2v < MPPT_VOLTAGE_STANDBY)
+			inverter_off();
+	}
+}
+
+static void online() {
+	xdebug("SOLAR dispatcher online");
 
 	// device loop
 	for (device_t **dd = DEVICES; *dd; dd++) {
@@ -569,6 +569,18 @@ static void online() {
 			DD->state = Standby;
 		}
 	}
+
+	// akku is manually controlled
+	if (AKKU->flags & FLAG_MANUAL)
+		return;
+
+	// update charge limit or set to AUTO
+	if (AKKU_CHARGING && gstate->soc < 1000)
+		AKKU->climit ? akku_charge(AKKU) : akku_auto(AKKU);
+
+	// enable discharge if we have grid download
+	if (gstate->soc > 100 && !AKKU_DISCHARGING && GSTATE_GRID_DLOAD)
+		akku_discharge(AKKU);
 }
 
 static void emergency() {
@@ -578,9 +590,9 @@ static void emergency() {
 
 	xlog("SOLAR dispatcher emergency shut down");
 
-	// enable discharge no limit when all devices down and soc above 10%
+	// enable discharge no limit if all devices down and soc above 10%
 	if (DSTATE_ALL_DOWN && gstate->soc > 100) {
-		params->akku_dlimit = AKKU->dlimit = 0;
+		AKKU->dlimit = 0;
 		akku_discharge(AKKU);
 	}
 
@@ -1041,8 +1053,7 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 	// mosquitto_pub -h mqtt -t "solar/params/climit" -m 2500
 	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/climit", topic, tsize)) {
-		AKKU->climit = params->akku_climit = atoin(message, msize);
-		AKKU->flags &= ~FLAG_MANUAL;
+		AKKU->climit = atoin(message, msize);
 		akku_charge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 	}
@@ -1050,8 +1061,7 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 	// mosquitto_pub -h mqtt -t "solar/params/dlimit" -m 500
 	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/dlimit", topic, tsize)) {
-		AKKU->dlimit = params->akku_dlimit = atoin(message, msize);
-		AKKU->flags &= ~FLAG_MANUAL;
+		AKKU->dlimit = atoin(message, msize);
 		akku_discharge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 	}
@@ -1097,19 +1107,16 @@ static void console(FILE *stream, char *line) {
 
 	switch (cmnd[0]) {
 	case 'a':
-		AKKU->flags &= ~FLAG_MANUAL;
 		akku_auto(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	case 'c':
-		AKKU->climit = params->akku_climit = atoi(arg1);
-		AKKU->flags &= ~FLAG_MANUAL;
+		AKKU->climit = atoi(arg1);
 		akku_charge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	case 'd':
-		AKKU->dlimit = params->akku_dlimit = atoi(arg1);
-		AKKU->flags &= ~FLAG_MANUAL;
+		AKKU->dlimit = atoi(arg1);
 		akku_discharge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
@@ -1118,7 +1125,6 @@ static void console(FILE *stream, char *line) {
 		power ? inverter_on() : inverter_off();
 		break;
 	case 's':
-		AKKU->flags &= ~FLAG_MANUAL;
 		akku_standby(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
