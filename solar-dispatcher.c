@@ -1009,21 +1009,51 @@ void solar_toggle_id(unsigned int id, int relay) {
 	toggle_device(d);
 }
 
+// update device status from tasmota mqtt response
+void solar_tasmota(tasmota_t *t) {
+	for (int r = 0; r < RELAY_MAX; r++) {
+		device_t *d = get_by_id(t->id, r);
+		if (!d) {
+			xdebug("SOLAR Warning! no device %06X relay %d configured!", t->id, r);
+			continue;
+		}
+
+		d->ts = now_ts;
+
+		if (d->state == Initial)
+			d->state = Auto;
+
+		if (d->adj) {
+			d->power = t->gp8403_pc0;
+			d->load = t->gp8403_pc0 * d->total / 100;
+		} else {
+			d->power = t->relay[r];
+			d->load = t->relay[r] ? d->total : 0;
+		}
+
+		xlog("SOLAR update id=%06X name=%s relay=%d power=%d load=%d device=%s", t->id, t->name, r, d->power, d->load, d->name);
+	}
+}
+
 // handle a subscribed mqtt message
 void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize) {
 
 	// mosquitto_pub -h mqtt -t "solar/params/climit" -m 2500
 	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/climit", topic, tsize)) {
-		AKKU->climit = params->akku_climit_override = params->akku_climit = atoin(message, msize);
-		akku_charge(AKKU); // update climit
+		AKKU->climit = params->akku_climit = atoin(message, msize);
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_charge(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
 	}
 
 	// mosquitto_pub -h mqtt -t "solar/params/dlimit" -m 500
 	// TODO obsolete --> use modbus console
 	if (!strncmp("solar/params/dlimit", topic, tsize)) {
-		AKKU->dlimit = params->akku_dlimit_override = params->akku_dlimit = atoin(message, msize);
-		akku_discharge(AKKU); // update dlimit
+		AKKU->dlimit = params->akku_dlimit = atoin(message, msize);
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_discharge(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
 	}
 
 	// mosquitto_pub -h mqtt -t "solar/cmd/toggle" -m "{\"id\":\"B51597\", \"r\":\"3\"}"
@@ -1057,29 +1087,44 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 	// akku in standby oder auto setzen --> use modbus console
 }
 
-// update device status from tasmota mqtt response
-void solar_tasmota(tasmota_t *t) {
-	for (int r = 0; r < RELAY_MAX; r++) {
-		device_t *d = get_by_id(t->id, r);
-		if (!d) {
-			xdebug("SOLAR Warning! no device %06X relay %d configured!", t->id, r);
-			continue;
-		}
+// handle console command
+static void console(FILE *stream, char *line) {
+	char *rest = line;
+	char *cmnd = strtok_r(rest, " ", &rest);
+	char *arg1 = strtok_r(rest, " ", &rest);
+	// char *arg2 = strtok_r(rest, " ", &rest);
+	// xdebug("SOLAR console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
 
-		d->ts = now_ts;
-
-		if (d->state == Initial)
-			d->state = Auto;
-
-		if (d->adj) {
-			d->power = t->gp8403_pc0;
-			d->load = t->gp8403_pc0 * d->total / 100;
-		} else {
-			d->power = t->relay[r];
-			d->load = t->relay[r] ? d->total : 0;
-		}
-
-		xlog("SOLAR update id=%06X name=%s relay=%d power=%d load=%d device=%s", t->id, t->name, r, d->power, d->load, d->name);
+	switch (cmnd[0]) {
+	case 'a':
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_auto(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
+		break;
+	case 'c':
+		AKKU->climit = params->akku_climit = atoi(arg1);
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_charge(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
+		break;
+	case 'd':
+		AKKU->dlimit = params->akku_dlimit = atoi(arg1);
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_discharge(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
+		break;
+	case 'o':
+		int power = atoi(arg1);
+		power ? inverter_on() : inverter_off();
+		break;
+	case 's':
+		AKKU->flags &= ~FLAG_MANUAL;
+		akku_standby(AKKU);
+		AKKU->flags |= FLAG_MANUAL;
+		break;
+	default:
+		fprintf(stream, "unknown command %s\n", cmnd);
+		fflush(stream);
 	}
 }
 
@@ -1204,4 +1249,4 @@ static void stop() {
 		close(sock);
 }
 
-MCP_REGISTER(dispatcher, 12, &init, &stop, &loop, NULL);
+MCP_REGISTER(dispatcher, 12, &init, &stop, &loop, &console);

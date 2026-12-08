@@ -89,6 +89,7 @@
 #define DSTATE_ALL_UP			(dstate->flags & FLAG_ALL_UP)
 
 // device flags
+#define FLAG_MANUAL				(1 << 3)
 #define FLAG_STANDBY_CHECKED	(1 << 2)
 #define FLAG_STANDBY_CHECK		(1 << 1)
 #define FLAG_RESPONSE_OK		(1 << 0)
@@ -112,8 +113,6 @@ struct _params {
 	int akku_dmax;
 	int akku_climit;
 	int akku_dlimit;
-	int akku_climit_override;
-	int akku_dlimit_override;
 	int akku_minsoc;
 	int baseload;
 	int heating;

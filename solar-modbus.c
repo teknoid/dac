@@ -68,18 +68,26 @@ int inverter_off() {
 }
 
 int akku_auto(device_t *akku) {
+	if (akku->flags & FLAG_MANUAL)
+		return 0;
 	return sunspec_storage_auto(inverter1);
 }
 
 int akku_standby(device_t *akku) {
+	if (akku->flags & FLAG_MANUAL)
+		return 0;
 	return sunspec_storage_standby(inverter1);
 }
 
 int akku_charge(device_t *akku) {
+	if (akku->flags & FLAG_MANUAL)
+		return 0;
 	return sunspec_storage_charge(inverter1, akku->climit);
 }
 
 int akku_discharge(device_t *akku) {
+	if (akku->flags & FLAG_MANUAL)
+		return 0;
 	return sunspec_storage_discharge(inverter1, akku->dlimit);
 }
 
@@ -721,30 +729,6 @@ static int latency() {
 	return 0;
 }
 
-static void console(FILE *stream, char *line) {
-	char *rest = line;
-	char *cmnd = strtok_r(rest, " ", &rest);
-	char *arg1 = strtok_r(rest, " ", &rest);
-	// char *arg2 = strtok_r(rest, " ", &rest);
-	// xdebug("SOLAR console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
-
-	switch (cmnd[0]) {
-	case 'a':
-		return (void) sunspec_storage_auto(inverter1);
-	case 'c':
-		return (void) sunspec_storage_charge(inverter1, atoi(arg1));
-	case 'd':
-		return (void) sunspec_storage_discharge(inverter1, atoi(arg1));
-	case 'o':
-		return (void) sunspec_controls_conn(inverter1, atoi(arg1));
-	case 's':
-		return (void) sunspec_storage_standby(inverter1);
-	default:
-		fprintf(stream, "unknown command %s\n", cmnd);
-		fflush(stream);
-	}
-}
-
 static int init() {
 	inverter1 = sunspec_init_poll("fronius10", "fronius10", 1, &update_inverter1);
 	inverter2 = sunspec_init_poll("fronius7", "fronius7", 2, &update_inverter2);
@@ -841,4 +825,4 @@ int main(int argc, char **argv) {
 }
 #endif
 
-MCP_REGISTER(modbus, 10, &init, &stop, NULL, &console);
+MCP_REGISTER(modbus, 10, &init, &stop, NULL, NULL);

@@ -34,7 +34,7 @@ dl dd.d						{ cursor:default }
 /* desktop */
 @media (max-width: 2000px) {
 	.page					{ display:flex; flex-direction:row }
-	.powerflow				{ width:440px; margin-top:10px; position:fixed; right:10px }
+	.powerflow				{ width:440px; margin-top:17px; position:fixed; right:10px }
 	.mosmix					{ overflow:scroll; }
 	.svg					{ max-width:1460px }
 
@@ -51,7 +51,7 @@ dl dd.d						{ cursor:default }
 /* laptop */
 @media (max-width: 1400px) {
 	.page					{ display:flex; flex-direction:row }
-	.powerflow				{ width:440px; margin-top:10px; position:fixed; right:10px }
+	.powerflow				{ width:440px; margin-top:17px; position:fixed; right:10px }
 	.mosmix					{ overflow:scroll; }
 	.svg					{ max-width:880px }
 

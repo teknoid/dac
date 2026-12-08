@@ -426,9 +426,6 @@ static void calculate_gstate_offline() {
 			params->akku_dlimit = dlimit;
 		}
 	}
-
-	if (params->akku_dlimit_override)
-		params->akku_dlimit = params->akku_dlimit_override; // override
 }
 
 static void calculate_gstate_online() {
@@ -516,8 +513,6 @@ static void calculate_gstate_online() {
 		params->akku_climit = 666; // charging slow between 80% and 100%
 	if (WINTER)
 		params->akku_climit = 0; // all we can get without limits
-	if (params->akku_climit_override)
-		params->akku_climit = params->akku_climit_override;
 }
 
 static void calculate_gstate() {
@@ -1087,10 +1082,6 @@ static void hourly() {
 		CA_NOW->discharged = 0;
 	if (now->tm_hour == 0)
 		CA_NOW->charged = 0;
-
-	// reset override limits
-	if (now->tm_hour == 6)
-		params->akku_climit_override = params->akku_dlimit_override = 0;
 }
 
 static void minly() {
