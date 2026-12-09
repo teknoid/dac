@@ -334,7 +334,7 @@ int mcp_main(int argc, char **argv) {
 	ZEROP(mcp);
 
 	mcp->pid = getpid();
-	mcp->mac = getmac("eth0");
+	mcp->mac = getmac(NETWORK_DEVICE);
 	mcp->id = mcp->mac & 0xffffff;
 	gethostname(mcp->hostname, 64);
 

@@ -30,6 +30,7 @@
 #define SOLAR
 #define TASMOTA
 #define LEDSTRIP
+#define NETWORK_DEVICE			"end0"
 #define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi wlx984827ec6e9f"
 #define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #define SUNDOWN					25
@@ -48,11 +49,13 @@
 #endif
 
 #ifdef SABRE18
+#define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"
 #endif
 
 #ifdef SABRE28
 #define I2C						"/dev/i2c-0"
+#define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"
 #define DEVINPUT_RA				"/dev/input/rotary_axis"
 #define DEVINPUT_RB				"/dev/input/rotary_button"
@@ -85,6 +88,10 @@
 
 #ifndef WORK
 #define WORK					"/work"
+#endif
+
+#ifndef NETWORK_DEVICE
+#define NETWORK_DEVICE			"eth0"
 #endif
 
 #ifndef NOTIFY
