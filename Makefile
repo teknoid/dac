@@ -2,7 +2,6 @@ UNAME_M := $(shell uname -m)
 
 CFLAGS = -Iinclude -Wall
 #CFLAGS = -Iinclude -Wall -std=gnu99 -ggdb3 -Og
-LIBS = -lpthread -lmpdclient -lFLAC -lid3tag -lmagic -lm
 
 SRCS := $(shell find . -maxdepth 2 -name '*.c' | sort)
 OBJS := $(patsubst %.c, %.o, $(SRCS))
@@ -15,12 +14,13 @@ COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
 COBJS-ANUS 		= dac-alsa.o $(COM) $(COD) 
-COBJS-PIWOLF 	= sysmon.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o $(COM) $(COD)
+COBJS-PIWOLF 	= sysmon.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
 COBJS-SABRE18	= sysmon.o dac-es9018.o devinput-infrared.o gpio-sunxi.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
 COBJS-SABRE28	= sysmon.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
 COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
 COBJS-ODROID 	= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
 COBJS-PICAM		= sysmon.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COM) $(COQ)
+COBJS-SYSMON	= sysmon.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o lib/frozen.o $(COM)
 
 all: $(OBJS)
 	@echo "detected $(UNAME_M) architecture"
@@ -32,38 +32,44 @@ all: $(OBJS)
 
 anus: CFLAGS += -DMCP -DANUS
 anus: clean $(COBJS-ANUS)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-ANUS) $(LIBS)
-
-tron: CFLAGS += -DMCP -DTRON
-tron: clean $(COBJS-TRON)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-TRON) $(LIBS) -lmodbus -lcurl
-
-odroid: CFLAGS += -DMCP -DODROID
-odroid: clean $(COBJS-ODROID) 
-	$(CC) $(CFLAGS) -o mcp $(COBJS-ODROID) $(LIBS) -lmodbus -lcurl
-
-picam: CFLAGS += -DMCP -DPICAM
-picam: clean $(COBJS-PICAM)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-PICAM) $(LIBS)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-ANUS) -lmpdclient -lFLAC -lid3tag -lmagic
 
 piwolf: CFLAGS += -DMCP -DPIWOLF
 piwolf: clean $(COBJS-PIWOLF)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-PIWOLF) $(LIBS)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-PIWOLF) -lmpdclient -lFLAC -lid3tag -lmagic
 
 sabre18: CFLAGS += -DMCP -DSABRE18
 sabre18: clean $(COBJS-SABRE18)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE18) $(LIBS)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE18) -lmpdclient -lFLAC -lid3tag -lmagic
 
 sabre28: CFLAGS += -DMCP -DSABRE28
 sabre28: clean $(COBJS-SABRE28)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE28) $(LIBS) -lncurses -lmenu
+	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE28) -lmpdclient -lFLAC -lid3tag -lmagic -lncurses -lmenu
+
+tron: CFLAGS += -DMCP -DTRON
+tron: clean $(COBJS-TRON)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-TRON) -lmpdclient -lFLAC -lid3tag -lmagic -lmodbus -lcurl -lm
+
+odroid: CFLAGS += -DMCP -DODROID
+odroid: clean $(COBJS-ODROID) 
+	$(CC) $(CFLAGS) -o mcp $(COBJS-ODROID) -lmodbus -lcurl -lm
+
+picam: CFLAGS += -DMCP -DPICAM
+picam: clean $(COBJS-PICAM)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-PICAM)
+
+sysmon: CFLAGS += -DMCP
+sysmon: clean $(COBJS-SYSMON)
+	$(CC) $(CFLAGS) -o mcp $(COBJS-SYSMON)
+
+
 
 #
 # standalone executables
 #
 
 lcd: CFLAGS += -DMCP -DLCD -DSTDOUT -DDEBUG
-lcd: clean lcd.o i2c.o lib/frozen.o $(COM) $(COQ) 
+lcd: clean lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
 	$(CC) $(CFLAGS) -o lcd lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
 
 tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
@@ -71,8 +77,8 @@ tasmota: clean tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 	$(CC) $(CFLAGS) -o tasmota tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
-simulator: clean solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o $(COM) $(COQ)
-	$(CC) $(CFLAGS) -o simulator solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o lib/frozen.o $(COM) $(COQ) -lm
+simulator: clean solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o simulator solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) -lm
 
 solar: CFLAGS += -DSOLAR_MAIN -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
 solar: clean sensors.o curl.o lib/frozen.o $(COM) $(COS)
