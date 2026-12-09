@@ -1,4 +1,4 @@
-// gcc -DAQUA_MAIN -I./include -o template mcp.c utils.c aqua.c
+// gcc -Wall -DAQUA_MAIN -I./include -o aqua aqua.c mcp.c utils.c network.c sensors.c
 
 #include <stdio.h>
 #include <stdlib.h>

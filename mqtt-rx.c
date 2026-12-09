@@ -246,6 +246,7 @@ static int init() {
 }
 
 static void stop() {
+	mqtt_sync(client);
 	if (client && client->socketfd > 0)
 		close(client->socketfd);
 }

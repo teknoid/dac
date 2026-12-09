@@ -1,5 +1,6 @@
 /*.o
 /.settings/language.settings.xml
+/build/
 /test/
 /mcp
 /ledstrip
@@ -17,4 +18,4 @@
 /tasmota
 /wifi
 /lcd
-/build/
+/sysmon

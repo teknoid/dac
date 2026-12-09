@@ -1,4 +1,4 @@
-// gcc -DTEMPLATE_MAIN -I./include -o template mcp.c utils.c network.c template.c
+// gcc -Wall -DTEMPLATE_MAIN -I./include -o template mcp.c utils.c network.c template.c
 
 #include <stdio.h>
 #include <stdlib.h>

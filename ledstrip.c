@@ -1,4 +1,4 @@
-// gcc -DLEDSTRIP_MAIN -I ./include/ -o ledstrip mcp.c ledstrip.c utils.c network.c curl.c -lcurl -lm
+// gcc -Wall -DLEDSTRIP_MAIN -I ./include/ -o ledstrip mcp.c ledstrip.c utils.c network.c curl.c -lcurl -lm
 
 #include <stdio.h>
 #include <stdlib.h>

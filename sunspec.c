@@ -1,3 +1,5 @@
+// gcc -Wall -DSUNSPEC_MAIN -I ./include/ -o sunspec sunspec.c utils.c network.c -lmodbus -lpthread -lm
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -11,8 +13,6 @@
 #include "sunspec.h"
 #include "network.h"
 #include "utils.h"
-
-// gcc -DSUNSPEC_MAIN -I ./include/ -o sunspec sunspec.c utils.c network.c -lmodbus -lpthread -lm
 
 // store wchamax and calculated limits internally
 static int wchamax, ilimit, olimit;

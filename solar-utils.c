@@ -1,4 +1,4 @@
-// gcc -I./include -o solar solar-utils.c utils.c
+// gcc -Wall -I./include -o solar solar-utils.c utils.c
 
 #include <stdio.h>
 #include <stdlib.h>
