@@ -14,10 +14,10 @@
 #include "mqtt.h"
 #include "mcp.h"
 
+#define DELAY					60
+
 #define TIMEFORMAT				"%Y-%m-%dT%H:%M:%S"
 #define READ					"r"
-
-#define DELAY					60
 
 #define REWIND(fd, file)		fclose(fd); fd = fopen(file, READ);
 
@@ -107,17 +107,20 @@ static void stat() {
 	REWIND(fd_proc_stat, PROC_STAT);
 	fscanf(fd_proc_stat, "%10s %ld %ld %ld %ld %ld %ld %ld", cpu, &newstat[0], &newstat[1], &newstat[2], &newstat[3], &newstat[4], &newstat[5], &newstat[6]);
 
-	if (oldstat[0]) {
-		for (int i = 0; i < 7; i++)
-			deltas[i] = newstat[i] - oldstat[i];
+	// skip this round if we don't have oldstat
+	if (!oldstat[0])
+		return (void) memcpy(oldstat, newstat, sizeof(newstat));
 
-		// user + nice + sys
-		long used = deltas[0] + deltas[1] + deltas[2];
-		long idle = deltas[3];
-		tele->cpu = used * 100 / (float) ticks / (float) ncpus / (float) DELAY;
-		float fidle = idle * 100 / (float) ticks / (float) ncpus / (float) DELAY;
-		xdebug("SYSMON cpu  ncpus=%d ticks=%d used=%d idle=%d used=%.1f%% idle=%.1f%%", ncpus, ticks, used, idle, tele->cpu, fidle);
-	}
+	// calculate deltas
+	for (int i = 0; i < 7; i++)
+		deltas[i] = newstat[i] - oldstat[i];
+
+	// user + nice + sys
+	long used = deltas[0] + deltas[1] + deltas[2];
+	long idle = deltas[3];
+	tele->cpu = used * 100 / (float) ticks / (float) ncpus / (float) DELAY;
+	float fidle = idle * 100 / (float) ticks / (float) ncpus / (float) DELAY;
+	xdebug("SYSMON cpu  ncpus=%d ticks=%d used=%d idle=%d used=%.1f%% idle=%.1f%%", ncpus, ticks, used, idle, tele->cpu, fidle);
 
 	memcpy(oldstat, newstat, sizeof(newstat));
 }
