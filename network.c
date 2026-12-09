@@ -7,6 +7,11 @@
 #include <pthread.h>
 #include <netdb.h>
 
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <net/if.h>
+
 #include "network.h"
 #include "utils.h"
 
@@ -317,6 +322,23 @@ void mac2ou(char *ou, uint64_t mac, size_t size) {
 		*ou = 0;
 }
 
+// https://www.linuxquestions.org/questions/programming-9/linux-determining-mac-address-from-c-38217/
+uint64_t getmac(const char *device) {
+	struct ifreq buffer;
+
+	int s = socket(PF_INET, SOCK_DGRAM, 0);
+	memset(&buffer, 0x00, sizeof(buffer));
+	strcpy(buffer.ifr_name, device);
+	ioctl(s, SIOCGIFHWADDR, &buffer);
+	close(s);
+
+	uint64_t mac = 0;
+	for (int i = 0; i < 6; i++)
+		mac = (mac << 8) | ((unsigned char) buffer.ifr_hwaddr.sa_data[i] & 0xff);
+
+	return mac;
+}
+
 uint64_t string2mac(const char *mac) {
 	unsigned int u[6]; // %x needs "unsigned int"
 
@@ -544,3 +566,4 @@ void mac2ou_grep(char *ou, uint64_t mac, size_t size) {
 	strncpy(ou, s, l - 1);
 	*(ou + l) = 0;
 }
+

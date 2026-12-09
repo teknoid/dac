@@ -762,7 +762,7 @@ int tasmota_xmas(int power) {
 tasmota_t* tasmota_get_by_id(unsigned int id) {
 	tasmota_t *t = tasmota;
 	while (t) {
-		if (t->id == id)
+		if (id == t->id)
 			return t;
 		t = t->next;
 	}

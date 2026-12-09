@@ -139,6 +139,7 @@ static void thermal() {
 	xdebug("SYSMON thermal temp=%.1f°C", tele->therm);
 }
 
+// tasmota style: tele/xxyyzz/STATE :: {json}
 static void transmit() {
 	char now[32], topic[0xff], message[0xff];
 
@@ -146,10 +147,10 @@ static void transmit() {
 	struct tm *tm_now = localtime(&t);
 	strftime(now, sizeof(now), TIMEFORMAT, tm_now);
 
-#define JSON "{\"time\":\"%s\", \"boot\":\"%s\", \"cpu\":\"%.1f\", \"mem\":\"%.1f\", \"disk\":%.1f, \"therm\":%.1f}"
+#define JSON "{\"Hostname\":\"%s\", \"Time\":\"%s\", \"Boot\":\"%s\", \"Cpu\":\"%.1f\", \"Mem\":\"%.1f\", \"Disk\":%.1f, \"Therm\":%.1f}"
 
-	snprintf(message, 0xff, JSON, now, boot, tele->cpu, tele->mem, tele->disk, tele->therm);
-	snprintf(topic, 0xff, "system/%s", mcp->hostname);
+	snprintf(message, 0xff, JSON, mcp->hostname, now, boot, tele->cpu, tele->mem, tele->disk, tele->therm);
+	snprintf(topic, 0xff, "tele/%06X/STATE", mcp->id);
 	publish(topic, message, 1);
 }
 

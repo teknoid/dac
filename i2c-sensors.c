@@ -256,8 +256,7 @@ static void read_bmp280() {
 static void publish_sensors() {
 	char topic[64], message[BUFSIZE], value[64];
 
-	// TODO generate id from name or mac address
-	snprintf(topic, 64, "tele/%06x/SENSOR", PICAM_SENSORS);
+	snprintf(topic, 64, "tele/%06x/SENSOR", mcp->id);
 
 	strcpy(message, "{");
 	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);

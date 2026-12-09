@@ -26,8 +26,6 @@
 #define MQTT_PORT				"1883"
 #endif
 
-#define TEMPLATE_NOTIFICATION	"{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
-
 static struct mqtt_client *client = NULL;
 static uint8_t sendbuf[4096];
 static uint8_t recvbuf[1024];
@@ -65,6 +63,8 @@ static int init() {
 	mqtt_init(client, fd, sendbuf, sizeof(sendbuf), recvbuf, sizeof(recvbuf), NULL);
 	mqtt_connect(client, client_id, NULL, NULL, 0, NULL, NULL, connect_flags, 400);
 	mqtt_sync(client);
+
+	// TODO kein fehler wenn nicht erreichbar --> DAC sysmon ausserhalb Gartenstrasse etc...
 
 	if (client->error != MQTT_OK)
 		return xerr("MQTT-TX %s\n", mqtt_error_str(client->error));
@@ -110,6 +110,8 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 	rtit = string_replace_char(rtit, '\\', ' ');
 	char *rtxt = string_replace_char(txt, '\"', ' ');
 	rtxt = string_replace_char(rtxt, '\\', ' ');
+
+#define TEMPLATE_NOTIFICATION	"{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
 
 	char message[0xff];
 	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color ? color : ' ');
