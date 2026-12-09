@@ -541,7 +541,7 @@ static void offline() {
 	// go not below 10% in winter to avoid forced charging from grid
 	if (gstate->soc < 100 && WINTER) {
 		akku_standby(AKKU);
-		if (pstate->mppt1v < MPPT_VOLTAGE_STANDBY && pstate->mppt2v < MPPT_VOLTAGE_STANDBY)
+		if (now->tm_hour > 12 && pstate->mppt1v < MPPT_VOLTAGE_STANDBY && pstate->mppt2v < MPPT_VOLTAGE_STANDBY)
 			inverter_off();
 	}
 }
@@ -999,11 +999,13 @@ static void minly() {
 	choose_program();
 
 	// awake from standby or sleep
-	int awake_lumi = sensor->lumi > 10;
-	int awake_inv1 = pstate->mppt1v > MPPT_VOLTAGE_AWAKE || pstate->mppt2v > MPPT_VOLTAGE_AWAKE;
-	int awake_inv2 = pstate->mppt3v > MPPT_VOLTAGE_AWAKE || pstate->mppt4v > MPPT_VOLTAGE_AWAKE;
-	if (awake_lumi || awake_inv1 || awake_inv2)
-		inverter_on();
+	if (now->tm_hour < 12) {
+		int awake_lumi = sensor->lumi > 10;
+		int awake_inv1 = pstate->mppt1v > MPPT_VOLTAGE_AWAKE || pstate->mppt2v > MPPT_VOLTAGE_AWAKE;
+		int awake_inv2 = pstate->mppt3v > MPPT_VOLTAGE_AWAKE || pstate->mppt4v > MPPT_VOLTAGE_AWAKE;
+		if (awake_lumi || awake_inv1 || awake_inv2)
+			inverter_on();
+	}
 
 	// operation mode
 	GSTATE_ONLINE ? online() : offline();
