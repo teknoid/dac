@@ -327,7 +327,7 @@ uint64_t getmac(const char *device) {
 	struct ifreq buffer;
 
 	int s = socket(PF_INET, SOCK_DGRAM, 0);
-	memset(&buffer, 0x00, sizeof(buffer));
+	ZERO(buffer);
 	strcpy(buffer.ifr_name, device);
 	ioctl(s, SIOCGIFHWADDR, &buffer);
 	close(s);

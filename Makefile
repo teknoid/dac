@@ -32,23 +32,23 @@ all: $(OBJS)
 
 anus: CFLAGS += -DMCP -DANUS
 anus: clean $(COBJS-ANUS)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-ANUS) -lmpdclient -lFLAC -lid3tag -lmagic
+	$(CC) $(CFLAGS) -o mcp $(COBJS-ANUS) -lmpdclient -lFLAC -lid3tag -lmagic -lm
 
 piwolf: CFLAGS += -DMCP -DPIWOLF
 piwolf: clean $(COBJS-PIWOLF)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-PIWOLF) -lmpdclient -lFLAC -lid3tag -lmagic
+	$(CC) $(CFLAGS) -o mcp $(COBJS-PIWOLF) -lmpdclient -lFLAC -lid3tag -lmagic -lm
 
 sabre18: CFLAGS += -DMCP -DSABRE18
 sabre18: clean $(COBJS-SABRE18)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE18) -lmpdclient -lFLAC -lid3tag -lmagic
+	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE18) -lmpdclient -lFLAC -lid3tag -lmagic -lm
 
 sabre28: CFLAGS += -DMCP -DSABRE28
 sabre28: clean $(COBJS-SABRE28)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE28) -lmpdclient -lFLAC -lid3tag -lmagic -lncurses -lmenu
+	$(CC) $(CFLAGS) -o mcp $(COBJS-SABRE28) -lmpdclient -lFLAC -lid3tag -lmagic -lm -lncurses -lmenu
 
 tron: CFLAGS += -DMCP -DTRON
 tron: clean $(COBJS-TRON)
-	$(CC) $(CFLAGS) -o mcp $(COBJS-TRON) -lmpdclient -lFLAC -lid3tag -lmagic -lmodbus -lcurl -lm
+	$(CC) $(CFLAGS) -o mcp $(COBJS-TRON) -lmpdclient -lFLAC -lid3tag -lmagic -lm -lmodbus -lcurl
 
 odroid: CFLAGS += -DMCP -DODROID
 odroid: clean $(COBJS-ODROID) 
