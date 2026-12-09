@@ -112,7 +112,7 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 	rtxt = string_replace_char(rtxt, '\\', ' ');
 
 	char message[0xff];
-	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color);
+	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color ? color : ' ');
 	return publish(TOPIC_NOTIFICATION, message, 0);
 }
 
