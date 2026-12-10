@@ -159,9 +159,10 @@ static void update_inverter1(sunspec_t *ss) {
 	inv1->state = ss->inverter->St;
 	ss->sleep = 0;
 
-	// mppt voltage is always available
+	// soc and mppt voltage are always available
 	pstate->mppt1v = SFI(ss->mppt->m1_DCV, ss->mppt->DCV_SF);
 	pstate->mppt2v = SFI(ss->mppt->m2_DCV, ss->mppt->DCV_SF);
+	gstate->soc = SFF(ss->storage->ChaState, ss->storage->ChaState_SF) * 10; // store x10 scaled
 
 	switch (ss->inverter->St) {
 	case I_STATUS_OFF:
@@ -194,7 +195,6 @@ static void update_inverter1(sunspec_t *ss) {
 		int iakku = mppt3 > 0 ? mppt3 * -1 : mppt4;
 		// int cakku = pstate->dc1 - pstate->mppt1p - pstate->mppt2p; // akku power self calculated: DC minus PV
 		pstate->akku = iakku;
-		gstate->soc = SFF(ss->storage->ChaState, ss->storage->ChaState_SF) * 10; // store x10 scaled
 		// xlog("SOLAR %s m3_DCW=%d m4_DCW=%d iakku=%d cakku=%d", ss->name, mppt3, mppt4, iakku, cakku);
 
 		// pstate->f = ss->inverter->Hz - 5000; // store only the diff
