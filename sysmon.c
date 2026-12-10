@@ -1,5 +1,7 @@
 // gcc -Wall -DMCP -DSTDOUT -DDEBUG -I./include -o sysmon sysmon.c mcp.c utils.c network.c mqtt-tx.c lib/mqtt.c lib/mqtt_pal.c
 
+// rewind() does not work on /proc or /sys filesystem --> always open and close the file and do not keep open
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -19,8 +21,6 @@
 #define TIMEFORMAT				"%Y-%m-%dT%H:%M:%S"
 #define READ					"r"
 
-#define REWIND(fd, file)		fclose(fd); fd = fopen(file, READ);
-
 #define PROC_MEM				"/proc/meminfo"
 #define PROC_STAT				"/proc/stat"
 #define PROC_UPTIME				"/proc/uptime"
@@ -35,19 +35,18 @@ typedef struct telemetry_t {
 
 static telemetry_t telemetry, *tele = &telemetry;
 
-static FILE *fd_proc_mem = NULL;
-static FILE *fd_proc_stat = NULL;
-static FILE *fd_sys_thermal = NULL;
-
 static long oldstat[7], ncpus, ticks;
 static char boot[32];
 
 static void boot_time() {
 	int sec = 0, ssec = 0;
 
-	FILE *fp_uptime = fopen(PROC_UPTIME, READ);
-	fscanf(fp_uptime, "%d.%ds", &sec, &ssec);
-	fclose(fp_uptime);
+	FILE *fd = fopen(PROC_UPTIME, READ);
+	if (!fd)
+		return xlog("SYSMON fopen " PROC_UPTIME " failed!");
+
+	fscanf(fd, "%d.%ds", &sec, &ssec);
+	fclose(fd);
 
 	long ts_boot = time(NULL) - sec;
 	struct tm *tm_boot = localtime(&ts_boot);
@@ -59,17 +58,18 @@ static void mem() {
 	unsigned long total_kb = 0, avail_kb = 0, free_kb = 0, buffers_kb = 0, cached_kb = 0;
 	char line[0xff];
 
-	if (!fd_proc_mem)
-		return;
+	FILE *fd = fopen(PROC_MEM, READ);
+	if (!fd)
+		return xlog("SYSMON fopen " PROC_MEM " failed!");
 
-	REWIND(fd_proc_mem, PROC_MEM);
-	while (fgets(line, sizeof(line), fd_proc_mem)) {
+	while (fgets(line, sizeof(line), fd)) {
 		sscanf(line, "MemTotal: %ld kB", &total_kb);
 		sscanf(line, "MemAvailable: %ld kB", &avail_kb);
 		sscanf(line, "MemFree: %ld kB", &free_kb);
 		sscanf(line, "Buffers: %ld kB", &buffers_kb);
 		sscanf(line, "Cached: %ld kB", &cached_kb);
 	}
+	fclose(fd);
 
 	unsigned long total = total_kb / 1024;
 	unsigned long avail = avail_kb / 1024;
@@ -101,11 +101,12 @@ static void stat() {
 	long newstat[7], deltas[7];
 	char cpu[10];
 
-	if (!fd_proc_stat)
-		return;
+	FILE *fd = fopen(PROC_STAT, READ);
+	if (!fd)
+		return xlog("SYSMON fopen " PROC_STAT " failed!");
 
-	REWIND(fd_proc_stat, PROC_STAT);
-	fscanf(fd_proc_stat, "%10s %ld %ld %ld %ld %ld %ld %ld", cpu, &newstat[0], &newstat[1], &newstat[2], &newstat[3], &newstat[4], &newstat[5], &newstat[6]);
+	fscanf(fd, "%10s %ld %ld %ld %ld %ld %ld %ld", cpu, &newstat[0], &newstat[1], &newstat[2], &newstat[3], &newstat[4], &newstat[5], &newstat[6]);
+	fclose(fd);
 
 	// skip this round if we don't have oldstat
 	if (!oldstat[0])
@@ -128,11 +129,12 @@ static void stat() {
 static void thermal() {
 	char line[0xff];
 
-	if (!fd_sys_thermal)
-		return;
+	FILE *fd = fopen(SYS_THERMAL, READ);
+	if (!fd)
+		return xlog("SYSMON fopen " SYS_THERMAL " failed!");
 
-	REWIND(fd_sys_thermal, SYS_THERMAL);
-	fgets(line, sizeof(line), fd_sys_thermal);
+	fgets(line, sizeof(line), fd);
+	fclose(fd);
 
 	long value = strtol(line, NULL, 0);
 	tele->therm = value / 1000.0;
@@ -178,31 +180,10 @@ static int init() {
 	ncpus = sysconf(_SC_NPROCESSORS_ONLN);
 	ticks = sysconf(_SC_CLK_TCK);
 
-	fd_proc_mem = fopen(PROC_MEM, READ);
-	if (!fd_proc_mem)
-		xlog("SYSMON fopen " PROC_MEM " failed!");
-
-	fd_proc_stat = fopen(PROC_STAT, READ);
-	if (!fd_proc_stat)
-		xlog("SYSMON fopen " PROC_STAT " failed!");
-
-	fd_sys_thermal = fopen(SYS_THERMAL, READ);
-	if (!fd_sys_thermal)
-		xlog("SYSMON fopen " SYS_THERMAL " failed!");
-
 	return 0;
 }
 
 static void stop() {
-	if (fd_proc_mem)
-		fclose(fd_proc_mem);
-
-	if (fd_proc_stat)
-		fclose(fd_proc_stat);
-
-	if (fd_sys_thermal)
-		fclose(fd_sys_thermal);
-
 	// cleanup and final transmission
 	ZEROP(tele);
 	transmit();
