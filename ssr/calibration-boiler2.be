@@ -1,5 +1,5 @@
 #-
- - SSR phase angles for boiler1
+ - SSR phase angles for boiler2
  -#
 
 class GP8403_PHASE_ANGLES: Driver
