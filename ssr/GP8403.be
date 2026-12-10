@@ -89,7 +89,10 @@ class GP8403: Driver
 
     import string
     var msg = string.format(
-             "{s}GP8403 channel0 %i mV %i %%{s}GP8403 channel1 %i mV %i %%",
+              "{s}GP8403 out0{m}%i mV{e}"..
+              "{s}GP8403 out0{m}%i %%{e}"..
+              "{s}GP8403 out1{m}%i mV{e}"..
+              "{s}GP8403 out1{m}%i %%{e}",
               self.vc0, self.pc0, self.vc1, self.pc1)
     tasmota.web_send_decimal(msg)
   end
