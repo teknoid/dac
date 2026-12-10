@@ -24,15 +24,22 @@
 #define INWRTE					(inverter1 && inverter1->storage ? inverter1->storage->InWRte : 0)
 #define OUTWRTE					(inverter1 && inverter1->storage ? inverter1->storage->OutWRte : 0)
 
-#define PX(x, y)				(x == 1 ? y.l1p : (x == 2 ? y.l2p : y.l3p))
-#define SAMPLE(x)				x.l1p  = SFI(ss->meter->WphA, ss->meter->W_SF); x.l2p  = SFI(ss->meter->WphB, ss->meter->W_SF); x.l3p  = SFI(ss->meter->WphC, ss->meter->W_SF); x.grid  = SFI(ss->meter->W, ss->meter->W_SF);
-#define SAMPLE_ADD(x)			x.l1p += SFI(ss->meter->WphA, ss->meter->W_SF); x.l2p += SFI(ss->meter->WphB, ss->meter->W_SF); x.l3p += SFI(ss->meter->WphC, ss->meter->W_SF); x.grid += SFI(ss->meter->W, ss->meter->W_SF);
+#define SAMPLE(x)				x.l1p  = SFI(meter->meter->WphA, meter->meter->W_SF); x.l2p  = SFI(meter->meter->WphB, meter->meter->W_SF); x.l3p  = SFI(meter->meter->WphC, meter->meter->W_SF); x.grid  = SFI(meter->meter->W, meter->meter->W_SF);
+#define SAMPLE_ADD(x)			x.l1p += SFI(meter->meter->WphA, meter->meter->W_SF); x.l2p += SFI(meter->meter->WphB, meter->meter->W_SF); x.l3p += SFI(meter->meter->WphC, meter->meter->W_SF); x.grid += SFI(meter->meter->W, meter->meter->W_SF);
+
 #define SUBTRACT(x, y)			x.l1p -= y.l1p; x.l2p -= y.l2p; x.l3p -= y.l3p; x.grid -= y.grid;
+#define PX(x, y)				(x == 1 ? y.l1p : (x == 2 ? y.l2p : y.l3p))
+
 #define PRINTI(i, x)			printf("%5d %4d W  %4d W  %4d W | %4d W\n", i, x.l1p, x.l2p, x.l3p, x.grid);
 #define PRINTS(s, x)			printf("%s %4d W  %4d W  %4d W | %4d W\n", s, x.l1p, x.l2p, x.l3p, x.grid);
 
 // sunspec devices
 static sunspec_t *inverter1 = 0, *inverter2 = 0, *meter = 0;
+
+// calibration / validation
+static int sock;
+static struct sockaddr *sa;
+static pstate_t measure[1000];
 
 static int control = 1;
 
@@ -298,39 +305,40 @@ static void update_meter(sunspec_t *ss) {
 	pstate->grid = gcalc;
 }
 
-static void drive(int sock, struct sockaddr *sa, sunspec_t *ss, pstate_t measure[], pstate_t offset, int v, int i) {
+static void drive(pstate_t offset, int v, int i, int delay) {
 	char message[16];
 
 	snprintf(message, 16, "v:%d:%d", v, 0);
 	sendto(sock, message, strlen(message), 0, sa, sizeof(*sa));
-	msleep(3000);
-	sunspec_meter_read(ss);
+	sleep(delay);
+
+	sunspec_meter_read(meter);
 	SAMPLE(measure[i])
 	SUBTRACT(measure[i], offset)
 	PRINTI(v, measure[i])
 }
 
-static void drive010mv(int sock, struct sockaddr *sa, sunspec_t *ss, pstate_t measure[], pstate_t offset, int vstart) {
+static void drive010mv(pstate_t offset, int vstart, int delay) {
 	for (int i = 0; i < 100; i++) {
 		int voltage = vstart + i * 10;
 		int idx = vstart / 10 + i;
-		drive(sock, sa, ss, measure, offset, voltage, idx);
+		drive(offset, voltage, idx, delay);
 	}
 }
 
-static void drive050mv(int sock, struct sockaddr *sa, sunspec_t *ss, pstate_t measure[], pstate_t offset, int vstart) {
+static void drive050mv(pstate_t offset, int vstart, int delay) {
 	for (int i = 0; i < 20; i++) {
 		int voltage = vstart + i * 50;
 		int idx = vstart / 10 + i * 5;
-		drive(sock, sa, ss, measure, offset, voltage, idx);
+		drive(offset, voltage, idx, delay);
 	}
 }
 
-static void drive100mv(int sock, struct sockaddr *sa, sunspec_t *ss, pstate_t measure[], pstate_t offset, int vstart) {
+static void drive100mv(pstate_t offset, int vstart, int delay) {
 	for (int i = 0; i < 10; i++) {
 		int voltage = vstart + i * 100;
 		int idx = vstart / 10 + i * 10;
-		drive(sock, sa, ss, measure, offset, voltage, idx);
+		drive(offset, voltage, idx, delay);
 	}
 }
 
@@ -343,11 +351,11 @@ static void drive100mv(int sock, struct sockaddr *sa, sunspec_t *ss, pstate_t me
 static int calibrate(char *name) {
 	const char *addr = resolve_ip(name);
 	char message[16], filename[32];
-	pstate_t offset_start, offset_end, measure[1000];
-	sunspec_t *ss = sunspec_init("meter", "fronius10", 200);
+	pstate_t offset_start, offset_end;
+	meter = sunspec_init("meter", "fronius10", 200);
 
 	// create a socket
-	int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	if (sock < 0)
 		return xerr("SOLAR Error creating UDP socket");
 
@@ -356,7 +364,7 @@ static int calibrate(char *name) {
 	sock_addr_in.sin_family = AF_INET;
 	sock_addr_in.sin_port = htons(1975);
 	sock_addr_in.sin_addr.s_addr = inet_addr(addr);
-	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
+	sa = (struct sockaddr*) &sock_addr_in;
 
 	printf("starting calibration on %s (%s)\n", name, addr);
 	snprintf(message, 16, "v:0:0");
@@ -367,7 +375,7 @@ static int calibrate(char *name) {
 	printf("calculating offset start\n");
 	ZERO(offset_start);
 	for (int i = 0; i < 10; i++) {
-		sunspec_meter_read(ss);
+		sunspec_meter_read(meter);
 		SAMPLE_ADD(offset_start)
 		PRINTI(i, offset_start)
 		sleep(1);
@@ -382,12 +390,13 @@ static int calibrate(char *name) {
 	// do a full drive over SSR characteristic load curve from cold to hot and capture power
 	printf("starting measurement\n");
 	ZERO(measure);
-	drive010mv(sock, sa, ss, measure, offset_start, 2000);
-	drive050mv(sock, sa, ss, measure, offset_start, 3000);
-	drive050mv(sock, sa, ss, measure, offset_start, 4000);
-	drive100mv(sock, sa, ss, measure, offset_start, 5000);
-	drive100mv(sock, sa, ss, measure, offset_start, 6000);
-	drive100mv(sock, sa, ss, measure, offset_start, 7000);
+	drive010mv(offset_start, 2000, 5);
+	drive050mv(offset_start, 3000, 4);
+	drive050mv(offset_start, 4000, 4);
+	drive100mv(offset_start, 5000, 3);
+	drive100mv(offset_start, 6000, 3);
+	drive100mv(offset_start, 7000, 3);
+	drive100mv(offset_start, 8000, 3);
 
 	// switch off
 	snprintf(message, 16, "v:0:0");
@@ -398,7 +407,7 @@ static int calibrate(char *name) {
 	printf("calculating offset end\n");
 	ZERO(offset_end);
 	for (int i = 0; i < 10; i++) {
-		sunspec_meter_read(ss);
+		sunspec_meter_read(meter);
 		SAMPLE_ADD(offset_end)
 		PRINTI(i, offset_end)
 		sleep(1);
@@ -418,12 +427,11 @@ static int calibrate(char *name) {
 
 	// cleanup
 	close(sock);
-	sunspec_stop(ss);
+	sunspec_stop(meter);
 	return 0;
 }
 
 static int evaluate(char *name, int argc, char **argv) {
-	pstate_t measure[1000];
 	char filename[32];
 
 	int c, pmax = 2000;
@@ -524,10 +532,10 @@ static int validate(char *name, int argc, char **argv) {
 	}
 
 	const char *addr = resolve_ip(name);
-	sunspec_t *ss = sunspec_init("meter", "fronius10", 200);
+	meter = sunspec_init("meter", "fronius10", 200);
 
 	// create a socket
-	int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	if (sock < 0)
 		return xerr("SOLAR Error creating UDP socket");
 
@@ -536,7 +544,7 @@ static int validate(char *name, int argc, char **argv) {
 	sock_addr_in.sin_family = AF_INET;
 	sock_addr_in.sin_port = htons(1975);
 	sock_addr_in.sin_addr.s_addr = inet_addr(addr);
-	struct sockaddr *sa = (struct sockaddr*) &sock_addr_in;
+	sa = (struct sockaddr*) &sock_addr_in;
 
 	snprintf(message, 16, "p:%d:%d", 0, 0);
 	sendto(sock, message, strlen(message), 0, sa, sizeof(*sa));
@@ -546,6 +554,7 @@ static int validate(char *name, int argc, char **argv) {
 	for (int i = 0; i <= 100; i++) {
 		snprintf(message, 16, "p:%d:%d", i, 0);
 		sendto(sock, message, strlen(message), 0, sa, sizeof(*sa));
+
 		if (i < 10)
 			msleep(5000);
 		else if (i < 20)
@@ -556,7 +565,8 @@ static int validate(char *name, int argc, char **argv) {
 			msleep(2000);
 		else
 			msleep(1000);
-		sunspec_meter_read(ss);
+
+		sunspec_meter_read(meter);
 		SAMPLE(measure[i])
 		if (i > 0) {
 			SUBTRACT(measure[i], measure[0])

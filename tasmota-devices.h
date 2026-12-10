@@ -39,8 +39,8 @@
 // ESP32 Development Kits
 #define DEVKIT1				0x7ECDD0
 #define DEVKIT2				0x123456
-#define BOILER1				0x7A3FC4
-#define BOILER2				0x7A1F60
+#define BOILER1				0x7A1F60
+#define BOILER2				0x7A3FC4
 #define BOILER3				0x9A3374
 
 // 433MHz RF Transmitter ID
