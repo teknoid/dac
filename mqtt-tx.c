@@ -81,7 +81,7 @@ static void stop() {
 int publish(const char *topic, const char *message, int retain) {
 	int rc = 0;
 
-	// xlog("MQTT-TX publish topic('%s') = %s", topic, message);
+// xlog("MQTT-TX publish topic('%s') = %s", topic, message);
 
 	if (!client)
 		return xerr("MQTT-TX publish(): client not ready yet, check module registration priority");
@@ -106,15 +106,16 @@ int publish(const char *topic, const char *message, int retain) {
 }
 
 int mqtt_notify(const char *tit, const char *txt, const char *snd, const char color) {
+	char message[0xff];
+
 	char *rtit = string_replace_char(tit, '\"', ' ');
 	rtit = string_replace_char(rtit, '\\', ' ');
 	char *rtxt = string_replace_char(txt, '\"', ' ');
 	rtxt = string_replace_char(rtxt, '\\', ' ');
 
-#define TEMPLATE_NOTIFICATION	"{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
+#define JSON "{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
 
-	char message[0xff];
-	snprintf(message, 0xff, TEMPLATE_NOTIFICATION, rtit, rtxt, snd ? snd : "", color ? color : ' ');
+	snprintf(message, 0xff, JSON, rtit, rtxt, snd ? snd : "", color ? color : ' ');
 	return publish(TOPIC_NOTIFICATION, message, 0);
 }
 

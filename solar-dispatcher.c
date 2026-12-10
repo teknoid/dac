@@ -33,9 +33,6 @@
 #define AKKU_CHARGING			((AKKU->state == Auto || AKKU->state == Charge)    && AKKU->load > 0)
 #define AKKU_DISCHARGING		((AKKU->state == Auto || AKKU->state == Discharge) && AKKU->load < 0)
 
-#define OVERRIDE				600
-#define STANDBY_NORESPONSE		5
-
 #define OVERLOAD_STANDBY_FORCE	200
 #define OVERLOAD_STANDBY		133
 #define OVERLOAD_STEAL			110
@@ -251,7 +248,7 @@ static void ramp_boiler(device_t *boiler) {
 	LOCUT(power, min)
 
 	// charging boilers only between configured FROM / TO
-	if (boiler->from && boiler->to) {
+	if (boiler->from && boiler->to && boiler->state != Manual) {
 		int in_time = now->tm_hour >= boiler->from && now->tm_hour < boiler->to;
 		if (!in_time) {
 			power = 0;
