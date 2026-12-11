@@ -111,11 +111,11 @@ static mcp_module_t *module = NULL, *console = NULL;
 // telnet console server
 static server_t console_server, *server = &console_server;
 
-// local memory
-static mcp_state_t mcp_local;
+// local state memory
+static mcp_state_t mcp_state;
 
-// global pointer
-mcp_state_t *mcp = &mcp_local;
+// global state pointer
+mcp_state_t *mcp = &mcp_state;
 
 // initialize logging at the very first beginning
 static void __attribute__((constructor(101))) constructor() {
@@ -235,9 +235,22 @@ static void console_handler(connection_t *conn) {
 	prompt(conn);
 }
 
-// handle signal
 static void signal_handler(int signo) {
 	xlog("MCP signal %d", signo);
+}
+
+static void catch_signals() {
+	if (signal(SIGINT, signal_handler) == SIG_ERR)
+		return xlog("can't catch SIGINT");
+
+	if (signal(SIGTERM, signal_handler) == SIG_ERR)
+		return xlog("can't catch SIGTERM");
+
+	if (signal(SIGHUP, signal_handler) == SIG_ERR)
+		return xlog("can't catch SIGHUP");
+
+	if (signal(SIGALRM, signal_handler) == SIG_ERR)
+		return xlog("can't catch SIGALRM");
 }
 
 static void start_console() {
@@ -328,38 +341,25 @@ void mcp_loop() {
 	module_loop(module);
 }
 
+// MCP main() function
 int mcp_main(int argc, char **argv) {
 	xlog("MCP startup");
-
 	ZEROP(mcp);
 
-	mcp->pid = getpid();
-	mcp->mac = getmac(NETWORK_DEVICE);
-	mcp->id = mcp->mac & 0xffffff;
-	gethostname(mcp->hostname, 64);
-
+	// default notifications
 	mcp->notify_led = 1;
 	mcp->notify_lcd = 1;
 	mcp->notify_sound = 1;
 	mcp->notify_desktop = 1;
 
+	// runtime context
+	mcp->pid = getpid();
+	mcp->mac = getmac(NETWORK_DEVICE);
+	mcp->id = mcp->mac & 0xffffff;
+	gethostname(mcp->hostname, 64);
+
 	// install signal handler
-	if (signal(SIGINT, signal_handler) == SIG_ERR) {
-		xlog("can't catch SIGINT");
-		exit(EXIT_FAILURE);
-	}
-	if (signal(SIGTERM, signal_handler) == SIG_ERR) {
-		xlog("can't catch SIGTERM");
-		exit(EXIT_FAILURE);
-	}
-	if (signal(SIGHUP, signal_handler) == SIG_ERR) {
-		xlog("can't catch SIGHUP");
-		exit(EXIT_FAILURE);
-	}
-	if (signal(SIGALRM, signal_handler) == SIG_ERR) {
-		xlog("can't catch SIGALRM");
-		exit(EXIT_FAILURE);
-	}
+	catch_signals();
 
 	// initialize all modules
 	module_init(module);
