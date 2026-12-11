@@ -749,8 +749,8 @@ static void steal() {
 		int need = t->total - t->load;
 		if (t->min && !t->power)
 			LOCUT(need, t->min)
-		// adjustable devices: all we can get
-		if (t->adj)
+		// akku or adjustable devices: all we can get
+		if (t == AKKU || t->adj)
 			HICUT(need, loot)
 		// akku: maximal AC output of inverter 1
 		if (t == AKKU)
