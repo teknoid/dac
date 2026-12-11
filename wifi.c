@@ -1085,7 +1085,7 @@ static void console(FILE *stream, char *line) {
 	case 'w':
 		return blacklist(arg1, -1);
 	default:
-		fprintf(stream, "unknown command %s\n", cmnd);
+		fprintf(stream, "WIFI unknown command %s\n", cmnd);
 		fflush(stream);
 	}
 }

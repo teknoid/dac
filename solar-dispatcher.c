@@ -1128,7 +1128,7 @@ static void console(FILE *stream, char *line) {
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	default:
-		fprintf(stream, "unknown command %s\n", cmnd);
+		fprintf(stream, "DISPATCHER unknown command %s\n", cmnd);
 		fflush(stream);
 	}
 }

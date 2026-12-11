@@ -18,7 +18,7 @@ static void console(FILE *stream, char *line) {
 	case 'c':
 		return command();
 	default:
-		fprintf(stream, "unknown command %s\n", line);
+		fprintf(stream, "TEMPLATE unknown command %s\n", line);
 		fflush(stream);
 	}
 }

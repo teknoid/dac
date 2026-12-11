@@ -167,7 +167,7 @@ static void console(FILE *stream, char *line) {
 	case '-':
 		return dac_volume_down();
 	default:
-		fprintf(stream, "unknown command %s\n", line);
+		fprintf(stream, "DAC unknown command %s\n", line);
 		fflush(stream);
 	}
 }
