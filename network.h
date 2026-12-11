@@ -56,6 +56,6 @@ void mac2name_grep(char *buf, uint64_t mac, size_t size);
 void mac2ou(char *ou, uint64_t mac, size_t size);
 void mac2ou_grep(char *ou, uint64_t mac, size_t size);
 
-int network_server(server_t *server, char *description, int port, char *prompt, handler_t handler);
-int network_popen(server_t *local, char *description, char *command, handler_t handler);
+int network_server(server_t *server, handler_t handler, int port, const char *description, const char *prompt);
+int network_popen(server_t *local, handler_t handler, const char *command, const char *description);
 int network_socket_nb(const char *addr, const char *port);

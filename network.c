@@ -145,7 +145,7 @@ static void* server_thread(void *arg) {
 	pthread_exit(NULL);
 }
 
-int network_server(server_t *server, char *description, int port, char *prompt, handler_t handler) {
+int network_server(server_t *server, handler_t handler, int port, const char *description, const char *prompt) {
 	ZEROP(server);
 
 	server->port = port;
@@ -181,7 +181,7 @@ int network_server(server_t *server, char *description, int port, char *prompt, 
 	return 0;
 }
 
-int network_popen(server_t *local, char *description, char *command, handler_t handler) {
+int network_popen(server_t *local, handler_t handler, const char *command, const char *description) {
 	local->description = description;
 
 	FILE *stream = popen(command, "r");

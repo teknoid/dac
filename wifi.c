@@ -1147,12 +1147,12 @@ static int init() {
 
 	// start tcpdump local thread
 #ifdef TCPDUMP_POPEN
-	network_popen(&local, "tcpdump local", TCPDUMP_POPEN, &parse);
+	network_popen(&local, &parse, TCPDUMP_POPEN, "tcpdump local");
 #endif
 
 	// start tcpdump netcat server
 #ifdef TCPDUMP_PORT
-	network_server(&netcat, "tcpdump netcat", TCPDUMP_PORT, 0, &parse);
+	network_server(&netcat, &parse, TCPDUMP_PORT, "tcpdump netcat", NULL);
 #endif
 
 	return 0;
