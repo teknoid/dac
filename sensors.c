@@ -19,7 +19,6 @@
 #define JSON_KEY(k)				"\"" k "\""
 #define JSON_INT(k)				"\"" k "\":%d"
 #define JSON_FLOAT(k)			"\"" k "\":%.1f"
-#define COMMA					", "
 
 // local sensors memory
 static sensors_t sensors[5];

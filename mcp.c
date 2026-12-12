@@ -171,6 +171,24 @@ static void module_loop(mcp_module_t *m) {
 		module_loop(m->next);
 }
 
+static void sig_handler(int signo) {
+	xlog("MCP signal %d", signo);
+}
+
+static void catch_signals() {
+	if (signal(SIGINT, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGINT");
+
+	if (signal(SIGTERM, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGTERM");
+
+	if (signal(SIGHUP, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGHUP");
+
+	if (signal(SIGALRM, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGALRM");
+}
+
 static void prompt(connection_t *conn) {
 	fprintf(conn->stream, "%s> ", console ? console->name : "");
 	fflush(conn->stream);
@@ -233,24 +251,6 @@ static void cons_handler(connection_t *conn) {
 		m = m->next;
 	}
 	prompt(conn);
-}
-
-static void sig_handler(int signo) {
-	xlog("MCP signal %d", signo);
-}
-
-static void catch_signals() {
-	if (signal(SIGINT, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGINT");
-
-	if (signal(SIGTERM, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGTERM");
-
-	if (signal(SIGHUP, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGHUP");
-
-	if (signal(SIGALRM, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGALRM");
 }
 
 static void start_console() {

@@ -1098,11 +1098,10 @@ void solar_dispatch(const char *topic, uint16_t tsize, const char *message, size
 
 // handle console command
 static void console(FILE *stream, char *line) {
-	char *rest = line;
-	char *cmnd = strtok_r(rest, " ", &rest);
-	char *arg1 = strtok_r(rest, " ", &rest);
-	// char *arg2 = strtok_r(rest, " ", &rest);
-	// xdebug("SOLAR console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
+	char *cmnd = strtok_r(line, SPACE, &line);
+	char *arg1 = strtok_r(NULL, SPACE, &line);
+	char *arg2 = strtok_r(NULL, SPACE, &line);
+	xdebug("SOLAR console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
 
 	switch (cmnd[0]) {
 	case 'a':
@@ -1110,17 +1109,17 @@ static void console(FILE *stream, char *line) {
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	case 'c':
-		AKKU->climit = atoi(arg1);
+		AKKU->climit = arg1 ? atoi(arg1) : 0;
 		akku_charge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	case 'd':
-		AKKU->dlimit = atoi(arg1);
+		AKKU->dlimit = arg1 ? atoi(arg1) : 0;
 		akku_discharge(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
 		break;
 	case 'o':
-		int power = atoi(arg1);
+		int power = arg1 ? atoi(arg1) : 0;
 		power ? inverter_on() : inverter_off();
 		break;
 	case 's':

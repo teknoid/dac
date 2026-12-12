@@ -1,3 +1,7 @@
+#define SLASH					"/"
+#define COMMA					","
+#define SPACE					" "
+
 #define XLOG_NONE				0
 #define XLOG_STDOUT				1
 #define XLOG_SYSLOG				2

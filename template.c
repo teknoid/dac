@@ -5,18 +5,23 @@
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <string.h>
 
 #include "utils.h"
 #include "mcp.h"
 
-static void command() {
-	xlog("executing command");
+static void command(int x) {
+	xlog("executing command with %d", x);
 }
 
 static void console(FILE *stream, char *line) {
-	switch (line[0]) {
+	char *cmnd = strtok_r(line, SPACE, &line);
+	char *arg1 = strtok_r(NULL, SPACE, &line);
+
+	switch (cmnd[0]) {
 	case 'c':
-		return command();
+		int x = arg1 ? atoi(arg1) : 0;
+		return command(x);
 	default:
 		fprintf(stream, "TEMPLATE unknown command %s\n", line);
 		fflush(stream);

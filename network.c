@@ -387,12 +387,13 @@ int load_ethers() {
 
 		// copy line, then split into tokens and find name (next after mac list)
 		strncpy(vv, v, NETWORK_LINEBUF);
-		char *t, *rest = vv;
-		while ((t = strtok_r(rest, ",", &rest))) {
+		char *s = vv, *t = strtok_r(s, COMMA, &s);
+		while (t) {
 			while (*t == ' ')
 				t++; // trim
 			if (*(t + 2) != ':' && *(t + 5) != ':' && *(t + 8) != ':')
 				break; // not a mac
+			t = strtok_r(NULL, COMMA, &s);
 		}
 		if (t) {
 			while (*(t + strlen(t) - 1) == '\n')
@@ -402,8 +403,9 @@ int load_ethers() {
 		}
 
 		// now go again through line and extract macs
-		rest = v;
-		while ((t = strtok_r(rest, ",", &rest))) {
+		s = v;
+		t = strtok_r(s, COMMA, &s);
+		while (t) {
 			while (*t == ' ')
 				t++; // trim
 			// xdebug("t=%s rest=%s", t, rest);
@@ -413,6 +415,7 @@ int load_ethers() {
 				d->mac = string2mac(t);
 				strncpy(d->description, name, NETWORK_DESCRIPTION);
 			}
+			t = strtok_r(NULL, COMMA, &s);
 		}
 	}
 
@@ -505,13 +508,13 @@ void mac2name_grep(char *buf, uint64_t mac, size_t size) {
 	char *v = strchr(line, '=') + 1;
 
 	// name is next after mac
-	char *t = strtok(v, ",");
+	char *t = strtok_r(v, COMMA, &v);
 	while (t) {
 		while (*t == ' ')
 			t++; // trim
 		if (*(t + 2) != ':' && *(t + 5) != ':' && *(t + 8) != ':')
 			break; // not a mac
-		t = strtok(NULL, ",");
+		t = strtok_r(NULL, COMMA, &v);
 	}
 
 	if (!t)

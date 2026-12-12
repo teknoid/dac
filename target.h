@@ -97,5 +97,3 @@
 #ifndef NOTIFY
 #define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
 #endif
-
-#define SLASH					"/"

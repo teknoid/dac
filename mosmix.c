@@ -727,10 +727,10 @@ int mosmix_load_csv(struct tm *now, const char *station, int clear) {
 	while (fgets(buf, LINEBUF, fp)) {
 		ZERO(column);
 		int i = 0;
-		char *p = strtok(buf, ",");
-		while (p) {
-			column[i++] = p;
-			p = strtok(NULL, ",");
+		char *s = buf, *t = strtok_r(s, COMMA, &s);
+		while (t) {
+			column[i++] = t;
+			t = strtok_r(NULL, COMMA, &s);
 		}
 		parse(column, ARRAY_SIZE(column));
 		lines++;

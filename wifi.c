@@ -398,8 +398,8 @@ static void parse(connection_t *conn) {
 	ZERO(ssid);
 
 	// split line into tokens
-	char *t = NULL, *oldt = NULL, *rest = conn->line;
-	while ((t = strtok_r(rest, " ", &rest))) {
+	char *oldt = NULL, *s = conn->line, *t = strtok_r(s, SPACE, &s);
+	while (t) {
 		if (!strncmp("BSSID:", t, 6))
 			bssid = string2mac(t + 6);
 
@@ -424,8 +424,8 @@ static void parse(connection_t *conn) {
 				freq = (int) strtol(oldt, NULL, 0);
 
 		if (!strcmp("Beacon", t) || !strcmp("Probe", t)) {
-			char *x = strchr(rest, '(') + 1;
-			char *y = strchr(rest, ')');
+			char *x = strchr(s, '(') + 1;
+			char *y = strchr(s, ')');
 			if (x && y && x != y) {
 				size_t size = y - x;
 				HICUT(size, SSID_LEN * 8);
@@ -437,6 +437,7 @@ static void parse(connection_t *conn) {
 		}
 
 		oldt = t;
+		t = strtok_r(NULL, SPACE, &s);
 	}
 
 	// packet from station or client
@@ -1069,10 +1070,9 @@ static int main_test() {
 }
 
 static void console(FILE *stream, char *line) {
-	char *rest = line;
-	char *cmnd = strtok_r(rest, " ", &rest);
-	char *arg1 = strtok_r(rest, " ", &rest);
-	char *arg2 = strtok_r(rest, " ", &rest);
+	char *cmnd = strtok_r(line, SPACE, &line);
+	char *arg1 = strtok_r(NULL, SPACE, &line);
+	char *arg2 = strtok_r(NULL, SPACE, &line);
 	// xdebug("WIFI console cmnd=%s arg1=%s arg2=%s", cmnd, arg1, arg2);
 
 	switch (cmnd[0]) {
