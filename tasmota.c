@@ -74,19 +74,7 @@ static void air_quality() {
 	}
 }
 
-static int find_line_break(const char *text) {
-	for (int i = 0; i < strlen(text); i++) {
-		if (i <= (LCD_COLS / 2))
-			continue;
-		if (text[i] == 0x20)
-			return i;
-		if (i == LCD_COLS)
-			return LCD_COLS;
-	}
-	return LCD_COLS;
-}
-
-static void print_l1_l2(const char *line1, const char *line2) {
+static void lcd_print_l1_l2(const char *line1, const char *line2) {
 	char topic[BUF32], message[BUF256];
 
 	snprintf(topic, BUF32, "cmnd/%06X/DisplayText", DESK);
@@ -94,25 +82,42 @@ static void print_l1_l2(const char *line1, const char *line2) {
 	publish(topic, message, 0);
 }
 
+static int find_space(const char *text) {
+	if (strlen(text) < LCD_COLS)
+		return strlen(text);
+
+	for (int i = LCD_COLS; i; i--)
+		if (text[i] == 0x20)
+			return i;
+
+	return LCD_COLS;
+}
+
+static void lcd_print_split(const char *text) {
+	char line1[LCD_COLS + 1], line2[LCD_COLS + 1];
+	ZERO(line1);
+	ZERO(line2);
+
+	int x = find_space(text);
+	int y = *(text + x) == 0x20 ? x + 1 : x;
+	strncpy(line1, text, x);
+	strncpy(line2, text + y, LCD_COLS);
+	lcd_print_l1_l2(line1, line2);
+	xdebug("TASMOTA lcd text=%s x=%d y=%d line1='%s' line2='%s'", text, x, y, line1, line2);
+}
+
 static void lcd() {
-	char topic[BUF32], line1[LCD_COLS + 1], line2[LCD_COLS + 1];
+	char topic[BUF32];
 
 	if (!lcd_overflow && lcd_timer == LCD_TIMER)
 		// fits on both lines - print at once
-		print_l1_l2(lcd_title, lcd_text);
-	else if (lcd_overflow && lcd_timer % 10 == 0) {
+		lcd_print_l1_l2(lcd_title, lcd_text);
+	else if (lcd_overflow && lcd_timer % 10 == 0)
 		// print title on both lines
-		int x = find_line_break(lcd_title);
-		strncpy(line1, lcd_title, x);
-		strncpy(line2, lcd_title + x + 1, LCD_COLS);
-		print_l1_l2(line1, line2);
-	} else if (lcd_overflow && lcd_timer % 10 == 5) {
+		lcd_print_split(lcd_title);
+	else if (lcd_overflow && lcd_timer % 10 == 5)
 		// print text on both lines
-		int x = find_line_break(lcd_text);
-		strncpy(line1, lcd_text, x);
-		strncpy(line2, lcd_text + x + 1, LCD_COLS);
-		print_l1_l2(line1, line2);
-	}
+		lcd_print_split(lcd_text);
 
 	// switch display on
 	if (lcd_timer == LCD_TIMER) {
@@ -866,7 +871,6 @@ void tasmota_lcd_print(const char *title, const char *text) {
 
 	lcd_overflow = strlen(title) > LCD_COLS || strlen(title) > LCD_COLS;
 	lcd_timer = LCD_TIMER;
-	xdebug("TASMOTA lcd timer=%d overflow=%d title=%s text=%s", lcd_timer, lcd_overflow, lcd_title, lcd_text);
 }
 
 tasmota_t* tasmota_get_by_id(unsigned int id) {
