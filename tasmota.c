@@ -31,11 +31,14 @@
 #define TOPIC_LEN				32
 #define PREFIX_LEN				32
 #define SUFFIX_LEN				32
-#define BUF32					32
-#define BUF64					32
+
 #define BUF256					256
+#define BUF64					32
+#define BUF32					32
+#define BUF16					16
 
 static tasmota_t *tasmota = NULL;
+
 static char lcd_title[BUF32 + 1], lcd_text[BUF32 + 1];
 static int lcd_timer, lcd_overflow;
 
@@ -56,7 +59,7 @@ static void timers() {
 }
 
 static void air_quality() {
-	char line1[17], line2[17];
+	char line1[BUF16 + 1], line2[BUF16];
 
 	tasmota_t *t = tasmota_get_by_id(DEVKIT1);
 	if (!t)
@@ -64,20 +67,20 @@ static void air_quality() {
 
 	// SGP30 2500 / 1500
 	if (t->sgp41_tvoc > 300) {
-		snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
-		snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
+		snprintf(line1, BUF16, "SGP41 NOx %d", t->sgp41_nox);
+		snprintf(line2, BUF16, "SGP41 TVOC %d", t->sgp41_tvoc);
 		NOTIFY(line1, line2, "rüüüülps.wav", 0);
 	} else if (t->sgp41_tvoc > 200) {
-		snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
-		snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
+		snprintf(line1, BUF16, "SGP41 NOx %d", t->sgp41_nox);
+		snprintf(line2, BUF16, "SGP41 TVOC %d", t->sgp41_tvoc);
 		NOTIFY(line1, line2, "furz hihihi.wav", 0);
 	}
 }
 
 static void lcd_print_l1_l2(const char *line1, const char *line2) {
-	char topic[BUF32], message[BUF256];
+	char topic[TOPIC_LEN + 1], message[BUF256 + 1];
 
-	snprintf(topic, BUF32, "cmnd/%06X/DisplayText", DESK);
+	snprintf(topic, TOPIC_LEN, "cmnd/%06X/DisplayText", DESK);
 	snprintf(message, BUF256, "[zl1c1]%s[l2c1]%s", line1, line2);
 	publish(topic, message, 0);
 }
@@ -107,7 +110,7 @@ static void lcd_print_split(const char *text) {
 }
 
 static void lcd() {
-	char topic[BUF32];
+	char topic[TOPIC_LEN + 1];
 
 	if (!lcd_overflow && lcd_timer == LCD_TIMER)
 		// fits on both lines - print at once
@@ -121,7 +124,7 @@ static void lcd() {
 
 	// switch display on
 	if (lcd_timer == LCD_TIMER) {
-		snprintf(topic, BUF32, "cmnd/%06X/DisplayDimmer", DESK);
+		snprintf(topic, TOPIC_LEN, "cmnd/%06X/DisplayDimmer", DESK);
 		publish(topic, "1", 0);
 	}
 
@@ -129,7 +132,7 @@ static void lcd() {
 
 	// switch display off
 	if (!lcd_timer) {
-		snprintf(topic, BUF32, "cmnd/%06X/DisplayDimmer", DESK);
+		snprintf(topic, TOPIC_LEN, "cmnd/%06X/DisplayDimmer", DESK);
 		publish(topic, "0", 0);
 	}
 }
@@ -869,7 +872,7 @@ void tasmota_lcd_print(const char *title, const char *text) {
 	else
 		*lcd_text = 0;
 
-	lcd_overflow = strlen(title) > LCD_COLS || strlen(title) > LCD_COLS;
+	lcd_overflow = strlen(title) > LCD_COLS || strlen(text) > LCD_COLS;
 	lcd_timer = LCD_TIMER;
 }
 
@@ -909,7 +912,7 @@ static void loop() {
 		// decrease timers and switch off if timer reached 0
 		timers();
 
-		// lcd
+		// display title+text on lcd
 		if (lcd_timer)
 			lcd();
 

@@ -302,16 +302,6 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 
 	xlog("MCP notify %s / %s / %s / %c last_notify=%d", title, text, sound, color ? color : '0', last);
 
-	// TODO color
-
-#ifdef DBUS
-	// desktop notifications via DBUS
-	if (mcp->notify_desktop) {
-		snprintf(command, 1023, "%s %s \"%s\" \"%s\"", DBUS, NOTIFY_SEND, title, text);
-		system(command);
-	}
-#endif
-
 #ifdef TASMOTA
 	// show on LCD display via tasmota DisplayText command
 	if (mcp->notify_lcd)
@@ -322,6 +312,14 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 	// show on LCD display connected via I2C
 	if (mcp->notify_lcd)
 		i2c_lcd_print(title, text);
+#endif
+
+#ifdef DBUS
+	// desktop notifications via DBUS
+	if (mcp->notify_desktop) {
+		snprintf(command, 1023, "%s %s \"%s\" \"%s\"", DBUS, NOTIFY_SEND, title, text);
+		system(command);
+	}
 #endif
 
 #ifdef LEDSTRIP
