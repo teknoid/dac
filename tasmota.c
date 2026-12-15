@@ -18,6 +18,8 @@
 #include "mcp.h"
 
 #define LUX_NOTIFY				999
+#define LCD_COLS				16
+#define LCD_TIMER				30
 
 #define MESSAGE_ON				(message[0] == 'O' && message[1] == 'N')
 #define DISCOVERY				"discovery"
@@ -30,63 +32,100 @@
 #define PREFIX_LEN				32
 #define SUFFIX_LEN				32
 #define BUF32					32
-
-#define BUFSIZE					256
+#define BUF64					32
+#define BUF256					256
 
 static tasmota_t *tasmota = NULL;
+static char lcd_title[BUF32 + 1], lcd_text[BUF32 + 1];
+static int lcd_timer, lcd_overflow;
 
-// topic('tele/7ECDD0/SENSOR1') = {"Time":"2024-05-24T10:23:02","Switch1":"OFF"}
-//        ^    ^      ^     ^
-//        |    |      |     |
-//        |    |      |     -- index
-//        |    |      -------- suffix
-//        |    --------------- id
-//        -------------------- prefix
-static void split(const char *topic, size_t size, unsigned int *id, char *prefix, char *suffix, unsigned int *idx) {
-	int slash1 = 0, slash2 = 0;
-	*id = *idx = 0;
+static void timers() {
+	tasmota_t *t = tasmota;
 
-	// check size
-	if (size > (PREFIX_LEN + SUFFIX_LEN + 6 + 2))
-		return xlog("TASMOTA topic size exceeds buffer");
-
-	// find the two slashes
-	for (int i = 0; i < size; i++)
-		if (topic[i] == '/') {
-			if (!slash1)
-				slash1 = i;
-			else if (!slash2)
-				slash2 = i;
+	while (t) {
+		if (t->timer) {
+			t->timer--;
+			if (t->timer == 0) {
+				for (int r = 0; r < RELAY_MAX; r++)
+					if (t->relay[r])
+						tasmota_power(t->id, r, 0);
+			}
 		}
+		t = t->next;
+	}
+}
 
-	// prefix
-	if (slash1) {
-		memcpy(prefix, topic, slash1);
-		prefix[slash1] = '\0';
+static void air_quality() {
+	char line1[17], line2[17];
+
+	tasmota_t *t = tasmota_get_by_id(DEVKIT1);
+	if (!t)
+		return;
+
+	// SGP30 2500 / 1500
+	if (t->sgp41_tvoc > 300) {
+		snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
+		snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
+		NOTIFY(line1, line2, "rüüüülps.wav", 0);
+	} else if (t->sgp41_tvoc > 200) {
+		snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
+		snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
+		NOTIFY(line1, line2, "furz hihihi.wav", 0);
+	}
+}
+
+static int find_line_break(const char *text) {
+	for (int i = 0; i < strlen(text); i++) {
+		if (i <= (LCD_COLS / 2))
+			continue;
+		if (text[i] == 0x20)
+			return i;
+		if (i == LCD_COLS)
+			return LCD_COLS;
+	}
+	return LCD_COLS;
+}
+
+static void print_l1_l2(const char *line1, const char *line2) {
+	char topic[BUF32], message[BUF256];
+
+	snprintf(topic, BUF32, "cmnd/%06X/DisplayText", DESK);
+	snprintf(message, BUF256, "[zl1c1]%s[l2c1]%s", line1, line2);
+	publish(topic, message, 0);
+}
+
+static void lcd() {
+	char topic[BUF32], line1[LCD_COLS + 1], line2[LCD_COLS + 1];
+
+	if (!lcd_overflow && lcd_timer == LCD_TIMER)
+		// fits on both lines - print at once
+		print_l1_l2(lcd_title, lcd_text);
+	else if (lcd_overflow && lcd_timer % 10 == 0) {
+		// print title on both lines
+		int x = find_line_break(lcd_title);
+		strncpy(line1, lcd_title, x);
+		strncpy(line2, lcd_title + x + 1, LCD_COLS);
+		print_l1_l2(line1, line2);
+	} else if (lcd_overflow && lcd_timer % 10 == 5) {
+		// print text on both lines
+		int x = find_line_break(lcd_text);
+		strncpy(line1, lcd_text, x);
+		strncpy(line2, lcd_text + x + 1, LCD_COLS);
+		print_l1_l2(line1, line2);
 	}
 
-	// id
-	if (slash1 && slash2 && ((slash2 - slash1) == 7)) {
-		char idc[7];
-		memcpy(idc, &topic[slash1 + 1], 6);
-		idc[6] = '\0';
-		*id = (unsigned int) strtol(idc, NULL, 16);
+	// switch display on
+	if (lcd_timer == LCD_TIMER) {
+		snprintf(topic, BUF32, "cmnd/%06X/DisplayDimmer", DESK);
+		publish(topic, "1", 0);
 	}
 
-	// suffix
-	if (slash2) {
-		int len = size - slash2 - 1;
-		memcpy(suffix, &topic[slash2 + 1], len);
-		suffix[len] = '\0';
+	lcd_timer--;
 
-		// index
-		len--;
-		while (len > 0 && suffix[len] >= '0' && suffix[len] <= '9') {
-			if (!*idx)
-				*idx = suffix[len] - '0';
-			suffix[len] = '\0';
-			len--;
-		}
+	// switch display off
+	if (!lcd_timer) {
+		snprintf(topic, BUF32, "cmnd/%06X/DisplayDimmer", DESK);
+		publish(topic, "0", 0);
 	}
 }
 
@@ -541,6 +580,61 @@ static int dispatch_discovery(const char *topic, uint16_t tsize, const char *mes
 	return 0;
 }
 
+// topic('tele/7ECDD0/SENSOR1') = {"Time":"2024-05-24T10:23:02","Switch1":"OFF"}
+//        ^    ^      ^     ^
+//        |    |      |     |
+//        |    |      |     -- index
+//        |    |      -------- suffix
+//        |    --------------- id
+//        -------------------- prefix
+static void split(const char *topic, size_t size, unsigned int *id, char *prefix, char *suffix, unsigned int *idx) {
+	int slash1 = 0, slash2 = 0;
+	*id = *idx = 0;
+
+	// check size
+	if (size > (PREFIX_LEN + SUFFIX_LEN + 6 + 2))
+		return xlog("TASMOTA topic size exceeds buffer");
+
+	// find the two slashes
+	for (int i = 0; i < size; i++)
+		if (topic[i] == '/') {
+			if (!slash1)
+				slash1 = i;
+			else if (!slash2)
+				slash2 = i;
+		}
+
+	// prefix
+	if (slash1) {
+		memcpy(prefix, topic, slash1);
+		prefix[slash1] = '\0';
+	}
+
+	// id
+	if (slash1 && slash2 && ((slash2 - slash1) == 7)) {
+		char idc[7];
+		memcpy(idc, &topic[slash1 + 1], 6);
+		idc[6] = '\0';
+		*id = (unsigned int) strtol(idc, NULL, 16);
+	}
+
+	// suffix
+	if (slash2) {
+		int len = size - slash2 - 1;
+		memcpy(suffix, &topic[slash2 + 1], len);
+		suffix[len] = '\0';
+
+		// index
+		len--;
+		while (len > 0 && suffix[len] >= '0' && suffix[len] <= '9') {
+			if (!*idx)
+				*idx = suffix[len] - '0';
+			suffix[len] = '\0';
+			len--;
+		}
+	}
+}
+
 // handle a subscribed mqtt message
 int tasmota_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize) {
 	unsigned int id, idx;
@@ -759,6 +853,22 @@ int tasmota_xmas(int power) {
 	return 0;
 }
 
+void tasmota_lcd_print(const char *title, const char *text) {
+	if (title)
+		strncpy(lcd_title, title, BUF32);
+	else
+		*lcd_title = 0;
+
+	if (text)
+		strncpy(lcd_text, text, BUF32);
+	else
+		*lcd_text = 0;
+
+	lcd_overflow = strlen(title) > LCD_COLS || strlen(title) > LCD_COLS;
+	lcd_timer = LCD_TIMER;
+	xdebug("TASMOTA lcd timer=%d overflow=%d title=%s text=%s", lcd_timer, lcd_overflow, lcd_title, lcd_text);
+}
+
 tasmota_t* tasmota_get_by_id(unsigned int id) {
 	tasmota_t *t = tasmota;
 	while (t) {
@@ -793,40 +903,20 @@ static void loop() {
 		localtime_r(&now_ts, &now_tm);
 
 		// decrease timers and switch off if timer reached 0
-		tasmota_t *t = tasmota;
-		while (t) {
-			if (t->timer) {
-				t->timer--;
-				if (t->timer == 0) {
-					for (int r = 0; r < RELAY_MAX; r++)
-						if (t->relay[r])
-							tasmota_power(t->id, r, 0);
-				}
-			}
-			t = t->next;
-		}
+		timers();
+
+		// lcd
+		if (lcd_timer)
+			lcd();
 
 		// air quality every 15 minutes
-		char line1[17], line2[17];
-		if (now->tm_min % 15 == 0 && now->tm_sec == 0) {
-			tasmota_t *t = tasmota_get_by_id(DEVKIT1);
-			if (!t)
-				continue;
-			// SGP30 2500 / 1500
-			if (t->sgp41_tvoc > 300) {
-				snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
-				snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
-				NOTIFY(line1, line2, "rüüüülps.wav", 0);
-			} else if (t->sgp41_tvoc > 200) {
-				snprintf(line1, 16, "SGP41 NOx %d", t->sgp41_nox);
-				snprintf(line2, 16, "SGP41 TVOC %d", t->sgp41_tvoc);
-				NOTIFY(line1, line2, "furz hihihi.wav", 0);
-			}
-		}
+		if (now->tm_min % 15 == 0 && now->tm_sec == 0)
+			air_quality();
 	}
 }
 
 static int init() {
+	lcd_timer = lcd_overflow = 0;
 	return 0;
 }
 

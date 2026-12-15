@@ -14,7 +14,6 @@
 #define SOLAR
 #define TASMOTA
 #define LEDSTRIP
-#define LCD
 #define I2C						"/dev/i2c-3"
 #define APLAY_OPTIONS			"-q -D hw:CARD=Device"
 #define APLAY_DIRECTORY 		"/home/hje/sounds/16"

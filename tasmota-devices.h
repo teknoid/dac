@@ -43,6 +43,9 @@
 #define BOILER2				0x7A3FC4
 #define BOILER3				0x9A3374
 
+// ESP32-C3
+#define DESK				0x91E7F4
+
 // 433MHz RF Transmitter ID
 #define	DOORBELL			0x670537
 

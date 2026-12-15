@@ -265,6 +265,6 @@
 #define LCD_OFLOW_SCROLL	1
 #define LCD_OFLOW_ALTERN	2
 
-void lcd_print(const char*, const char*);
+void i2c_lcd_print(const char*, const char*);
 
 #endif

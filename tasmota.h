@@ -91,5 +91,7 @@ int tasmota_xmas(int power);
 int tasmota_shutter(unsigned int, unsigned int);
 int tasmota_dispatch(const char *topic, uint16_t tsize, const char *message, size_t msize);
 
+void tasmota_lcd_print(const char *title, const char *text);
+
 tasmota_t* tasmota_get_by_id(unsigned int id);
 tasmota_t* tasmota_get_by_name(const char *name);

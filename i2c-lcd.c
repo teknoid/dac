@@ -33,9 +33,9 @@
 #include <unistd.h>
 #include <string.h>
 
-#include "utils.h"
+#include "i2c-lcd.h"
 #include "i2c.h"
-#include "lcd.h"
+#include "utils.h"
 #include "mcp.h"
 
 #ifndef I2C
@@ -171,7 +171,7 @@ static void lcd_print_break(const char *text) {
 	lcd_printlxy(text, 2, x + 1, strlen(text));
 }
 
-void lcd_print(const char *t1, const char *t2) {
+void i2c_lcd_print(const char *t1, const char *t2) {
 	if (t1)
 		strncpy(text1, t1, TEXTSIZE);
 	else

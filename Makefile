@@ -17,7 +17,7 @@ COBJS-ANUS 		= dac-alsa.o $(COM) $(COD)
 COBJS-PIWOLF 	= sysmon.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
 COBJS-SABRE18	= sysmon.o dac-es9018.o devinput-infrared.o gpio-sunxi.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
 COBJS-SABRE28	= sysmon.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
-COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o lcd.o i2c.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
+COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
 COBJS-ODROID 	= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
 COBJS-PICAM		= sysmon.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COM) $(COQ)
 COBJS-SYSMON	= sysmon.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o lib/frozen.o $(COM)
@@ -68,9 +68,6 @@ sysmon: clean $(COBJS-SYSMON)
 # standalone executables
 #
 
-lcd: CFLAGS += -DMCP -DLCD -DSTDOUT -DDEBUG
-lcd: clean lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
-	$(CC) $(CFLAGS) -o lcd lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
 
 tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
 tasmota: clean tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
@@ -92,12 +89,16 @@ flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean flamingo.o gpio-bcm2835.o $(COM)
 	$(CC) $(CFLAGS) -o flamingo flamingo.o gpio-bcm2835.o $(COM)
 
-sensors-i2c: CFLAGS += -DMCP -DSTDOUT -DDEBUG
-sensors-i2c: clean i2c.o i2c-sensors.o $(COM)
+i2c-lcd: CFLAGS += -DMCP -DI2C_LCD -DSTDOUT -DDEBUG
+i2c-lcd: clean i2c-lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o lcd i2c-lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
+
+i2c-sensors: CFLAGS += -DMCP -DSTDOUT -DDEBUG
+i2c-sensors: clean i2c.o i2c-sensors.o $(COM)
 	$(CC) $(CFLAGS) -o sensors i2c.o i2c-sensors.o $(COM)
 
-sensors-433: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-sensors-433: clean sensors.o lib/frozen.o $(COM) $(COQ)
+sensors: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
+sensors: clean sensors.o lib/frozen.o $(COM) $(COQ)
 	$(CC) $(CFLAGS) -o sensors sensors.o lib/frozen.o $(COM) $(COQ)
 
 gpio-sunxi: CFLAGS += -DGPIO_MAIN -DSTDOUT

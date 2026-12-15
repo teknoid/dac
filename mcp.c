@@ -97,12 +97,16 @@
 
 #define CONSOLE_PORT			6666
 
-#ifdef LCD
-#include "lcd.h"
+#ifdef TASMOTA
+#include "tasmota.h"
 #endif
 
 #ifdef LEDSTRIP
 #include "ledstrip.h"
+#endif
+
+#ifdef I2C_LCD
+#include "i2c-lcd.h"
 #endif
 
 // module chain and active module console
@@ -308,10 +312,16 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 	}
 #endif
 
-#ifdef LCD
-	// show on LCD display line 1 and 2
+#ifdef TASMOTA
+	// show on LCD display via tasmota DisplayText command
 	if (mcp->notify_lcd)
-		lcd_print(title, text);
+		tasmota_lcd_print(title, text);
+#endif
+
+#ifdef I2C_LCD
+	// show on LCD display connected via I2C
+	if (mcp->notify_lcd)
+		i2c_lcd_print(title, text);
 #endif
 
 #ifdef LEDSTRIP
