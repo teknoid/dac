@@ -26,6 +26,8 @@
 
  *****************************************************************************/
 
+// gcc -Wall -DMCP -I./include -o lcd i2c-lcd.c i2c.c utils.c network.c mcp.c
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -39,7 +41,7 @@
 #include "mcp.h"
 
 #ifndef I2C
-#define I2C				"/dev/i2c-3"
+#define I2C				"/dev/i2c-0"
 #endif
 
 #define TEXTSIZE		64

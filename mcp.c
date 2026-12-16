@@ -308,7 +308,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 		tasmota_lcd_print(title, text);
 #endif
 
-#ifdef I2C_LCD
+#ifdef LCD
 	// show on LCD display connected via I2C
 	if (mcp->notify_lcd)
 		i2c_lcd_print(title, text);
@@ -317,7 +317,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 #ifdef DBUS
 	// desktop notifications via DBUS
 	if (mcp->notify_desktop) {
-		snprintf(command, 1023, "%s %s \"%s\" \"%s\"", DBUS, NOTIFY_SEND, title, text);
+		snprintf(command, 1023, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
 		system(command);
 	}
 #endif

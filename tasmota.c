@@ -43,7 +43,7 @@
 static tasmota_t *tasmota = NULL;
 
 static char lcd_title[BUF32 + 1], lcd_text[BUF32 + 1];
-static int lcd_timer, lcd_overflow, shift;
+static int lcd_timer, lcd_timer_old, lcd_overflow, shift;
 
 static void timers() {
 	tasmota_t *t = tasmota;
@@ -125,8 +125,8 @@ static void lcd() {
 		// print text on both lines
 		lcd_print_split(lcd_text);
 
-	// switch display on
-	if (lcd_timer == LCD_TIMER) {
+	// switch display on (if not already on)
+	if (lcd_timer == LCD_TIMER && !lcd_timer_old) {
 		snprintf(topic, TOPIC_LEN, "cmnd/%06X/DisplayDimmer", DESK);
 		publish(topic, "1", 0);
 	}
@@ -925,6 +925,7 @@ void tasmota_lcd_print(const char *title, const char *text) {
 		*lcd_text = 0;
 
 	lcd_overflow = strlen(title) > LCD_COLS || strlen(text) > LCD_COLS;
+	lcd_timer_old = lcd_timer;
 	lcd_timer = LCD_TIMER;
 }
 
@@ -975,7 +976,7 @@ static void loop() {
 }
 
 static int init() {
-	lcd_timer = lcd_overflow = 0;
+	lcd_timer = lcd_timer_old = lcd_overflow = 0;
 	return 0;
 }
 

@@ -23,15 +23,10 @@
 #include "replaygain.h"
 #include "utils.h"
 #include "dac.h"
-#include "mcp.h"
 #include "mpd.h"
+#include "mcp.h"
 
-#define EXTERNAL 		"/usr/local/bin/mcp-external.sh"
-
-static int current_song = -1;
-static int playlist_mode = 1;
-
-static struct plist playlists[] = {
+static playlist_t playlists[] = {
 		{ 0, 0, "00_incoming", 		"00 incoming" },
 		{ 1, 0, "01_top", 			"01 sortiert/01 top" },
 		{ 2, 0, "02_aktuell", 		"01 sortiert/02 aktuell" },
@@ -45,6 +40,8 @@ static struct plist playlists[] = {
 };
 
 static struct mpd_connection *conn;
+
+static int current_song = -1, playlist_mode = 1;
 
 static struct mpd_connection* mpdclient_get_connection() {
 	// wait for mpd connect success
@@ -95,12 +92,12 @@ static void external(char *key) {
 }
 
 // find active playlist by path of current song
-static struct plist* find_current_playlist() {
+static playlist_t* find_current_playlist() {
 	struct mpd_song *song = mpd_run_current_song(conn);
 	if (song) {
 		const char *path = mpd_song_get_uri(song);
 		for (int i = 0; i <= 9; i++) {
-			struct plist *playlist = &playlists[i];
+			playlist_t *playlist = &playlists[i];
 			if (starts_with(playlist->path, path, strlen(path)))
 				return playlist;
 		}
@@ -110,7 +107,7 @@ static struct plist* find_current_playlist() {
 }
 
 // create new list from playlist's source directory
-static void create_playlist(struct plist *playlist) {
+static void create_playlist(playlist_t *playlist) {
 	mpd_run_clear(conn);
 	mpd_run_add(conn, playlist->path);
 	mpd_run_shuffle(conn);
@@ -123,7 +120,7 @@ static void create_playlist(struct plist *playlist) {
 }
 
 // load list into queue and start playing from saved position
-static void load_playlist(struct plist *playlist) {
+static void load_playlist(playlist_t *playlist) {
 	mpd_run_stop(conn);
 	mpd_run_clear(conn);
 	mpd_run_load(conn, playlist->name);
@@ -137,7 +134,7 @@ static void load_playlist(struct plist *playlist) {
 
 // update database for list 0, load list 0 and start playing from beginning
 static void load_incoming() {
-	struct plist *playlist = &playlists[0];
+	playlist_t *playlist = &playlists[0];
 	mpd_run_stop(conn);
 	mpd_run_clear(conn);
 	mpd_run_update(conn, playlist->path);
@@ -184,7 +181,7 @@ static void process_song(struct mpd_song *song, int pos) {
 	int plist_key = -1;
 	if (playlist_mode)
 		for (int i = 0; i <= 9; i++) {
-			struct plist *playlist = &playlists[i];
+			playlist_t *playlist = &playlists[i];
 			if (starts_with(playlist->path, path, strlen(path))) {
 				plist_key = playlist->key;
 				playlist->pos = pos;
@@ -224,7 +221,7 @@ void mpd_power() {
 }
 
 void mpd_handle(int key) {
-	struct plist *playlist;
+	struct playlist_t *playlist;
 
 	xlog("MPD handle key %d", key);
 
@@ -304,18 +301,18 @@ void mpd_handle(int key) {
 	case KEY_FORWARD:
 		mpd_run_seek_pos(conn, 0, 10);
 		break;
-	case KEY_EJECTCD:
-		playlist_mode = 0;
-		external("RANDOM");
-		break;
-	case KEY_MACRO:
-		system("/m/party.sh");
-		break;
 	case KEY_VOLUMEDOWN:
 		dac_volume_down();
 		break;
 	case KEY_VOLUMEUP:
 		dac_volume_up();
+		break;
+	case KEY_EJECTCD:
+		playlist_mode = 0;
+		external("RANDOM");
+		break;
+	case KEY_MACRO:
+		external("PARTY");
 		break;
 	case KEY_SELECT:
 		external("SELECT");
@@ -341,6 +338,8 @@ void mpd_handle(int key) {
 
 static void console(FILE *stream, char *line) {
 	switch (line[0]) {
+	case 'p':
+		return mpd_handle(KEY_PAUSE);
 	case 's':
 		return mpd_handle(KEY_POWER);
 	case '+':

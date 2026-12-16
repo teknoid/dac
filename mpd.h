@@ -1,16 +1,23 @@
-#define MPD_HOST		"localhost"
-#define MPD_PORT		6600
-
-#ifndef MUSIC
-#define MUSIC			"/var/lib/mpd/music/"
+#ifndef MPD_HOST
+#define MPD_HOST				"localhost"
 #endif
 
-typedef struct plist {
+#ifndef MPD_PORT
+#define MPD_PORT				6600
+#endif
+
+#ifndef MUSIC
+#define MUSIC					"/var/lib/mpd/music/"
+#endif
+
+#define EXTERNAL 				"/usr/local/bin/mpd-external.sh"
+
+typedef struct playlist_t {
 	int key;
 	int pos;
 	char *name;
 	char *path;
-} plist;
+} playlist_t;
 
 void mpd_power();
 void mpd_handle(int);

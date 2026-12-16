@@ -70,7 +70,7 @@ sysmon: clean $(COBJS-SYSMON)
 #
 
 
-tasmota: CFLAGS += -DMCP -DTASMOTA -DSTDOUT -DDEBUG
+tasmota: CFLAGS += -DMCP -DTASMOTA -DMQTT_SUBSCIBE_ALL -DSTDOUT -DDEBUG
 tasmota: clean tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 	$(CC) $(CFLAGS) -o tasmota tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 
@@ -89,10 +89,6 @@ wifi: clean wifi.o $(COM)
 flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean flamingo.o gpio-bcm2835.o $(COM)
 	$(CC) $(CFLAGS) -o flamingo flamingo.o gpio-bcm2835.o $(COM)
-
-i2c-lcd: CFLAGS += -DMCP -DI2C_LCD -DSTDOUT -DDEBUG
-i2c-lcd: clean i2c-lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
-	$(CC) $(CFLAGS) -o lcd i2c-lcd.o i2c.o lib/frozen.o $(COM) $(COQ)
 
 i2c-sensors: CFLAGS += -DMCP -DSTDOUT -DDEBUG
 i2c-sensors: clean i2c.o i2c-sensors.o $(COM)

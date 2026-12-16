@@ -15,12 +15,12 @@
 
 // light on: ↑earlier, ↓later, can be overridden in target.h
 #ifndef SUNDOWN
-#define SUNDOWN					50
+#define SUNDOWN					25
 #endif
 
 // light off: ↑later ↓earlier, can be overridden in target.h
 #ifndef SUNRISE
-#define SUNRISE					100
+#define SUNRISE					50
 #endif
 
 // TODO define channel status for each remote control unit

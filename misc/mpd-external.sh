@@ -45,6 +45,9 @@ case $CMD in
   RANDOM)
     mpc clear; mpc listall | shuf -n 100 | mpc add; mpc play
     ;;
+  PARTY)
+    /m/party.sh
+    ;;
   0)
     load sort "01 sortiert/00 incoming"
     ;;

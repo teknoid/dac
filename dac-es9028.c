@@ -20,7 +20,7 @@
 #include "dac-es9028.h"
 
 #ifndef I2C
-#define I2C				"/dev/i2c-0"
+#define I2C						"/dev/i2c-0"
 #endif
 
 // local memory and global pointer

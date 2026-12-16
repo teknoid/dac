@@ -242,15 +242,7 @@ static int init() {
 	mqtt_subscribe(client, "stat/91E7F4/RESULT", 0);
 #endif
 
-#ifdef TRON
-	mqtt_subscribe(client, "#", 0);
-#endif
-
-#ifdef ODROID
-	mqtt_subscribe(client, "#", 0);
-#endif
-
-#ifdef TASMOTA
+#ifdef MQTT_SUBSCIBE_ALL
 	mqtt_subscribe(client, "#", 0);
 #endif
 

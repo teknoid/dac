@@ -8,6 +8,8 @@
 
  ****************************************************************************/
 
+// gcc -Wall -DMCP -I./include -o button i2c-button.c i2c.c curl.c utils.c network.c mcp.c -lcurl
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -26,30 +28,22 @@
 #include "mcp.h"
 
 #ifndef I2C
-#define I2C				"/dev/i2c-3"
+#define I2C						"/dev/i2c-0"
 #endif
 
-#define ADDR			0x20
-#define SHIFT			128
+#define ADDR					0x20
+#define SHIFT					128
 
 static int i2cfd;
 
-// execute tasmota POWER TOGGLE command via http backlog command (workaround for buggy mqtt command)
-int power_toggle_http(const char *ip) {
-	char url[128];
-	snprintf(url, 128, "http://%s/cm?cmnd=backlog+power+TOGGLE", ip);
-	curl_oneshot(url);
-	xlog("BUTTON power toggle %s", ip);
-	return 0;
-}
-
 static void handle_button(unsigned char c) {
-	if (c == 128)
+	if (c == SHIFT)
 		return; // this is the shift button
 
 	xlog("BUTTON handle %d", c);
 
 	switch (c) {
+#ifdef MPD
 	case 1:
 		return mpd_handle(KEY_PAUSE);
 	case 2:
@@ -60,12 +54,17 @@ static void handle_button(unsigned char c) {
 		return mpd_handle(KEY_NEXTSONG);
 	case 16:
 		return mpd_handle(KEY_MACRO);
+#endif
+#ifdef TASMOTA
 	case 32:
 		return (void) openbeken_power_toggle(LICHT_TISCH);
 	case 64:
-		return ledstrip_toggle();
+		return (void) openbeken_power_toggle(LICHT_DECKE);
+#endif
+#ifdef LEDSTRIP
 	case 64 + SHIFT:
 		return ledstrip_blink_red(3);
+#endif
 	default:
 	}
 }
@@ -97,8 +96,8 @@ static void loop() {
 static int init() {
 	if ((i2cfd = open(I2C, O_RDWR)) < 0)
 		return xerr("BUTTON error opening  %s", I2C);
-	xlog("BUTTON opened I2C device %s as %d", I2C, i2cfd);
 
+	xlog("BUTTON opened I2C device %s as %d", I2C, i2cfd);
 	return 0;
 }
 
