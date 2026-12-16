@@ -8,10 +8,9 @@
 #include <linux/input-event-codes.h>
 
 #include "dac.h"
-#include "mpd.h"
-#include "mcp.h"
 #include "gpio.h"
 #include "utils.h"
+#include "mcp.h"
 
 #define GPIO_POWER		"GPIO17"
 #define GPIO_LIRC_TX	"GPIO22"
@@ -50,7 +49,7 @@ static void workaround_volume() {
 	xlog("DAC WM8741 workaround volume");
 }
 
-static void dac_on() {
+void dac_on() {
 	gpio_set(GPIO_POWER, 1);
 	dac->dac_power = 1;
 	xlog("DAC switched DAC on");
@@ -58,34 +57,10 @@ static void dac_on() {
 	workaround_volume();
 }
 
-static void dac_off() {
+void dac_off() {
 	gpio_set(GPIO_POWER, 0);
 	dac->dac_power = 0;
 	xlog("DAC switched DAC off");
-}
-
-static void console(FILE *stream, char *line) {
-	switch (line[0]) {
-	case 's':
-		return dac_power();
-	case '+':
-		return dac_volume_up();
-	case '-':
-		return dac_volume_down();
-	default:
-		fprintf(stream, "DAC unknown command %s\n", line);
-		fflush(stream);
-	}
-}
-
-void dac_power() {
-	if (!dac->dac_power) {
-		dac_on();
-		mpdclient_handle(KEY_PLAY);
-	} else {
-		mpdclient_handle(KEY_STOP);
-		dac_off();
-	}
 }
 
 void dac_volume_up() {
@@ -109,29 +84,16 @@ void dac_source(int source) {
 
 void dac_handle(int c) {
 	switch (c) {
-	case KEY_VOLUMEUP:
-		dac_volume_up();
-		break;
-	case KEY_VOLUMEDOWN:
-		dac_volume_down();
-		break;
 	case KEY_PAUSE:
 	case KEY_PLAY:
-		workaround_volume();
-		mpdclient_handle(c);
-		break;
+		return workaround_volume();
 	case KEY_EJECTCD:
-		workaround_channel();
-		break;
+		return workaround_channel();
 	case KEY_SELECT:
 		gpio_lirc(GPIO_LIRC_TX, KEY_CUP);
 		xlog("DAC CHANNELUP");
 		break;
-	case KEY_POWER:
-		dac_power();
-		break;
 	default:
-		mpdclient_handle(c);
 	}
 }
 
@@ -155,4 +117,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(dac, 3, &init, &stop, NULL, &console);
+MCP_REGISTER(dac, 3, &init, &stop, NULL, NULL);

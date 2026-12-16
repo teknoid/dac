@@ -9,19 +9,17 @@
 #include <linux/input.h>
 #include <linux/input-event-codes.h>
 
-#include "dac.h"
+#include "mpd.h"
 #include "mcp.h"
 #include "utils.h"
 
 #ifndef DEVINPUT_RA
-#define DEVINPUT_RA			"/dev/input/rotary_axis"
+#define DEVINPUT_RA				"/dev/input/rotary_axis"
 #endif
 
 #ifndef DEVINPUT_RB
-#define DEVINPUT_RB			"/dev/input/rotary_button"
+#define DEVINPUT_RB				"/dev/input/rotary_button"
 #endif
-
-// #define LOCALMAIN
 
 static int fd_ra, fd_rb;
 static pthread_t thread_ra, thread_rb;
@@ -52,19 +50,17 @@ static void* rotary_axis(void *arg) {
 			continue; // ignore others
 
 		xlog("ROTARY: distributing axis %s (0x%0x)", devinput_keyname(ev.code), ev.code);
+#ifdef MPD
 		switch (ev.value) {
 		case -1:
-#ifndef LOCALMAIN
-			dac_handle(KEY_VOLUMEDOWN);
-#endif
+			mpd_handle(KEY_VOLUMEDOWN);
 			break;
 		case +1:
-#ifndef LOCALMAIN
-			dac_handle(KEY_VOLUMEUP);
-#endif
+			mpd_handle(KEY_VOLUMEUP);
 			break;
 		default:
 		}
+#endif
 	}
 
 	xlog("ROTARY axis error %s", strerror(errno));
@@ -97,11 +93,10 @@ static void* rotary_button(void *arg) {
 			continue; // ignore others
 
 		xlog("ROTARY: distributing button %s (0x%0x) %d", devinput_keyname(ev.code), ev.code, ev.value);
-		if (ev.value == 1) {
-#ifndef LOCALMAIN
-			dac_handle(ev.code); // only KEYDOWN event
+#ifdef MPD
+		if (ev.value == 1)
+			mpd_handle(ev.code); // only KEYDOWN event
 #endif
-		}
 	}
 
 	xlog("ROTARY button error %s", strerror(errno));
@@ -153,13 +148,5 @@ static void stop() {
 	if (fd_rb)
 		close(fd_rb);
 }
-
-#ifdef LOCALMAIN
-int main(void) {
-	init();
-	int c = getchar();
-	stop();
-}
-#endif
 
 MCP_REGISTER(rotary, 5, &init, &stop, NULL, NULL);

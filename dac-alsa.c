@@ -8,9 +8,8 @@
 #include <linux/input-event-codes.h>
 
 #include "dac.h"
-#include "mcp.h"
-#include "mpd.h"
 #include "utils.h"
+#include "mcp.h"
 
 #ifndef MIXER
 #define MIXER	"/usr/bin/amixer -q set Master"
@@ -20,7 +19,7 @@
 static dac_state_t dac_state;
 dac_state_t *dac = &dac_state;
 
-static void dac_on() {
+void dac_on() {
 
 #ifdef GPIO_POWER
 	gpio_set(GPIO_POWER, 1);
@@ -28,14 +27,9 @@ static void dac_on() {
 
 	dac->dac_power = 1;
 	xlog("DAC switched on");
-
-	// wait for DAC init
-	msleep(1000);
-	mpdclient_handle(KEY_PLAY);
 }
 
-static void dac_off() {
-	mpdclient_handle(KEY_STOP);
+void dac_off() {
 
 #ifdef GPIO_POWER
 	gpio_set(GPIO_POWER, 0);
@@ -43,13 +37,6 @@ static void dac_off() {
 
 	xlog("DAC switched off");
 	dac->dac_power = 0;
-}
-
-void dac_power() {
-	if (!dac->dac_power)
-		dac_on();
-	else
-		dac_off();
 }
 
 void dac_volume_up() {
@@ -79,7 +66,6 @@ void dac_source(int source) {
 }
 
 void dac_handle(int c) {
-	mpdclient_handle(c);
 }
 
 static int init() {

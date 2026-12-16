@@ -150,7 +150,7 @@ static int dispatch_solar(struct mqtt_response_publish *p) {
 }
 
 static int dispatch(struct mqtt_response_publish *p) {
-	// dump("MQTT", p);
+	// dump("MQTT-RX", p);
 
 	// notifications
 	if (starts_with(TOPIC_NOTIFICATION, p->topic_name, p->topic_name_size))
@@ -218,6 +218,8 @@ static int init() {
 	ZEROP(client);
 	client->keep_alive = 30;
 
+	// TODO kein fehler wenn nicht erreichbar --> DAC sysmon ausserhalb Gartenstrasse etc...
+
 	int fd = network_socket_nb(MQTT_HOST, MQTT_PORT);
 	if (fd == -1)
 		return xerr("MQTT-RX Failed to open socket: ");
@@ -226,21 +228,35 @@ static int init() {
 	mqtt_connect(client, client_id, NULL, NULL, 0, NULL, NULL, connect_flags, 400);
 
 	if (client->error != MQTT_OK)
-		return xerr("MQTT-RX %s\n", mqtt_error_str(client->error));
+		return xerr("MQTT-RX %s", mqtt_error_str(client->error));
 
-	mqtt_subscribe(client, TOPIC_NOTIFICATION, 0);
-	mqtt_subscribe(client, TOPIC_RTL433"/#", 0);
-	mqtt_subscribe(client, TOPIC_SENSOR"/#", 0);
-	mqtt_subscribe(client, TOPIC_NETWORK"/#", 0);
-	mqtt_subscribe(client, TOPIC_SOLAR"/#", 0);
-	mqtt_subscribe(client, TOPIC_TASMOTA"/#", 0);
-	mqtt_subscribe(client, TOPIC_TELE"/#", 0);
-	mqtt_subscribe(client, TOPIC_CMND"/#", 0);
-	mqtt_subscribe(client, TOPIC_STAT"/#", 0);
+#ifdef PIWOLF
+	mqtt_subscribe(client, "stat/91E7F4/RESULT", 0);
+#endif
+
+#ifdef SABRE18
+	mqtt_subscribe(client, "stat/91E7F4/RESULT", 0);
+#endif
+
+#ifdef SABRE28
+	mqtt_subscribe(client, "stat/91E7F4/RESULT", 0);
+#endif
+
+#ifdef TRON
+	mqtt_subscribe(client, "#", 0);
+#endif
+
+#ifdef ODROID
+	mqtt_subscribe(client, "#", 0);
+#endif
+
+#ifdef TASMOTA
+	mqtt_subscribe(client, "#", 0);
+#endif
+
 	mqtt_sync(client);
-
 	if (client->error != MQTT_OK)
-		return xerr("MQTT-RX %s\n", mqtt_error_str(client->error));
+		return xerr("MQTT-RX %s", mqtt_error_str(client->error));
 
 	return 0;
 }
@@ -249,6 +265,13 @@ static void stop() {
 	mqtt_sync(client);
 	if (client && client->socketfd > 0)
 		close(client->socketfd);
+}
+
+int subscribe(const char *topic) {
+	if (!client)
+		return xerr("MQTT-RX cannot subscribe to %s, client is NULL", topic);
+
+	return mqtt_subscribe(client, topic, 0);
 }
 
 MCP_REGISTER(mqtt_rx, 2, &init, &stop, &loop, NULL);

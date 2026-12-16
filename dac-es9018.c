@@ -8,17 +8,16 @@
 #include <linux/input-event-codes.h>
 
 #include "dac.h"
-#include "mcp.h"
-#include "mpd.h"
+#include "dac-es9018.h"
 #include "gpio.h"
 #include "utils.h"
-#include "dac-es9018.h"
+#include "mcp.h"
 
 // local memory and global pointer
 static dac_state_t dac_state;
 dac_state_t *dac = &dac_state;
 
-static void dac_on() {
+void dac_on() {
 	gpio_set(GPIO_DAC_POWER, 1);
 	xlog("DAC switched on");
 
@@ -28,7 +27,7 @@ static void dac_on() {
 	xlog("DAC switched EXT on");
 }
 
-static void dac_off() {
+void dac_off() {
 	gpio_set(GPIO_EXT_POWER, 0);
 	xlog("DAC switched EXT off");
 
@@ -36,32 +35,6 @@ static void dac_off() {
 
 	gpio_set(GPIO_DAC_POWER, 0);
 	xlog("DAC switched off");
-}
-
-static void console(FILE *stream, char *line) {
-	switch (line[0]) {
-	case 's':
-		return dac_power();
-	case '+':
-		return dac_volume_up();
-	case '-':
-		return dac_volume_down();
-	default:
-		fprintf(stream, "DAC unknown command %s\n", line);
-		fflush(stream);
-	}
-}
-
-void dac_power() {
-	if (!dac->dac_power) {
-		dac_on();
-		// wait for XMOS / Amanero to boot
-		sleep(5);
-		mpdclient_handle(KEY_PLAY);
-	} else {
-		mpdclient_handle(KEY_STOP);
-		dac_off();
-	}
 }
 
 void dac_volume_up() {
@@ -97,21 +70,11 @@ void dac_source(int source) {
 
 void dac_handle(int c) {
 	switch (c) {
-	case KEY_VOLUMEUP:
-		dac_volume_up();
-		break;
-	case KEY_VOLUMEDOWN:
-		dac_volume_down();
-		break;
-	case KEY_POWER:
-		dac_power();
-		break;
 	case KEY_REDO:
 	case KEY_TIME:
 		dac->switch4 = gpio_toggle(GPIO_SWITCH4);
 		break;
 	default:
-		mpdclient_handle(c);
 	}
 }
 
@@ -154,4 +117,4 @@ static int init() {
 static void stop() {
 }
 
-MCP_REGISTER(dac, 3, &init, &stop, &loop, &console);
+MCP_REGISTER(dac, 3, &init, &stop, &loop, NULL);

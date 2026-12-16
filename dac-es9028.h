@@ -31,16 +31,16 @@
 
 /* PlayList Menu */
 static const menuitem_t mi_playlist[] = {
-    { 11, 	"00 incoming",		NULL, NULL, NULL, mpdclient_handle },
-    { 2, 	"01 top",			NULL, NULL, NULL, mpdclient_handle },
-    { 3, 	"02 aktuell",		NULL, NULL, NULL, mpdclient_handle },
-    { 4, 	"03 modern",		NULL, NULL, NULL, mpdclient_handle },
-    { 5, 	"04 eurodance",		NULL, NULL, NULL, mpdclient_handle },
-    { 6, 	"05 umz",			NULL, NULL, NULL, mpdclient_handle },
-    { 7, 	"06 extended",		NULL, NULL, NULL, mpdclient_handle },
-    { 8, 	"07 chill",			NULL, NULL, NULL, mpdclient_handle },
-    { 9, 	"08 slow",			NULL, NULL, NULL, mpdclient_handle },
-    { 10, 	"09 house",			NULL, NULL, NULL, mpdclient_handle },
+    { 11, 	"00 incoming",		NULL, NULL, NULL, mpd_handle },
+    { 2, 	"01 top",			NULL, NULL, NULL, mpd_handle },
+    { 3, 	"02 aktuell",		NULL, NULL, NULL, mpd_handle },
+    { 4, 	"03 modern",		NULL, NULL, NULL, mpd_handle },
+    { 5, 	"04 eurodance",		NULL, NULL, NULL, mpd_handle },
+    { 6, 	"05 umz",			NULL, NULL, NULL, mpd_handle },
+    { 7, 	"06 extended",		NULL, NULL, NULL, mpd_handle },
+    { 8, 	"07 chill",			NULL, NULL, NULL, mpd_handle },
+    { 9, 	"08 slow",			NULL, NULL, NULL, mpd_handle },
+    { 10, 	"09 house",			NULL, NULL, NULL, mpd_handle },
 };
 static menu_t m_playlist = { "Playlist", "Load a MPD Playlist", NULL, NULL, mi_playlist, ARRAY_SIZE(mi_playlist), NULL, NULL };
 
@@ -58,7 +58,7 @@ static menu_t m_input = { "Input", "Set DAC Input Source", NULL, NULL, mi_input,
 void es9028_system_shutdown(void);
 void es9028_system_reboot(void);
 static const menuitem_t mi_system[] = {
-    { 0,	"DAC on/off",		NULL, NULL, dac_power, NULL },
+    { 0,	"DAC on/off",		NULL, NULL, mpd_power, NULL },
     { 0,	"Reboot",			NULL, NULL, es9028_system_reboot, NULL },
     { 0,	"Shutdown",			NULL, NULL, es9028_system_shutdown, NULL },
 };
@@ -171,7 +171,7 @@ static menu_t m_setup = { "Setup", "Configure DAC Settings", NULL, NULL, mi_setu
 
 /* Main Menu */
 static const menuitem_t mi_main[] = {
-    { 119,	"Stop/Play",		NULL, NULL, NULL, mpdclient_handle },
+    { 119,	"Stop/Play",		NULL, NULL, NULL, mpd_handle },
     { 0,	"Playlist",			NULL, &m_playlist, NULL, NULL },
     { 1,	"Input",			NULL, &m_input, NULL, NULL },
     { 2,	"Setup",			NULL, &m_setup, NULL, NULL },

@@ -11,19 +11,17 @@
 #include <linux/input.h>
 #include <linux/input-event-codes.h>
 
-#include "dac.h"
+#include "mpd.h"
 #include "mcp.h"
 #include "utils.h"
 
 #ifndef DEVINPUT_IR
-#define DEVINPUT_IR			"/dev/input/infrared"
+#define DEVINPUT_IR				"/dev/input/infrared"
 #endif
-
-// #define LOCALMAIN
 
 static int fd_ir;
 
-static void ir() {
+static void loop() {
 	struct input_event ev;
 	int n, seq = 0;
 
@@ -45,9 +43,6 @@ static void ir() {
 		if (ev.type != EV_KEY)
 			continue;
 
-		if (!dac->ir_active)
-			continue;
-
 		switch (ev.value) {
 		case 0: // RELEASE
 			seq = 0;
@@ -64,8 +59,8 @@ static void ir() {
 
 		ev.value = seq; // abuse value for sequence
 		xlog("INFRARED: distributing key %s (0x%0x)", devinput_keyname(ev.code), ev.code);
-#ifndef LOCALMAIN
-		dac_handle(ev.code);
+#ifdef MPD
+		mpd_handle(ev.code);
 #endif
 	}
 
@@ -101,12 +96,4 @@ static void stop() {
 		close(fd_ir);
 }
 
-#ifdef LOCALMAIN
-int main(void) {
-	init();
-	int c = getchar();
-	stop();
-}
-#endif
-
-MCP_REGISTER(ir, 5, &init, &stop, &ir, NULL);
+MCP_REGISTER(ir, 5, &init, &stop, &loop, NULL);

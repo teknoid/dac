@@ -5,6 +5,8 @@
 #include <limits.h>
 #include <string.h>
 
+#include <linux/input-event-codes.h>
+
 #include <frozen.h>
 
 #include "tasmota.h"
@@ -15,6 +17,7 @@
 #include "utils.h"
 #include "xmas.h"
 #include "mqtt.h"
+#include "mpd.h"
 #include "mcp.h"
 
 #define LUX_NOTIFY				999
@@ -40,7 +43,7 @@
 static tasmota_t *tasmota = NULL;
 
 static char lcd_title[BUF32 + 1], lcd_text[BUF32 + 1];
-static int lcd_timer, lcd_overflow;
+static int lcd_timer, lcd_overflow, shift;
 
 static void timers() {
 	tasmota_t *t = tasmota;
@@ -231,10 +234,14 @@ static void trigger(tasmota_t *t, int button, int action) {
 
 // decode flamingo message
 static int flamingo(unsigned int code) {
-	uint16_t xmitter;
-	uint8_t command, channel, payload, rolling;
+	uint16_t xmitter = 0;
+	uint8_t command = 0, channel = 0, payload = 0, rolling = 0;
 
+#ifdef FLAMINGO
 	flamingo28_decode(code, &xmitter, &command, &channel, &payload, &rolling);
+#endif
+
+	xdebug("TASMOTA flamingo xmitter=%04x command=%d channel=%d payload=%d rolling=%d", xmitter, command, channel, payload, rolling);
 
 	switch (xmitter) {
 	case WHITE1:
@@ -465,9 +472,35 @@ static void dispatch_button(tasmota_t *t, int idx, const char *message, size_t m
 	}
 }
 
-static int dispatch_result(tasmota_t *t, const char *message, size_t msize) {
-	char *rf = NULL;
+static void handle_pcf8574_button(unsigned int key) {
+	switch (key) {
+#ifdef MPD
+	case 0:
+		return mpd_handle(KEY_PAUSE);
+	case 1:
+		return mpd_handle(KEY_VOLUMEDOWN);
+	case 2:
+		return mpd_handle(KEY_VOLUMEUP);
+	case 3:
+		return mpd_handle(KEY_NEXTSONG);
+	case 4:
+		return mpd_handle(KEY_MACRO);
+#endif
+#ifdef LEDSTRIP
+	case 5:
+		return (void) (shift ? ledstrip_blink_blue(3) : openbeken_power_toggle(LICHT_TISCH));
+	case 6:
+		return (void) (shift ? ledstrip_blink_red(3) : ledstrip_toggle());
+		break;
+#endif
+	default:
+	}
+}
 
+static int dispatch_result(tasmota_t *t, const char *message, size_t msize) {
+	char *rf = NULL, *pcf8574 = NULL;
+
+	// 433 MHz RFrecv
 	json_scanf(message, msize, "{RfReceived:%Q}", &rf);
 	if (rf) {
 		unsigned int data, bits, proto, pulse;
@@ -491,6 +524,21 @@ static int dispatch_result(tasmota_t *t, const char *message, size_t msize) {
 		xlog("TASMOTA unknown RF received data=0x%x bits=%d protocol=%d pulse=%d", data, bits, proto, pulse);
 	}
 
+	// scan for PCF8574 port expander button press
+	json_scanf(message, msize, "{PCF8574-1_INP:%Q}", &pcf8574);
+	if (pcf8574) {
+		unsigned int k = 0, v = 0;
+
+		sscanf(pcf8574, "{\"D%d\":%d}", &k, &v);
+		free(pcf8574);
+
+		xdebug("TASMOTA PCF8574 handle key %d", k);
+		if (k == 7)
+			shift = v;
+		else if (v)
+			handle_pcf8574_button(k);
+	}
+
 	return 0;
 }
 
@@ -509,11 +557,11 @@ static int dispatch_tele(tasmota_t *t, const char *suffix, int idx, const char *
 	if (!strcmp("STATE", suffix))
 		return dispatch_state(t, message, msize);
 
-	if (!strcmp("SENSOR", suffix))
-		return dispatch_sensor(t, message, msize);
-
 	if (!strcmp("RESULT", suffix))
 		return dispatch_result(t, message, msize);
+
+	if (!strcmp("SENSOR", suffix))
+		return dispatch_sensor(t, message, msize);
 
 	if (!strcmp("LWT", suffix))
 		return dispatch_lwt(t, message, msize);
@@ -528,6 +576,9 @@ static int dispatch_cmnd(tasmota_t *t, const char *suffix, int idx, const char *
 static int dispatch_stat(tasmota_t *t, const char *suffix, int idx, const char *message, size_t msize) {
 	if (!strcmp("STATUS", suffix))
 		return dispatch_status(t, message, msize);
+
+	if (!strcmp("RESULT", suffix))
+		return dispatch_result(t, message, msize);
 
 	// power state results
 	if (!strcmp("POWER", suffix))
@@ -553,12 +604,13 @@ static int dispatch_stat(tasmota_t *t, const char *suffix, int idx, const char *
 	}
 
 	// scan for shutter position results
-	char *sh = NULL;
-	int i;
-	if (json_scanf(message, msize, "{Shutter1:%Q}", &sh)) {
-		if (json_scanf(sh, strlen(sh), "{Position:%d}", &i))
+	char *shutter = NULL;
+	json_scanf(message, msize, "{Shutter1:%Q}", &shutter);
+	if (shutter) {
+		int i = 0;
+		if (json_scanf(shutter, strlen(shutter), "{Position:%d}", &i))
 			update_shutter(t, i);
-		free(sh);
+		free(shutter);
 	}
 
 	// TASMOTA B20670 topic('stat/B20670/RESULT') = {"Switch3":{"Action":"ON"}}

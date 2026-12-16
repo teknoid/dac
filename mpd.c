@@ -31,9 +31,18 @@
 static int current_song = -1;
 static int playlist_mode = 1;
 
-static struct plist playlists[] = { { 0, 0, "00_incoming", "00 incoming" }, { 1, 0, "01_top", "01 sortiert/01 top" }, { 2, 0, "02_aktuell", "01 sortiert/02 aktuell" }, { 3, 0,
-		"03_modern", "01 sortiert/03 modern" }, { 4, 0, "04_eurodance", "01 sortiert/04 eurodance" }, { 5, 0, "05_umz", "01 sortiert/05 umz" }, { 6, 0, "06_extended",
-		"01 sortiert/06 extended" }, { 7, 0, "07_chill", "01 sortiert/07 chill" }, { 8, 0, "08_slow", "01 sortiert/08 slow" }, { 9, 0, "09_house", "01 sortiert/09 house" }, };
+static struct plist playlists[] = {
+		{ 0, 0, "00_incoming", 		"00 incoming" },
+		{ 1, 0, "01_top", 			"01 sortiert/01 top" },
+		{ 2, 0, "02_aktuell", 		"01 sortiert/02 aktuell" },
+		{ 3, 0, "03_modern", 		"01 sortiert/03 modern" },
+		{ 4, 0, "04_eurodance", 	"01 sortiert/04 eurodance" },
+		{ 5, 0, "05_umz", 			"01 sortiert/05 umz" },
+		{ 6, 0, "06_extended", 		"01 sortiert/06 extended" },
+		{ 7, 0, "07_chill", 		"01 sortiert/07 chill" },
+		{ 8, 0, "08_slow", 			"01 sortiert/08 slow" },
+		{ 9, 0, "09_house", 		"01 sortiert/09 house" },
+};
 
 static struct mpd_connection *conn;
 
@@ -202,8 +211,22 @@ static void process_song(struct mpd_song *song, int pos) {
 		xlog("MPD [%d:%d] %s", plist_key, pos, path);
 }
 
-void mpdclient_handle(int key) {
+void mpd_power() {
+	if (!dac->dac_power) {
+		dac_on();
+		// wait for XMOS / Amanero to boot
+		sleep(5);
+		mpd_handle(KEY_PLAY);
+	} else {
+		mpd_handle(KEY_STOP);
+		dac_off();
+	}
+}
+
+void mpd_handle(int key) {
 	struct plist *playlist;
+
+	xlog("MPD handle key %d", key);
 
 	// check connection
 	// assert(conn);
@@ -245,6 +268,9 @@ void mpdclient_handle(int key) {
 	}
 
 	switch (key) {
+	case KEY_POWER:
+		mpd_power();
+		break;
 	case KEY_STOP:
 		dac_mute();
 		mpd_run_stop(conn);
@@ -282,6 +308,15 @@ void mpdclient_handle(int key) {
 		playlist_mode = 0;
 		external("RANDOM");
 		break;
+	case KEY_MACRO:
+		system("/m/party.sh");
+		break;
+	case KEY_VOLUMEDOWN:
+		dac_volume_down();
+		break;
+	case KEY_VOLUMEUP:
+		dac_volume_up();
+		break;
 	case KEY_SELECT:
 		external("SELECT");
 		break;
@@ -298,6 +333,23 @@ void mpdclient_handle(int key) {
 		external("F4");
 		break;
 	default:
+	}
+
+	// forward to dac to extend key handling or add more keys
+	dac_handle(key);
+}
+
+static void console(FILE *stream, char *line) {
+	switch (line[0]) {
+	case 's':
+		return mpd_handle(KEY_POWER);
+	case '+':
+		return mpd_handle(KEY_VOLUMEUP);
+	case '-':
+		return mpd_handle(KEY_VOLUMEDOWN);
+	default:
+		fprintf(stream, "MPD unknown command %s\n", line);
+		fflush(stream);
 	}
 }
 
@@ -383,4 +435,4 @@ static void stop() {
 //		mpd_connection_free(conn);
 }
 
-MCP_REGISTER(mpd, 9, &init, &stop, &loop, NULL);
+MCP_REGISTER(mpd, 9, &init, &stop, &loop, &console);

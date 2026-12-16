@@ -19,19 +19,17 @@
 #include "tasmota-devices.h"
 #include "ledstrip.h"
 #include "tasmota.h"
-#include "button.h"
-#include "solar.h"
 #include "utils.h"
 #include "curl.h"
-#include "dac.h"
 #include "i2c.h"
-#include "mcp.h"
 #include "mpd.h"
+#include "mcp.h"
 
 #ifndef I2C
 #define I2C				"/dev/i2c-3"
 #endif
 
+#define ADDR			0x20
 #define SHIFT			128
 
 static int i2cfd;
@@ -53,29 +51,21 @@ static void handle_button(unsigned char c) {
 
 	switch (c) {
 	case 1:
-		mpdclient_handle(KEY_PAUSE);
-		break;
+		return mpd_handle(KEY_PAUSE);
 	case 2:
-		dac_volume_down();
-		break;
+		return mpd_handle(KEY_VOLUMEDOWN);
 	case 4:
-		dac_volume_up();
-		break;
+		return mpd_handle(KEY_VOLUMEUP);
 	case 8:
-		mpdclient_handle(KEY_NEXTSONG);
-		break;
+		return mpd_handle(KEY_NEXTSONG);
 	case 16:
-		system("/m/party.sh");
-		break;
+		return mpd_handle(KEY_MACRO);
 	case 32:
-		power_toggle_http(LICHT_TISCH_HOST);
-		break;
+		return (void) openbeken_power_toggle(LICHT_TISCH);
 	case 64:
-		ledstrip_toggle();
-		break;
+		return ledstrip_toggle();
 	case 64 + SHIFT:
-		ledstrip_blink_red(3);
-		break;
+		return ledstrip_blink_red(3);
 	default:
 	}
 }

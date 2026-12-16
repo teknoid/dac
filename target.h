@@ -11,8 +11,10 @@
 #endif
 
 #ifdef TRON
+#define MPD
 #define SOLAR
 #define TASMOTA
+#define FLAMINGO
 #define LEDSTRIP
 #define I2C						"/dev/i2c-3"
 #define APLAY_OPTIONS			"-q -D hw:CARD=Device"
@@ -28,6 +30,7 @@
 #ifdef ODROID
 #define SOLAR
 #define TASMOTA
+#define FLAMINGO
 #define LEDSTRIP
 #define NETWORK_DEVICE			"end0"
 #define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi wlx984827ec6e9f"
@@ -44,15 +47,21 @@
 #endif
 
 #ifdef PIWOLF
+#define MPD
+#define TASMOTA
 #define DEVINPUT_IR				"/dev/input/infrared"
 #endif
 
 #ifdef SABRE18
+#define MPD
+#define TASMOTA
 #define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"
 #endif
 
 #ifdef SABRE28
+#define MPD
+#define TASMOTA
 #define I2C						"/dev/i2c-0"
 #define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"

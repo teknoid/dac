@@ -465,7 +465,7 @@ int display_main(int argc, char **argv) {
 
 #ifdef DISPLAY_MAIN
 // dummy functions for dac-es9028.c
-void mpdclient_handle(int key) {
+void mpd_handle(int key) {
 }
 int main(int argc, char **argv) {
 	return display_main(argc, argv);

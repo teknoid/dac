@@ -84,7 +84,7 @@ int publish(const char *topic, const char *message, int retain) {
 // xlog("MQTT-TX publish topic('%s') = %s", topic, message);
 
 	if (!client)
-		return xerr("MQTT-TX publish(): client not ready yet, check module registration priority");
+		return xerr("MQTT-TX cannot publish to %s, client is NULL", topic);
 
 	/* check that we don't have any errors */
 	if (client->error != MQTT_OK)

@@ -13,6 +13,7 @@
 /gpio-sunxi
 /gpio-bcm2835
 /switch
+/devinput
 /sensors
 /flamingo
 /template

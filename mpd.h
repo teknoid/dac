@@ -12,4 +12,5 @@ typedef struct plist {
 	char *path;
 } plist;
 
-void mpdclient_handle(int);
+void mpd_power();
+void mpd_handle(int);

@@ -14,10 +14,10 @@ COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
 COBJS-ANUS 		= dac-alsa.o $(COM) $(COD) 
-COBJS-PIWOLF 	= sysmon.o dac-piwolf.o devinput-infrared.o gpio-bcm2835.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
-COBJS-SABRE18	= sysmon.o dac-es9018.o devinput-infrared.o gpio-sunxi.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
-COBJS-SABRE28	= sysmon.o dac-es9028.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o $(COM) $(COD)
-COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o button.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
+COBJS-PIWOLF 	= sysmon.o dac-piwolf.o tasmota.o devinput-infrared.o gpio-bcm2835.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-SABRE18	= sysmon.o dac-es9018.o tasmota.o devinput-infrared.o gpio-sunxi.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-SABRE28	= sysmon.o dac-es9028.o tasmota.o devinput-infrared.o gpio-sunxi.o devinput-rotary.o display.o display-menu.o i2c.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
 COBJS-ODROID 	= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
 COBJS-PICAM		= sysmon.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COM) $(COQ)
 COBJS-SYSMON	= sysmon.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o lib/frozen.o $(COM)
@@ -61,6 +61,7 @@ picam: clean $(COBJS-PICAM)
 sysmon: CFLAGS += -DMCP
 sysmon: clean $(COBJS-SYSMON)
 	$(CC) $(CFLAGS) -o mcp $(COBJS-SYSMON)
+
 
 
 
@@ -113,6 +114,10 @@ display: CFLAGS += -DDISPLAY_MAIN -DSTDOUT
 display: clean display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM)
 	$(CC) $(CFLAGS) -o display display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM) -lncurses -lmenu -lm
 
+devinput: CFLAGS += -DMCP -DSTDOUT -DDEBUG
+devinput: clean devinput-infrared.o devinput-rotary.o $(COM)
+	$(CC) $(CFLAGS) -o devinput devinput-infrared.o devinput-rotary.o $(COM)
+
 switch: CFLAGS += -DSTDOUT
 switch: clean switch.o gpio-sunxi.o $(COM)
 	$(CC) $(CFLAGS) -o switch switch.o gpio-sunxi.o $(COM)
@@ -124,7 +129,7 @@ valgrind:
 
 clean:
 	find . -type f -name '*.o' -delete
-	rm -f mcp display switch sensors flamingo gpio-sunxi gpio-bcm2835 solar simulator sunspec mosmix template aqua ledstrip tasmota wifi lcd sysmon
+	rm -f mcp display switch devinput sensors flamingo gpio-sunxi gpio-bcm2835 solar simulator sunspec mosmix template aqua ledstrip tasmota wifi lcd sysmon
 
 install:
 	@echo "[Installing and starting mcp]"

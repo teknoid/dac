@@ -105,73 +105,6 @@ static int dac_get_vol() {
 	return db;
 }
 
-static void dac_on() {
-	uint8_t value;
-
-	// power on
-	gpio_set(GPIO_DAC_POWER, 1);
-	xlog("DAC switched on");
-	msleep(100);
-
-	// check status
-	int timeout = 10;
-	while (i2c_read(i2cfd, ADDR, REG_STATUS, &value) < 0) {
-		msleep(100);
-		if (--timeout == 0)
-			return xlog("DAC no answer, aborting.");
-		xlog("DAC waiting for status %d", timeout);
-	}
-	value >>= 2;
-	if (value == 0b101010)
-		xlog("DAC Found ES9038Pro");
-	else if (value == 0b011100)
-		xlog("DAC Found ES9038Q2M");
-	else if (value == 0b101001 || value == 0b101000)
-		xlog("DAC Found ES9028Pro");
-
-	// initialize registers
-	dac_mute();
-	if (i2c_write(i2cfd, ADDR, REG_CONFIG, 0x07) < 0)
-		return;
-
-	if (i2c_write(i2cfd, ADDR, REG_VOLUME, DEFAULT_VOLUME) < 0)
-		return;
-
-	dac_unmute();
-
-	// power on Externals
-	gpio_set(GPIO_EXT_POWER, 1);
-	xlog("DAC switched EXT on");
-}
-
-static void dac_off() {
-	dac_mute();
-	display_fullscreen_string("---");
-
-	// power off Externals and wait to avoid speaker plop
-	gpio_set(GPIO_EXT_POWER, 0);
-	xlog("DAC switched EXT off");
-	sleep(10);
-
-	// power off DAC
-	gpio_set(GPIO_DAC_POWER, 0);
-	xlog("DAC switched off");
-}
-
-static void console(FILE *stream, char *line) {
-	switch (line[0]) {
-	case 's':
-		return dac_power();
-	case '+':
-		return dac_volume_up();
-	case '-':
-		return dac_volume_down();
-	default:
-		fprintf(stream, "DAC unknown command %s\n", line);
-		fflush(stream);
-	}
-}
-
 int es9028_config_get(const void *p1, const void *p2) {
 	const menuconfig_t *config = p1;
 	// const menuitem_t *item = p2;
@@ -215,14 +148,14 @@ void es9028_status_set(const void *p1, const void *p2, int value) {
 
 void es9028_system_shutdown() {
 	if (dac->dac_power)
-		dac_power();
+		dac_off();
 	xlog("shutting down system now!");
 	system("shutdown -h now");
 }
 
 void es9028_system_reboot() {
 	if (dac->dac_power)
-		dac_power();
+		dac_off();
 	xlog("rebooting system now!");
 	system("shutdown -r now");
 }
@@ -246,16 +179,57 @@ void es9028_prepare_menus() {
 	menu_create(&m_18db_gain, &m_setup);
 }
 
-void dac_power() {
-	if (!dac->dac_power) {
-		dac_on();
-		// wait for XMOS / Amanero to boot
-		sleep(5);
-		mpdclient_handle(KEY_PLAY);
-	} else {
-		mpdclient_handle(KEY_STOP);
-		dac_off();
+void dac_on() {
+	uint8_t value;
+
+	// power on
+	gpio_set(GPIO_DAC_POWER, 1);
+	xlog("DAC switched on");
+	msleep(100);
+
+	// check status
+	int timeout = 10;
+	while (i2c_read(i2cfd, ADDR, REG_STATUS, &value) < 0) {
+		msleep(100);
+		if (--timeout == 0)
+			return xlog("DAC no answer, aborting.");
+		xlog("DAC waiting for status %d", timeout);
 	}
+	value >>= 2;
+	if (value == 0b101010)
+		xlog("DAC Found ES9038Pro");
+	else if (value == 0b011100)
+		xlog("DAC Found ES9038Q2M");
+	else if (value == 0b101001 || value == 0b101000)
+		xlog("DAC Found ES9028Pro");
+
+	// initialize registers
+	dac_mute();
+	if (i2c_write(i2cfd, ADDR, REG_CONFIG, 0x07) < 0)
+		return;
+
+	if (i2c_write(i2cfd, ADDR, REG_VOLUME, DEFAULT_VOLUME) < 0)
+		return;
+
+	dac_unmute();
+
+	// power on Externals
+	gpio_set(GPIO_EXT_POWER, 1);
+	xlog("DAC switched EXT on");
+}
+
+void dac_off() {
+	dac_mute();
+	display_fullscreen_string("---");
+
+	// power off Externals and wait to avoid speaker plop
+	gpio_set(GPIO_EXT_POWER, 0);
+	xlog("DAC switched EXT off");
+	sleep(10);
+
+	// power off DAC
+	gpio_set(GPIO_DAC_POWER, 0);
+	xlog("DAC switched off");
 }
 
 void dac_volume_up() {
@@ -359,16 +333,9 @@ void dac_handle(int c) {
 
 	switch (c) {
 	case 0x41:
-	case KEY_VOLUMEUP:
-		dac_volume_up();
-		break;
+		return dac_volume_up();
 	case 0x42:
-	case KEY_VOLUMEDOWN:
-		dac_volume_down();
-		break;
-	case KEY_POWER:
-		dac_power();
-		break;
+		return dac_volume_down();
 	case 182: // KEY_REDO is defined different in curses.h !!!
 	case KEY_TIME:
 		dac->switch4 = gpio_toggle(GPIO_SWITCH4);
@@ -381,10 +348,8 @@ void dac_handle(int c) {
 		menu_open(&m_main);
 		break;
 	case KEY_F4:
-		dac_source_next();
-		break;
+		return dac_source_next();
 	default:
-		mpdclient_handle(c);
 	}
 }
 
@@ -479,4 +444,4 @@ static void stop() {
 		close(i2cfd);
 }
 
-MCP_REGISTER(dac_es9028, 3, &init, &stop, &loop, &console);
+MCP_REGISTER(dac_es9028, 3, &init, &stop, &loop, NULL);

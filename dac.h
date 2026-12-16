@@ -45,7 +45,8 @@ typedef struct dac_state_t {
 } dac_state_t;
 extern dac_state_t *dac;
 
-void dac_power(void);
+void dac_on(void);
+void dac_off(void);
 void dac_mute(void);
 void dac_unmute(void);
 void dac_volume_up(void);
