@@ -1,14 +1,4 @@
-// --> set as compiler directive in Makefile
-//#define ANUS
-//#define TRON
-//#define ODROID
-//#define PICAM
-//#define PIWOLF
-//#define SABRE18
-//#define SABRE28
-
-#ifdef ANUS
-#endif
+// --> set as compiler directive in Makefile: -D<TARGET>
 
 #ifdef TRON
 #define MPD
@@ -35,9 +25,6 @@
 #define MQTT_SUBSCIBE_ALL
 #define NETWORK_DEVICE			"end0"
 #define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi wlx984827ec6e9f"
-#endif
-
-#ifdef PICAM
 #endif
 
 #ifdef PIWOLF

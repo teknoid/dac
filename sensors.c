@@ -29,24 +29,8 @@ sensors_t *sensor0 = &sensors[1], *sensor6 = &sensors[2], *sensor12 = &sensors[3
 
 static void collect() {
 
-#ifdef TRON
-	tasmota_t *td = tasmota_get_by_id(DEVKIT1);
-	if (td) {
-		sensor->tin = td->htu21_temp;
-		sensor->hin = td->htu21_humi;
-		sensor->baro = td->bmp280_baro;
-		sensor->tvoc = td->sgp41_tvoc;
-	}
-	tasmota_t *tc = tasmota_get_by_id(CARPORT);
-	if (tc) {
-		sensor->tout = tc->sht31_temp;
-		sensor->hout = tc->sht31_humi;
-		sensor->lumi = tc->bh1750_lux;
-	}
-#endif
-
-#ifdef ODROID
-	tasmota_t *td = tasmota_get_by_id(DEVKIT1);
+#ifdef TASMOTA
+	tasmota_t *td = tasmota_get_by_id(DESK);
 	if (td) {
 		sensor->tin = td->htu21_temp;
 		sensor->hin = td->htu21_humi;

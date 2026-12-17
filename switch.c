@@ -1,3 +1,5 @@
+// gcc -Wall -DSTDOUT -I./include -o switch switch.c gpio-sunxi.c mcp.c utils.c network.c
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -8,6 +10,8 @@
 
 #define GPIO_DAC_POWER		"PG11"
 #define GPIO_DAC_MCLK		"PA6"
+
+// deprecated - use MCP telnet console
 
 int main(int argc, char **argv) {
 	xlog("SWITCH initializing");

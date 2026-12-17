@@ -296,39 +296,34 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 
 #ifdef NOTIFY_MQTT
 	// forward notification to another MCP
-	if (mcp->notify_mqtt)
-		return (void) mqtt_notify(title, text, sound, color);
+	return (void) mqtt_notify(title, text, sound, color);
 #endif
 
 #ifdef TASMOTA
 	// show on LCD display via Tasmota DisplayText command
-	if (mcp->notify_lcd)
-		tasmota_lcd_print(title, text);
+	tasmota_lcd_print(title, text);
 #endif
 
 #ifdef LCD
 	// show on LCD display connected via I2C
-	if (mcp->notify_lcd)
-		i2c_lcd_print(title, text);
+	i2c_lcd_print(title, text);
 #endif
 
 #ifdef DBUS
 	// desktop notifications via DBUS
-	if (mcp->notify_desktop) {
-		snprintf(command, BUF256, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
-		system(command);
-	}
+	snprintf(command, BUF256, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
+	system(command);
 #endif
 
 #ifdef LEDSTRIP
 	// ledstrip blink
-	if (mcp->notify_led && color && last > 10)
+	if (color && last > 10)
 		ledstrip_blink_red();
 #endif
 
 #ifdef APLAY_OPTIONS
 	// play sound
-	if (mcp->notify_sound && !EMPTY(sound) && last > 10) {
+	if (!EMPTY(sound) && last > 10) {
 		snprintf(command, BUF256, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);
 		system(command);
 	}
@@ -351,13 +346,6 @@ void mcp_loop() {
 int mcp_main(int argc, char **argv) {
 	xlog("MCP startup");
 	ZEROP(mcp);
-
-	// default notifications
-	mcp->notify_led = 1;
-	mcp->notify_lcd = 1;
-	mcp->notify_mqtt = 1;
-	mcp->notify_sound = 1;
-	mcp->notify_desktop = 1;
 
 	// runtime context
 	mcp->pid = getpid();

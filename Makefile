@@ -58,21 +58,17 @@ picam: CFLAGS += -DMCP -DPICAM
 picam: clean $(COBJS-PICAM)
 	$(CC) $(CFLAGS) -o mcp $(COBJS-PICAM)
 
-sysmon: CFLAGS += -DMCP
+sysmon: CFLAGS += -DMCP -DNOTIFY_MQTT
 sysmon: clean $(COBJS-SYSMON)
 	$(CC) $(CFLAGS) -o mcp $(COBJS-SYSMON)
-
-
-
 
 #
 # standalone executables
 #
 
-
-tasmota: CFLAGS += -DMCP -DTASMOTA -DMQTT_SUBSCIBE_ALL -DSTDOUT -DDEBUG
-tasmota: clean tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
-	$(CC) $(CFLAGS) -o tasmota tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
+tasmota: CFLAGS += -DMCP -DTASMOTA -DMQTT_SUBSCIBE_ALL -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG 
+tasmota: clean tasmota.o sensors.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
+	$(CC) $(CFLAGS) -o tasmota tasmota.o sensors.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
 
 simulator: CFLAGS += -DMCP -DSIMULATOR -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DWORK=\"/tmp\" -DSTDOUT -DDEBUG
 simulator: clean solar-simulator.o solar-collector.o solar-dispatcher.o mosmix.o sensors.o tasmota.o flamingo.o gpio-dummy.o lib/frozen.o $(COM) $(COQ)
@@ -90,13 +86,9 @@ flamingo: CFLAGS += -DFLAMINGO_MAIN -DSTDOUT
 flamingo: clean flamingo.o gpio-bcm2835.o $(COM)
 	$(CC) $(CFLAGS) -o flamingo flamingo.o gpio-bcm2835.o $(COM)
 
-i2c-sensors: CFLAGS += -DMCP -DSTDOUT -DDEBUG
-i2c-sensors: clean i2c.o i2c-sensors.o $(COM)
+sensors: CFLAGS += -DMCP -DSTDOUT -DDEBUG
+sensors: clean i2c.o i2c-sensors.o $(COM)
 	$(CC) $(CFLAGS) -o sensors i2c.o i2c-sensors.o $(COM)
-
-sensors: CFLAGS += -DMCP -DRUN=\"/tmp\" -DSTATE=\"/tmp\" -DSTDOUT -DDEBUG
-sensors: clean sensors.o lib/frozen.o $(COM) $(COQ)
-	$(CC) $(CFLAGS) -o sensors sensors.o lib/frozen.o $(COM) $(COQ)
 
 gpio-sunxi: CFLAGS += -DGPIO_MAIN -DSTDOUT
 gpio-sunxi: clean gpio-sunxi.o $(COM)
@@ -107,16 +99,12 @@ gpio-bcm2835: clean gpio-bcm2835.o $(COM)
 	$(CC) $(CFLAGS) -o gpio-bcm2835 gpio-bcm2835.o $(COM)
 
 display: CFLAGS += -DDISPLAY_MAIN -DSTDOUT
-display: clean display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM)
+display: clean display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o mpd.o $(COM)
 	$(CC) $(CFLAGS) -o display display.o display-menu.o i2c.o dac-es9028.o gpio-sunxi.o $(COM) -lncurses -lmenu -lm
 
 devinput: CFLAGS += -DMCP -DSTDOUT -DDEBUG
 devinput: clean devinput-infrared.o devinput-rotary.o $(COM)
 	$(CC) $(CFLAGS) -o devinput devinput-infrared.o devinput-rotary.o $(COM)
-
-switch: CFLAGS += -DSTDOUT
-switch: clean switch.o gpio-sunxi.o $(COM)
-	$(CC) $(CFLAGS) -o switch switch.o gpio-sunxi.o $(COM)
 
 valgrind:
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose --log-file=/tmp/valgrind-out.txt ./mcp
