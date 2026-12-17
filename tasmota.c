@@ -59,7 +59,7 @@ static void timers() {
 static void air_quality() {
 	char line1[BUF16 + 1], line2[BUF16];
 
-	tasmota_t *t = tasmota_get_by_id(DEVKIT1);
+	tasmota_t *t = tasmota_get_by_id(DESK);
 	if (!t)
 		return;
 
@@ -107,6 +107,7 @@ static void lcd_print_split(const char *text) {
 	xdebug("TASMOTA lcd text=%s x=%d y=%d line1='%s' line2='%s'", text, x, y, line1, line2);
 }
 
+// enable i2cdriver3, DisplayModel 1, DisplayWidth 16, DisplayHeight 2, DisplayMode 0
 static void lcd() {
 	char topic[TOPIC_LEN + 1];
 
@@ -376,6 +377,7 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 		xdebug("TASMOTA sensor SGP30 eCO2=%d TVOC=%d", t->sgp30_eco2, t->sgp30_tvoc);
 	}
 
+	// disable i2cdriver69, enable i2cdriver82
 	if (sgp41) {
 		json_scanf(sgp41, strlen(sgp41), "{NOx:%d, TVOC:%d}", &t->sgp41_nox, &t->sgp41_tvoc);
 		free(sgp41);
