@@ -115,7 +115,7 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 
 #define JSON "{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
 
-	snprintf(topic, BUF32, TOPIC_NOTIFICATION SLASH "%06X", mcp->id);
+	snprintf(topic, BUF32, TOPIC_NOTIFY SLASH "%06X", mcp->id);
 	snprintf(message, BUF256, JSON, rtit, rtxt, snd ? snd : "", color ? color : ' ');
 	return publish(topic, message, 0);
 }

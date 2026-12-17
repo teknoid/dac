@@ -43,26 +43,28 @@
 #ifdef PIWOLF
 #define MPD
 #define TASMOTA
-#define DEVINPUT_IR				"/dev/input/infrared"
+#define NOTIFY_MQTT
 #endif
 
 #ifdef SABRE18
 #define MPD
-#define MQTT
 #define TASMOTA
+#define NOTIFY_MQTT
 #define NETWORK_DEVICE			"end0"
-#define DEVINPUT_IR				"/dev/input/infrared"
 #endif
 
 #ifdef SABRE28
 #define MPD
-#define MQTT
 #define TASMOTA
+#define NOTIFY_MQTT
 #define NETWORK_DEVICE			"end0"
-#define DEVINPUT_IR				"/dev/input/infrared"
-#define DEVINPUT_RA				"/dev/input/rotary_axis"
-#define DEVINPUT_RB				"/dev/input/rotary_button"
 #define DISPLAY					"/dev/tty1"
+#endif
+
+// defaults
+
+#ifndef NETWORK_DEVICE
+#define NETWORK_DEVICE			"eth0"
 #endif
 
 #ifndef STATE
@@ -85,6 +87,3 @@
 #define WORK					"/work"
 #endif
 
-#ifndef NETWORK_DEVICE
-#define NETWORK_DEVICE			"eth0"
-#endif

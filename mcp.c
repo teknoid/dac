@@ -294,14 +294,14 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 
 	xlog("MCP notify %s / %s / %s / %c last_notify=%d", title, text, sound, color ? color : '0', last);
 
-#ifdef MQTT
-	// forward notification to another mcp
+#ifdef NOTIFY_MQTT
+	// forward notification to another MCP
 	if (mcp->notify_mqtt)
 		return (void) mqtt_notify(title, text, sound, color);
 #endif
 
 #ifdef TASMOTA
-	// show on LCD display via tasmota DisplayText command
+	// show on LCD display via Tasmota DisplayText command
 	if (mcp->notify_lcd)
 		tasmota_lcd_print(title, text);
 #endif

@@ -21,7 +21,7 @@
 #include "dac-es9028.h"
 
 #ifndef DISPLAY
-#define DISPLAY			"/dev/tty"
+#define DISPLAY					"/dev/tty"
 #endif
 
 static char fullscreen[4];

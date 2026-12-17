@@ -71,7 +71,7 @@ static int dispatch_notification(struct mqtt_response_publish *p) {
 	const char *topic = p->topic_name;
 
 	unsigned int id;
-	sscanf(topic, TOPIC_NOTIFICATION SLASH "%x", &id);
+	sscanf(topic, TOPIC_NOTIFY SLASH "%x", &id);
 	if (id == mcp->id)
 		return 0; // notification by myself
 
@@ -159,13 +159,13 @@ static int dispatch_solar(struct mqtt_response_publish *p) {
 static int dispatch(struct mqtt_response_publish *p) {
 	// dump("MQTT-RX", p);
 
-	// notifications
-	if (starts_with(TOPIC_NOTIFICATION, p->topic_name, p->topic_name_size))
-		return dispatch_notification(p);
-
 	// RTL433
 	if (starts_with(TOPIC_RTL433, p->topic_name, p->topic_name_size))
 		return dispatch_rtl433(p);
+
+	// notifications
+	if (starts_with(TOPIC_NOTIFY, p->topic_name, p->topic_name_size))
+		return dispatch_notification(p);
 
 	// network
 	if (starts_with(TOPIC_NETWORK, p->topic_name, p->topic_name_size))
