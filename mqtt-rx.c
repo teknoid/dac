@@ -68,6 +68,13 @@ static uint64_t get_mac(const char *topic, size_t size) {
 }
 
 static int dispatch_notification(struct mqtt_response_publish *p) {
+	const char *topic = p->topic_name;
+
+	unsigned int id;
+	sscanf(topic, TOPIC_NOTIFICATION SLASH "%x", &id);
+	if (id == mcp->id)
+		return 0; // notification by myself
+
 	const char *message = p->application_message;
 	size_t msize = p->application_message_size;
 
@@ -88,7 +95,7 @@ static int dispatch_rtl433(struct mqtt_response_publish *p) {
 	const char *message = p->application_message;
 	size_t msize = p->application_message_size;
 
-	char model[32];
+	char model[BUF32];
 	int id = 0, humi = 0;
 	float temp = 0.0;
 
@@ -211,8 +218,8 @@ static void loop() {
 
 static int init() {
 	uint8_t connect_flags = MQTT_CONNECT_CLEAN_SESSION;
-	char client_id[128];
-	snprintf(client_id, 128, "%s-mcp-rx-%d", mcp->hostname, mcp->pid);
+	char client_id[BUF128 + 1];
+	snprintf(client_id, BUF128, "%s-mcp-rx-%d", mcp->hostname, mcp->pid);
 
 	client = malloc(sizeof(*client));
 	ZEROP(client);

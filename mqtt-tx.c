@@ -44,8 +44,8 @@ static int init() {
 	xlog("MQTT-TX init()");
 
 	uint8_t connect_flags = MQTT_CONNECT_CLEAN_SESSION;
-	char client_id[128];
-	snprintf(client_id, 128, "%s-mcp-tx-%d", mcp->hostname, mcp->pid);
+	char client_id[BUF128 + 1];
+	snprintf(client_id, BUF128, "%s-mcp-tx-%d", mcp->hostname, mcp->pid);
 
 	if (!client)
 		client = malloc(sizeof(*client));
@@ -106,7 +106,7 @@ int publish(const char *topic, const char *message, int retain) {
 }
 
 int mqtt_notify(const char *tit, const char *txt, const char *snd, const char color) {
-	char message[0xff];
+	char topic[BUF32 + 1], message[BUF256 + 1];
 
 	char *rtit = string_replace_char(tit, '\"', ' ');
 	rtit = string_replace_char(rtit, '\\', ' ');
@@ -115,8 +115,9 @@ int mqtt_notify(const char *tit, const char *txt, const char *snd, const char co
 
 #define JSON "{\"title\":\"%s\", \"text\":\"%s\", \"sound\":\"%s\", \"color\":\"%c\"}"
 
-	snprintf(message, 0xff, JSON, rtit, rtxt, snd ? snd : "", color ? color : ' ');
-	return publish(TOPIC_NOTIFICATION, message, 0);
+	snprintf(topic, BUF32, TOPIC_NOTIFICATION SLASH "%06X", mcp->id);
+	snprintf(message, BUF256, JSON, rtit, rtxt, snd ? snd : "", color ? color : ' ');
+	return publish(topic, message, 0);
 }
 
 MCP_REGISTER(mqtt_tx, 2, &init, &stop, &loop, NULL);

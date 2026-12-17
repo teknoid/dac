@@ -30,6 +30,7 @@ typedef struct mcp_state_t {
 	pid_t pid;
 	int notify_led;
 	int notify_lcd;
+	int notify_mqtt;
 	int notify_sound;
 	int notify_desktop;
 	time_t last_notify;

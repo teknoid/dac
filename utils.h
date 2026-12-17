@@ -7,7 +7,11 @@
 #define XLOG_SYSLOG				2
 #define XLOG_FILE				3
 
-#define XLOG_LINEBUF			256
+#define BUF256					256
+#define BUF128					128
+#define BUF64					64
+#define BUF32					32
+#define BUF16					16
 
 #define msleep(x)				usleep(x * 1000)
 

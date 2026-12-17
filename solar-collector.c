@@ -186,7 +186,7 @@ static void json() {
 }
 
 static void collect_average_247() {
-	char line1[LINEBUF], line2[LINEBUF], value[10];
+	char line1[BUF256], line2[BUF256], value[10];
 
 	ZERO(pstate_average_247);
 	for (int h = 0; h < 24; h++) {
@@ -247,7 +247,7 @@ static void collect_average_247() {
 }
 
 static void print_gstate() {
-	char line[LINEBUF * 2], value[10]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF256 * 2], value[10]; // 256 is not enough due to color escape sequences!!!
 	xlogl_start(line, "GSTATE ");
 	xlogl_bits16(line, NULL, gstate->flags);
 	xlogl_int_b(line, "∑PV", gstate->pv);
@@ -280,7 +280,7 @@ static void print_gstate() {
 }
 
 static void print_pstate() {
-	char line[LINEBUF * 2], value[10]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF256 * 2], value[10]; // 256 is not enough due to color escape sequences!!!
 	xlogl_start(line, "PSTATE ");
 	xlogl_bits16(line, NULL, pstate->flags);
 	xlogl_int_b(line, "Load", pstate->load);
@@ -581,7 +581,7 @@ static void calculate_gstate() {
 }
 
 static void calculate_pstate_ramp() {
-	char line[LINEBUF], value[32];
+	char line[BUF256], value[BUF32];
 
 	// suppress ramp when INVALID flag was set in last 3 seconds
 	if (PSTATE_INVALID_3S)

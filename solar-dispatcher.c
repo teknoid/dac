@@ -401,7 +401,7 @@ static void json() {
 }
 
 static void print_dstate() {
-	char line[LINEBUF * 2], value[6]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF256 * 2], value[6]; // 256 is not enough due to color escape sequences!!!
 	xlogl_start(line, "DSTATE ");
 	xlogl_bits16(line, NULL, dstate->flags);
 	xlogl_int(line, "DLimit", AKKU->dlimit);

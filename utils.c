@@ -283,7 +283,7 @@ void* xerrv(const char *format, ...) {
 
 void xlogl_start(char *line, const char *s) {
 	if (s)
-		strncpy(line, s, XLOG_LINEBUF);
+		strcpy(line, s);
 	else
 		line[0] = '\0';
 }
@@ -450,7 +450,7 @@ void xlogl_int_noise(char *line, int noise, int invers, const char *name, int va
 void xlogl_end(char *line, size_t len, const char *s) {
 	if (s) {
 		strcat(line, " ");
-		strncat(line, s, XLOG_LINEBUF);
+		strcat(line, s);
 	}
 
 	int l = strlen(line);

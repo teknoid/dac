@@ -91,23 +91,15 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "ledstrip.h"
 #include "network.h"
+#include "tasmota.h"
+#include "i2c-lcd.h"
 #include "utils.h"
+#include "mqtt.h"
 #include "mcp.h"
 
 #define CONSOLE_PORT			6666
-
-#ifdef TASMOTA
-#include "tasmota.h"
-#endif
-
-#ifdef LEDSTRIP
-#include "ledstrip.h"
-#endif
-
-#ifdef I2C_LCD
-#include "i2c-lcd.h"
-#endif
 
 // module chain and active module console
 static mcp_module_t *module = NULL, *console = NULL;
@@ -293,7 +285,7 @@ void mcp_register(const char *name, const int prio, const init_t init, const sto
 }
 
 void mcp_notify(const char *title, const char *text, const char *sound, const char color) {
-	char command[1024];
+	char command[BUF256 + 1];
 	ZERO(command);
 
 	time_t now_ts = time(NULL);
@@ -301,6 +293,12 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 	mcp->last_notify = now_ts;
 
 	xlog("MCP notify %s / %s / %s / %c last_notify=%d", title, text, sound, color ? color : '0', last);
+
+#ifdef MQTT
+	// forward notification to another mcp
+	if (mcp->notify_mqtt)
+		return (void) mqtt_notify(title, text, sound, color);
+#endif
 
 #ifdef TASMOTA
 	// show on LCD display via tasmota DisplayText command
@@ -317,7 +315,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 #ifdef DBUS
 	// desktop notifications via DBUS
 	if (mcp->notify_desktop) {
-		snprintf(command, 1023, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
+		snprintf(command, BUF256, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
 		system(command);
 	}
 #endif
@@ -331,7 +329,7 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 #ifdef APLAY_OPTIONS
 	// play sound
 	if (mcp->notify_sound && !EMPTY(sound) && last > 10) {
-		snprintf(command, 1023, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);
+		snprintf(command, BUF256, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);
 		system(command);
 	}
 #endif
@@ -357,6 +355,7 @@ int mcp_main(int argc, char **argv) {
 	// default notifications
 	mcp->notify_led = 1;
 	mcp->notify_lcd = 1;
+	mcp->notify_mqtt = 1;
 	mcp->notify_sound = 1;
 	mcp->notify_desktop = 1;
 

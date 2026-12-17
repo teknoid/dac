@@ -42,9 +42,9 @@ void dac_volume_up() {
 		return;
 
 	gpio_set(GPIO_VOL_UP, 1);
-	msleep(50);
+	msleep(100);
 	gpio_set(GPIO_VOL_UP, 0);
-	msleep(50);
+	msleep(100);
 	xlog("DAC vol++");
 }
 
@@ -53,9 +53,9 @@ void dac_volume_down() {
 		return;
 
 	gpio_set(GPIO_VOL_DOWN, 1);
-	msleep(50);
+	msleep(100);
 	gpio_set(GPIO_VOL_DOWN, 0);
-	msleep(50);
+	msleep(100);
 	xlog("DAC vol--");
 }
 

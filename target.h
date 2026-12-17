@@ -35,7 +35,6 @@
 #define MQTT_SUBSCIBE_ALL
 #define NETWORK_DEVICE			"end0"
 #define TCPDUMP_POPEN			"/usr/bin/tcpdump -nevi wlx984827ec6e9f"
-//#define NOTIFY(ti, tx, s, c)	mqtt_notify(ti, tx, s, c)
 #endif
 
 #ifdef PICAM
@@ -49,6 +48,7 @@
 
 #ifdef SABRE18
 #define MPD
+#define MQTT
 #define TASMOTA
 #define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"
@@ -56,6 +56,7 @@
 
 #ifdef SABRE28
 #define MPD
+#define MQTT
 #define TASMOTA
 #define NETWORK_DEVICE			"end0"
 #define DEVINPUT_IR				"/dev/input/infrared"
@@ -86,8 +87,4 @@
 
 #ifndef NETWORK_DEVICE
 #define NETWORK_DEVICE			"eth0"
-#endif
-
-#ifndef NOTIFY
-#define NOTIFY(ti, tx, s, c)	mcp_notify(ti, tx, s, c)
 #endif
