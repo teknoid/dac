@@ -70,7 +70,7 @@ static uint64_t get_mac(const char *topic, size_t size) {
 static int dispatch_notification(struct mqtt_response_publish *p) {
 	const char *topic = p->topic_name;
 
-	unsigned int id;
+	unsigned int id = 0;
 	sscanf(topic, TOPIC_NOTIFY SLASH "%x", &id);
 	if (id == mcp->id)
 		return 0; // notification by myself

@@ -24,7 +24,9 @@ struct _mcp_module {
 };
 
 typedef struct mcp_state_t {
-	char hostname[64];
+	int argc;
+	char **argv;
+	char hostname[32 + 1];
 	uint64_t mac;
 	uint32_t id;
 	pid_t pid;

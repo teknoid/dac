@@ -86,7 +86,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <getopt.h>
 #include <signal.h>
 #include <string.h>
 #include <unistd.h>
@@ -167,24 +166,6 @@ static void module_loop(mcp_module_t *m) {
 		module_loop(m->next);
 }
 
-static void sig_handler(int signo) {
-	xlog("MCP signal %d", signo);
-}
-
-static void catch_signals() {
-	if (signal(SIGINT, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGINT");
-
-	if (signal(SIGTERM, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGTERM");
-
-	if (signal(SIGHUP, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGHUP");
-
-	if (signal(SIGALRM, sig_handler) == SIG_ERR)
-		return xlog("can't catch SIGALRM");
-}
-
 static void prompt(connection_t *conn) {
 	fprintf(conn->stream, "%s> ", console ? console->name : "");
 	fflush(conn->stream);
@@ -249,13 +230,31 @@ static void cons_handler(connection_t *conn) {
 	prompt(conn);
 }
 
-static void start_console() {
-	mcp_module_t *m = module;
-	while (m) {
-		if (m->cons)
-			return (void) network_server(&cons_server, &cons_handler, CONSOLE_PORT, "console", "Welcome to MCP console, enter ? to show available modules, q or x to exit\n>");
-		m = m->next;
-	}
+// loop recursively over module chain and start console server if we found a module with console
+static void module_console(mcp_module_t *m) {
+	if (m->cons)
+		return (void) network_server(&cons_server, &cons_handler, CONSOLE_PORT, "console", "Welcome to MCP console, enter ? to show available modules, q or x to exit\n>");
+
+	if (m->next)
+		module_console(m->next);
+}
+
+static void sig_handler(int signo) {
+	xlog("MCP signal %d", signo);
+}
+
+static void catch_signals() {
+	if (signal(SIGINT, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGINT");
+
+	if (signal(SIGTERM, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGTERM");
+
+	if (signal(SIGHUP, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGHUP");
+
+	if (signal(SIGALRM, sig_handler) == SIG_ERR)
+		return xlog("can't catch SIGALRM");
 }
 
 // register a new module in the module chain
@@ -309,22 +308,22 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 	i2c_lcd_print(title, text);
 #endif
 
-#ifdef DBUS
-	// desktop notifications via DBUS
-	snprintf(command, BUF256, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
-	system(command);
-#endif
-
 #ifdef LEDSTRIP
 	// ledstrip blink
 	if (color && last > 10)
 		ledstrip_blink_red();
 #endif
 
-#ifdef APLAY_OPTIONS
+#ifdef DBUS
+	// desktop notifications via DBUS
+	snprintf(command, BUF256, "%s %s \"%s\" \"%s\"", DBUS, DBUS_NOTIFY_SEND, title, text);
+	system(command);
+#endif
+
+#ifdef APLAY
 	// play sound
 	if (!EMPTY(sound) && last > 10) {
-		snprintf(command, BUF256, "/usr/bin/aplay %s \"%s/%s\"", APLAY_OPTIONS, APLAY_DIRECTORY, sound);
+		snprintf(command, BUF256, "%s \"%s/%s\"", APLAY, APLAY_DIRECTORY, sound);
 		system(command);
 	}
 #endif
@@ -344,17 +343,21 @@ void mcp_loop() {
 
 // MCP main() function
 int mcp_main(int argc, char **argv) {
+	if (!module) {
+		xlog("MCP no module registered");
+		exit(EXIT_FAILURE);
+	}
+
 	xlog("MCP startup");
 	ZEROP(mcp);
 
 	// runtime context
+	mcp->argc = argc;
+	mcp->argv = argv;
 	mcp->pid = getpid();
 	mcp->mac = getmac(NETWORK_DEVICE);
 	mcp->id = mcp->mac & 0xffffff;
-	gethostname(mcp->hostname, 64);
-
-	// install signal handler
-	catch_signals();
+	gethostname(mcp->hostname, BUF32);
 
 	// initialize all modules
 	module_init(module);
@@ -363,7 +366,10 @@ int mcp_main(int argc, char **argv) {
 	module_loop(module);
 
 	// start telnet console server if we have modules with console
-	start_console();
+	module_console(module);
+
+	// install signal handler
+	catch_signals();
 
 	mcp_notify(mcp->hostname, "MCP online", "mau4.wav", 0);
 	pause();

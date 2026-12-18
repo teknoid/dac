@@ -44,12 +44,10 @@
 #define I2C				"/dev/i2c-0"
 #endif
 
-#define TEXTSIZE		64
-
 // static const int overflow_mode = LCD_OFLOW_SCROLL;
 static const int overflow_mode = LCD_OFLOW_ALTERN;
 
-static char text1[TEXTSIZE], text2[TEXTSIZE];
+static char text1[BUF64], text2[BUF64];
 static int new_text = 0;
 static int backlight;
 
@@ -175,12 +173,12 @@ static void lcd_print_break(const char *text) {
 
 void i2c_lcd_print(const char *t1, const char *t2) {
 	if (t1)
-		strncpy(text1, t1, TEXTSIZE);
+		strncpy(text1, t1, BUF64);
 	else
 		*text1 = 0;
 
 	if (t2)
-		strncpy(text2, t2, TEXTSIZE);
+		strncpy(text2, t2, BUF64);
 	else
 		*text2 = 0;
 

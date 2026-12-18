@@ -13,6 +13,12 @@
 	<div class="page">
 
 		<div class="powerflow">
+
+			<!-- SolarWeb EnergyFlowWidget -->
+			<div class="widget aspect-1-1-content mod-pvsystem-widget mod-pvsystem-widget-square js-live-data-widget">
+				<div class="savings-widget-body js-live-data-widget-content"></div>
+			</div>
+			
 			<div class="state flex-row">
 				<div class="pstate flex-column">
 					<div class="lv pv">
@@ -45,11 +51,6 @@
 						<div class="u">&nbsp;W</div>
 						<div class="v"></div>
 					</div>
-					<div class="lv m4p">
-						<div class="l">MPPT4</div>
-						<div class="u">&nbsp;W</div>
-						<div class="v"></div>
-					</div>
 					<div class="lv ac1">
 						<div class="l">AC1</div>
 						<div class="u">&nbsp;W</div>
@@ -77,11 +78,6 @@
 					</div>
 					<div class="lv load">
 						<div class="l">Load</div>
-						<div class="u">&nbsp;W</div>
-						<div class="v"></div>
-					</div>
-					<div class="lv ramp">
-						<div class="l">Ramp</div>
 						<div class="u">&nbsp;W</div>
 						<div class="v"></div>
 					</div>
@@ -216,11 +212,6 @@
 				<input type="radio" name="potd" value="plenty" id="plenty"/><label for="plenty">Plenty</label>
 			</form>
 
-			<!-- SolarWeb EnergyFlowWidget Widget -->
-			<div class="widget aspect-1-1-content mod-pvsystem-widget mod-pvsystem-widget-square js-live-data-widget">
-				<div class="savings-widget-body js-live-data-widget-content"></div>
-			</div>
-			
 		</div>
 
 		<div class="mosmix flex-column">
@@ -244,7 +235,7 @@
 		</div>
 	</div>
 
-	<!-- SolarWeb EnergyFlowWidget Widget -->
+	<!-- SolarWeb EnergyFlowWidget -->
 	<script>
 		SOLARWEB_CLIENT_ENVIRONMENT = {"antiForgeryToken":"8ck6-rpS04-q13CLPTyaHk1ytlhe5xjH29wcFbtoVAOd13TbT70M6cdB7qtUS-a0Iojz3xAXJil2NC26prDmw6Ju9aH2eLlSscKIWT8Ox9eP5KvcGj7mIZyStulbMfwzErRpmQ2","featureToggles":{"enableCustomGoogleAnalytics":true},"strings":{"accessDenied":"Zugriff verweigert","cancel":"Abbrechen","error":"Fehler","errorOccured":"Ein Fehler ist aufgetreten.","information":"Information","more":"mehr","noPermission":"Sie haben keine Berechtigung für diese Seite.","no":"Nein","ok":"OK","remindMeLater":"Später erinnern","remove":"Entfernen","setUpNow":"Jetzt einrichten","success":"OK","warning":"Warnung","yes":"Ja","noDataAvailable":"Keine Daten vorhanden"},"urls":{"loadingImageUrl":"/Content/images/loading-spinner-red.svg","fetchUnreadMessagesUrl":"/pv/solarweb/GetUnreadMessages.json","markAsMessageReadUrl":"/Messages/MarkMessageAsRead","fetchUnreadMessagesCountUrl":"/pv/solarweb/GetUnreadMessageCountForUser.json","fetchStatesForCountryUrl":"/Country/GetStates","fetchNationalMeterSchemaForCountryUrl":"/Country/GetNationalMeterSchema","fetchDataUploadToFeakAvailabilityForCountryUrl":"/PvSystemSettings/IsDataUploadToFeakPossibleForPvSystem"},"userInfo":{"canFetchMessages":true,"userHash":"7da1d8e739bceed273d83cc1c943e003a355efd270fd0c0296723f056ca16f70"},"userSettings":{"cultureName":"de","regionCode":"de_DE","dateFormat":"DD.MM.YYYY","timeFormat":"HH:mm","decimalSeparator":","},"globalAjaxEventsConfig":{"httpStatusCodes":{"accessForbidden":403,"ok":200,"sessionExpired":419,"unauthorized":401,"unprocessable":422,"userLocked":420},"jsonResponseDataTypes":{"userNotification":"UserNotification","userNotificationPermanent":"UserNotificationPermanent"},"urls":{"userLocked":"/Account/UserLocked","sessionExpired":"/Account/ExternalLogin"}},"meteoProWizardConfig":{"googleMapsApiKey":"AIzaSyAR6qPzcNLa8nCte3gKkuJRHmMch0b0CJU","saveUrl":"/UserSettings/SaveMeteoProData","infolinkUrl":"/Home/PremiumInfo","fetchPvSystemsUrl":"/UserSettings/GetSelectablePvSystems","fetchSelectedPvSystemUrl":"/UserSettings/GetSelectedPvSystem","renewMeteoProUrl":"/PvSystems/ExtendMeteoPro","dismissWizardUrl":"/DismissedUserNotifications/AddEnMetWizard","renewPvSystemId":"00000000-0000-0000-0000-000000000000","meteoWizardTypeParamName":"meteoWizardType","meteoProWizardTypes":{"ProWizard":"ProWizard","NoProWizard":"NoProWizard","SuspendedWizard":"SuspendedWizard","NoWizard":"NoWizard","RenewWizard":"RenewWizard","AutoRenewWizard":"AutoRenewWizard"},"strings":{"importantInformation":"Wichtige Information","selectPvSystem":"Wählen Sie eine Anlage aus","pleaseCheckLocation":"Bitte überprüfen Sie den Standort","forecastParameters":"Prognoseparameter","summary":"Zusammenfassung","north":"Nord","northEast":"Nordost","east":"Ost","southEast":"Südost","south":"Süd","southWest":"Südwest","west":"West","northWest":"Nordwest","remindLater":"Später erinnern","begin":"Jetzt einrichten","back":"Zurück","next":"Weiter","save":"Abschließen","finish":"OK","fetchData":"Weiter","acknowledge":"Akzeptieren","pleaseSelect":"Bitte auswählen","noPvSystems":"Für diesen Login sind keine PV-Anlagen hinterlegt.","redirect":null,"infolink":"Mehr Information"},"userInfo":{"meteoProWizardType":"SuspendedWizard"}}};
 		SOLARWEB_CLIENT_ENVIRONMENT.applicationBaseUri = (new URL("/", window.location.origin)).href;

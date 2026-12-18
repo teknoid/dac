@@ -7,14 +7,12 @@
 #define FLAMINGO
 #define LEDSTRIP
 #define MQTT_SUBSCIBE_ALL
-#define APLAY_OPTIONS			"-q -D hw:CARD=Device"
+#define APLAY					"/usr/bin/aplay -q -D hw:CARD=Device"
 #define APLAY_DIRECTORY 		"/home/hje/sounds/16"
 #define DBUS					"DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 #define DBUS_NOTIFY_SEND		"/usr/bin/notify-send -t 20000 -i /home/hje/Pictures/icons/mosquitto.png"
 #define MIXER					"/usr/bin/amixer -q -D hw:CARD=USB2496play set PCM"
 #define TCPDUMP_PORT			7777
-#define SUNDOWN					25
-#define SUNRISE					50
 #endif
 
 #ifdef ODROID

@@ -25,6 +25,8 @@
 #define LCD_TIMER				30
 
 #define MESSAGE_ON				(message[0] == 'O' && message[1] == 'N')
+#define POWER_ON 				(power[0] == 'O' && power[1] == 'N')
+
 #define DISCOVERY				"discovery"
 #define ON						"ON"
 #define OFF						"OFF"
@@ -279,21 +281,19 @@ static void update_power(tasmota_t *t, unsigned int relay, unsigned int power) {
 
 static void scan_power(tasmota_t *t, const char *message, size_t msize) {
 	unsigned int ip;
-	char cp[8];
-
-#define CP_ON (cp[0] == 'O' && cp[1] == 'N')
+	char power[8];
 
 	// tele/5E40EC/STATE {"Time":"2025-12-28T01:12:48","Uptime":"28T13:59:11","UptimeSec":2469551,"POWER1":"OFF","POWER2":"OFF", ...
-	if (json_scanf(message, msize, "{POWER:%s}", &cp))
-		update_power(t, 0, CP_ON);
-	if (json_scanf(message, msize, "{POWER1:%s}", &cp))
-		update_power(t, 1, CP_ON);
-	if (json_scanf(message, msize, "{POWER2:%s}", &cp))
-		update_power(t, 2, CP_ON);
-	if (json_scanf(message, msize, "{POWER3:%s}", &cp))
-		update_power(t, 3, CP_ON);
-	if (json_scanf(message, msize, "{POWER4:%s}", &cp))
-		update_power(t, 4, CP_ON);
+	if (json_scanf(message, msize, "{POWER:%s}", &power))
+		update_power(t, 0, POWER_ON);
+	if (json_scanf(message, msize, "{POWER1:%s}", &power))
+		update_power(t, 1, POWER_ON);
+	if (json_scanf(message, msize, "{POWER2:%s}", &power))
+		update_power(t, 2, POWER_ON);
+	if (json_scanf(message, msize, "{POWER3:%s}", &power))
+		update_power(t, 3, POWER_ON);
+	if (json_scanf(message, msize, "{POWER4:%s}", &power))
+		update_power(t, 4, POWER_ON);
 
 	// stat/5E40EC/STATUS {"Status":{"Module":0,"DeviceName":"plug6","FriendlyName":["plug6",""],"Topic":"5E40EC","ButtonTopic":"0","Power":"00","PowerLock":"00", ...
 	if (json_scanf(message, msize, "{Power:%d}", &ip))

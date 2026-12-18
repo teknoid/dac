@@ -22,7 +22,6 @@
 #define JSON_FLOAT(k)			"\"" k "\":%.1f"
 
 #define MEAN					10
-#define BUFSIZE					256
 #define WRITE_SYSFSLIKE			0
 #define PUBLISH_SINGLE			0
 
@@ -253,7 +252,7 @@ static void read_bmp280() {
 
 // tasmota style: tele/xxyyzz/SENSOR :: {json}
 static void publish_sensors() {
-	char topic[64], message[BUFSIZE], value[64];
+	char topic[64], message[BUF256], value[64];
 
 	snprintf(topic, 64, "tele/%06x/SENSOR", mcp->id);
 

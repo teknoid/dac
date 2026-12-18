@@ -180,6 +180,8 @@ static void json() {
 	int load = pstate->load * -1;
 	float soc = FLOAT10(gstate->soc);
 
+	// TODO BatMode aus dispatcher lesen
+
 #define POWERFLOW_TEMPLATE \
 	"{\"IsOnline\":true,\"AllOnline\":true,\"P_PV\":%d,\"P_Grid\":%d,\"P_Load\":%d,\"P_Batt\":%d,\"SOC\":%.1f,\"BatMode\":1.0,\
 	\"Batteries\":[{\"DatasourceId\":\"123\",\"BattMode\":1.0,\"BatteryStateOfCharge\":%.1f,\"P\":%d,\"Label\":\"Batterie\"}],\
