@@ -4,15 +4,15 @@
 	<meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
 	<link rel="shortcut icon" type="image/png" href="favicon.png">
 	<link rel="stylesheet" href="pv.css">
+	<script src="solarweb/jquery.min_AqEN.js"></script>
 	<script src="pv.js"></script>
 	<title>PV</title>
 </head>
 
 <body>
 	<div class="page">
-		<div class="powerflow">
-			<!-- <iframe frameBorder="0" src="fronius.html"></iframe> -->
 
+		<div class="powerflow">
 			<div class="state flex-row">
 				<div class="pstate flex-column">
 					<div class="lv pv">
@@ -215,6 +215,11 @@
 				<input type="radio" name="potd" value="greedy" id="greedy"/><label for="greedy">Greedy</label>
 				<input type="radio" name="potd" value="plenty" id="plenty"/><label for="plenty">Plenty</label>
 			</form>
+
+			<!-- SolarWeb EnergyFlowWidget -->
+			<div class="widget aspect-1-1-content mod-pvsystem-widget mod-pvsystem-widget-square js-live-data-widget">
+				<div class="savings-widget-body js-live-data-widget-content"></div>
+			</div>
 			
 		</div>
 
@@ -238,6 +243,44 @@
 			<img class="svg" src="/pv/data/grid-frequency.svg" />
 		</div>
 	</div>
-</body>
 
+	<!-- SolarWeb EnergyFlowWidget -->
+	<script>
+		SOLARWEB_CLIENT_ENVIRONMENT = {"antiForgeryToken":"8ck6-rpS04-q13CLPTyaHk1ytlhe5xjH29wcFbtoVAOd13TbT70M6cdB7qtUS-a0Iojz3xAXJil2NC26prDmw6Ju9aH2eLlSscKIWT8Ox9eP5KvcGj7mIZyStulbMfwzErRpmQ2","featureToggles":{"enableCustomGoogleAnalytics":true},"strings":{"accessDenied":"Zugriff verweigert","cancel":"Abbrechen","error":"Fehler","errorOccured":"Ein Fehler ist aufgetreten.","information":"Information","more":"mehr","noPermission":"Sie haben keine Berechtigung für diese Seite.","no":"Nein","ok":"OK","remindMeLater":"Später erinnern","remove":"Entfernen","setUpNow":"Jetzt einrichten","success":"OK","warning":"Warnung","yes":"Ja","noDataAvailable":"Keine Daten vorhanden"},"urls":{"loadingImageUrl":"/Content/images/loading-spinner-red.svg","fetchUnreadMessagesUrl":"/pv/solarweb/GetUnreadMessages.json","markAsMessageReadUrl":"/Messages/MarkMessageAsRead","fetchUnreadMessagesCountUrl":"/pv/solarweb/GetUnreadMessageCountForUser.json","fetchStatesForCountryUrl":"/Country/GetStates","fetchNationalMeterSchemaForCountryUrl":"/Country/GetNationalMeterSchema","fetchDataUploadToFeakAvailabilityForCountryUrl":"/PvSystemSettings/IsDataUploadToFeakPossibleForPvSystem"},"userInfo":{"canFetchMessages":true,"userHash":"7da1d8e739bceed273d83cc1c943e003a355efd270fd0c0296723f056ca16f70"},"userSettings":{"cultureName":"de","regionCode":"de_DE","dateFormat":"DD.MM.YYYY","timeFormat":"HH:mm","decimalSeparator":","},"globalAjaxEventsConfig":{"httpStatusCodes":{"accessForbidden":403,"ok":200,"sessionExpired":419,"unauthorized":401,"unprocessable":422,"userLocked":420},"jsonResponseDataTypes":{"userNotification":"UserNotification","userNotificationPermanent":"UserNotificationPermanent"},"urls":{"userLocked":"/Account/UserLocked","sessionExpired":"/Account/ExternalLogin"}},"meteoProWizardConfig":{"googleMapsApiKey":"AIzaSyAR6qPzcNLa8nCte3gKkuJRHmMch0b0CJU","saveUrl":"/UserSettings/SaveMeteoProData","infolinkUrl":"/Home/PremiumInfo","fetchPvSystemsUrl":"/UserSettings/GetSelectablePvSystems","fetchSelectedPvSystemUrl":"/UserSettings/GetSelectedPvSystem","renewMeteoProUrl":"/PvSystems/ExtendMeteoPro","dismissWizardUrl":"/DismissedUserNotifications/AddEnMetWizard","renewPvSystemId":"00000000-0000-0000-0000-000000000000","meteoWizardTypeParamName":"meteoWizardType","meteoProWizardTypes":{"ProWizard":"ProWizard","NoProWizard":"NoProWizard","SuspendedWizard":"SuspendedWizard","NoWizard":"NoWizard","RenewWizard":"RenewWizard","AutoRenewWizard":"AutoRenewWizard"},"strings":{"importantInformation":"Wichtige Information","selectPvSystem":"Wählen Sie eine Anlage aus","pleaseCheckLocation":"Bitte überprüfen Sie den Standort","forecastParameters":"Prognoseparameter","summary":"Zusammenfassung","north":"Nord","northEast":"Nordost","east":"Ost","southEast":"Südost","south":"Süd","southWest":"Südwest","west":"West","northWest":"Nordwest","remindLater":"Später erinnern","begin":"Jetzt einrichten","back":"Zurück","next":"Weiter","save":"Abschließen","finish":"OK","fetchData":"Weiter","acknowledge":"Akzeptieren","pleaseSelect":"Bitte auswählen","noPvSystems":"Für diesen Login sind keine PV-Anlagen hinterlegt.","redirect":null,"infolink":"Mehr Information"},"userInfo":{"meteoProWizardType":"SuspendedWizard"}}};
+		SOLARWEB_CLIENT_ENVIRONMENT.applicationBaseUri = (new URL("/", window.location.origin)).href;
+	</script>
+	<script src="/pv/solarweb/9668.7c4d0bd53e6be50dd119.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9917.fa5486818647f4b6d3e7.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/1735.42b24a0411538e7b1b32.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8312.2b88c9cefdc6b5fbcb94.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8123.4d3bbf076566aa6c4cda.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8840.203bc6bafaec0ea997b9.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/4814.e44bead58ae68019fa0e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/2313.dfa56d8c7964a2662e51.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/6060.ca37237a605dfbb11f0b.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9945.e5e2fd12fc22657d3216.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9111.e7a44faebff81a88ca6e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/3567.1573b660a74ba876c99e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9123.4da46cdc781d21d50ae2.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/defaults-de_DE_AqEN.js"></script>
+	<script>(function() { window["ViewBundle"] = __solarweb_PvSystems_PvSystem; })();</script> 
+	<script type="text/javascript">
+		(function() {
+			const widget = ViewBundle.configureEnergyFlowWidget({
+				container: $('.js-live-data-widget'),
+				realtimePageUrl: "Realtime.html",
+				realtimeDataUrl: "/pv/data/powerflow.json",
+				updateIntervalInSeconds: 5,
+				imagePath: "/pv/solarweb/images",
+				peakPower: 12020,
+				lang: "de",
+				enableDetailsOverlay: true,
+				primaryInverterType: "gen24",
+				pvSystemId: "11111111-2222-3333-4444-555555555555"
+			});
+			$(() => widget.startPollingData());
+		})()
+	</script>
+
+</body>
 </html>

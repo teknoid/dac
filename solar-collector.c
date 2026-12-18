@@ -171,16 +171,21 @@ static void json() {
 	store_array_json(pstate, PSTATE_SIZE, PSTATE_HEADER, RUN SLASH PSTATE_JSON);
 	store_array_json(gstate, GSTATE_SIZE, GSTATE_HEADER, RUN SLASH GSTATE_JSON);
 
-// feed Fronius powerflow web application
+	// feed SolarWeb EnergyFlowWidget
 	FILE *fp = fopen(RUN SLASH POWERFLOW_JSON, "wt");
 	if (!fp)
 		return;
 
-	// Fronius expects negative load
+	// SolarWeb expects negative load
 	int load = pstate->load * -1;
+	float soc = FLOAT10(gstate->soc);
 
-#define POWERFLOW_TEMPLATE	"{\"common\":{\"datestamp\":\"01.01.2025\",\"timestamp\":\"00:00:00\"},\"inverters\":[{\"BatMode\":1,\"CID\":0,\"DT\":0,\"E_Total\":1,\"ID\":1,\"P\":1,\"SOC\":%f}],\"site\":{\"BackupMode\":false,\"storeryStandby\":false,\"E_Day\":null,\"E_Total\":1,\"E_Year\":null,\"MLoc\":0,\"Mode\":\"bidirectional\",\"P_Akku\":%d,\"P_Grid\":%d,\"P_Load\":%d,\"P_PV\":%d,\"rel_Autonomy\":100.0,\"rel_SelfConsumption\":100.0},\"version\":\"13\"}"
-	fprintf(fp, POWERFLOW_TEMPLATE, FLOAT10(gstate->soc), pstate->akku, pstate->grid, load, pstate->pv);
+#define POWERFLOW_TEMPLATE \
+	"{\"IsOnline\":true,\"AllOnline\":true,\"P_PV\":%d,\"P_Grid\":%d,\"P_Load\":%d,\"P_Batt\":%d,\"SOC\":%.1f,\"BatMode\":1.0,\
+	\"Batteries\":[{\"DatasourceId\":\"123\",\"BattMode\":1.0,\"BatteryStateOfCharge\":%.1f,\"P\":%d,\"Label\":\"Batterie\"}],\
+	\"Inverters\":[{\"DataSourceId\":\"123\",\"NodeType\":254,\"DeviceType\":0,\"ComponentId\":0,\"P\":%d,\"Label\":\"Wechselrichter\"}]}"
+
+	fprintf(fp, POWERFLOW_TEMPLATE, pstate->pv, pstate->grid, load, pstate->akku, soc, soc, pstate->akku, pstate->pv);
 	fflush(fp);
 	fclose(fp);
 }
