@@ -7,7 +7,7 @@ SRCS := $(shell find . -maxdepth 2 -name '*.c' | sort)
 OBJS := $(patsubst %.c, %.o, $(SRCS))
 
 # object collections for MCP, DAC, MQTT and SOLAR
-COM		= mcp.o utils.o network.o
+COM		= mcp.o utils.o network.o notify.o
 COD		= mpd.o replaygain.o lib/mp3gain-id3.o lib/mp3gain-ape.o
 COQ		= mqtt-rx.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o
 COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o

@@ -13,6 +13,7 @@
 #include "tasmota-config.h"
 #include "ledstrip.h"
 #include "flamingo.h"
+#include "notify.h"
 #include "solar.h"
 #include "utils.h"
 #include "xmas.h"
@@ -69,11 +70,11 @@ static void air_quality() {
 	if (t->sgp41_tvoc > 300) {
 		snprintf(line1, BUF16, "SGP41 NOx %d", t->sgp41_nox);
 		snprintf(line2, BUF16, "SGP41 TVOC %d", t->sgp41_tvoc);
-		mcp_notify(line1, line2, "rüüüülps.wav", 0);
+		notify(line1, line2, "rüüüülps.wav", 0);
 	} else if (t->sgp41_tvoc > 200) {
 		snprintf(line1, BUF16, "SGP41 NOx %d", t->sgp41_nox);
 		snprintf(line2, BUF16, "SGP41 TVOC %d", t->sgp41_tvoc);
-		mcp_notify(line1, line2, "furz hihihi.wav", 0);
+		notify(line1, line2, "furz hihihi.wav", 0);
 	}
 }
 
@@ -511,7 +512,7 @@ static int dispatch_result(tasmota_t *t, const char *message, size_t msize) {
 		}
 
 		if (data == DOORBELL) {
-			mcp_notify("Ding", "Dong", "ding-dong.wav", 'r');
+			notify("Ding", "Dong", "ding-dong.wav", 'r');
 			return 0;
 		}
 
@@ -596,7 +597,7 @@ static int dispatch_stat(tasmota_t *t, const char *suffix, int idx, const char *
 		if (skip1 || skip2 || skip3)
 			xdebug("TASMOTA suppress carport motion notify lux=%d hour=%d", t->bh1750_lux, now->tm_hour);
 		else
-			mcp_notify("motion", "carport", "au.wav", 0);
+			notify("motion", "carport", "au.wav", 0);
 		return 0;
 	}
 

@@ -30,13 +30,12 @@ typedef struct mcp_state_t {
 	uint64_t mac;
 	uint32_t id;
 	pid_t pid;
-	time_t last_notify;
 } mcp_state_t;
 
 extern mcp_state_t *mcp;
 
 void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop, const cons_t cons);
-void mcp_notify(const char *title, const char *text, const char *sound, const char color);
+
 void mcp_init();
 void mcp_stop();
 void mcp_loop();

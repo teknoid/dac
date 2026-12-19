@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include "network.h"
+#include "notify.h"
 #include "utils.h"
 #include "wifi.h"
 #include "mqtt.h"
@@ -123,14 +124,14 @@ static void notify_new(mac_t *s, mac_t *m) {
 
 	// ZOMBIE always
 	if (s == (mac_t*) zombies) {
-		mcp_notify("New Zombie", NAME(m), "au.wav", 0);
+		notify("New Zombie", NAME(m), "au.wav", 0);
 		return;
 	}
 
 	// BEACON if ssid is present
 	if (s == (mac_t*) beacons) {
 		if (!EMPTY(m->ssid))
-			mcp_notify("New Station", NAME(m), "au.wav", 0);
+			notify("New Station", NAME(m), "au.wav", 0);
 		return;
 	}
 
@@ -150,7 +151,7 @@ static void notify_new(mac_t *s, mac_t *m) {
 	if (EMPTY(m->name))
 		return;
 
-	mcp_notify(NAME(s), NAME(m), "au.wav", 0);
+	notify(NAME(s), NAME(m), "au.wav", 0);
 }
 
 static void notify_back(mac_t *s, mac_t *m) {
@@ -165,14 +166,14 @@ static void notify_back(mac_t *s, mac_t *m) {
 
 	// ZOMBIE always
 	if (s == (mac_t*) zombies) {
-		mcp_notify("Zombie is back", NAME(m), "mau2.wav", 0);
+		notify("Zombie is back", NAME(m), "mau2.wav", 0);
 		return;
 	}
 
 	// BEACON if ssid is present
 	if (s == (mac_t*) beacons) {
 		if (!EMPTY(m->ssid))
-			mcp_notify("Station is back", NAME(m), "mau2.wav", 0);
+			notify("Station is back", NAME(m), "mau2.wav", 0);
 		return;
 	}
 
@@ -192,7 +193,7 @@ static void notify_back(mac_t *s, mac_t *m) {
 	if (EMPTY(m->name) || pph < PPH_MIN)
 		return;
 
-	mcp_notify(NAME(s), NAME(m), "mau2.wav", 0);
+	notify(NAME(s), NAME(m), "mau2.wav", 0);
 }
 
 void notify_assigned(small_station_t *s, mac_t *z) {
@@ -205,7 +206,7 @@ void notify_assigned(small_station_t *s, mac_t *z) {
 	char title[DESCRIPTION2], text[DESCRIPTION2];
 	snprintf(title, DESCRIPTION, "Zombie %s", NAME(z));
 	snprintf(text, DESCRIPTION, "assigned to %s", NAME(s));
-	mcp_notify(title, text, NULL, 0);
+	notify(title, text, NULL, 0);
 }
 
 void notify_hotspot(small_station_t *s, mac_t *z) {
@@ -218,7 +219,7 @@ void notify_hotspot(small_station_t *s, mac_t *z) {
 	char title[DESCRIPTION2], text[DESCRIPTION2];
 	snprintf(title, DESCRIPTION, "Zombie %s", NAME(z));
 	snprintf(text, DESCRIPTION, "is hotspot %s", NAME(s));
-	mcp_notify(title, text, NULL, 0);
+	notify(title, text, NULL, 0);
 }
 
 static small_station_t* station(uint64_t mac, int channel, int signal, char *ssid, int create) {
@@ -726,7 +727,7 @@ static void dump() {
 
 	//check if input stopped
 	if (old_line_count == line_count)
-		mcp_notify("tcpdump", "stall", NULL, 0);
+		notify("tcpdump", "stall", NULL, 0);
 	old_line_count = line_count;
 
 //	PROFILING_LOG("dump")
@@ -997,49 +998,49 @@ static int main_test() {
 	xlog("decoded string %s", str1);
 	string_isvalid(str1);
 	xlog("isvalid string %s", str1);
-	mcp_notify("Test", str1, NULL, 0);
+	notify("Test", str1, NULL, 0);
 
 	xlog("encoded string %s", str2);
 	decode_meta_utf8(str2);
 	xlog("decoded string %s", str2);
 	string_isvalid(str2);
 	xlog("isvalid string %s", str2);
-	mcp_notify("Test", str2, NULL, 0);
+	notify("Test", str2, NULL, 0);
 
 	xlog("encoded string %s", str3);
 	decode_meta_utf8(str3);
 	xlog("decoded string %s", str3);
 	string_isvalid(str3);
 	xlog("isvalid string %s", str3);
-	mcp_notify("Test", str3, NULL, 0);
+	notify("Test", str3, NULL, 0);
 
 	xlog("encoded string %s", str4);
 	decode_meta_utf8(str4);
 	xlog("decoded string %s", str4);
 	string_isvalid(str4);
 	xlog("isvalid string %s", str4);
-	mcp_notify("Test", str4, NULL, 0);
+	notify("Test", str4, NULL, 0);
 
 	xlog("encoded string %s", str5);
 	decode_meta_utf8(str5);
 	xlog("decoded string %s", str5);
 	string_isvalid(str5);
 	xlog("isvalid string %s", str5);
-	mcp_notify("Test", str5, NULL, 0);
+	notify("Test", str5, NULL, 0);
 
 	xlog("encoded string %s", str6);
 	decode_meta_utf8(str6);
 	xlog("decoded string %s", str6);
 	string_isvalid(str6);
 	xlog("isvalid string %s", str6);
-	mcp_notify("Test", str6, NULL, 0);
+	notify("Test", str6, NULL, 0);
 
 	xlog("encoded string %s", str7);
 	decode_meta_utf8(str7);
 	xlog("decoded string %s", str7);
 	string_isvalid(str7);
 	xlog("isvalid string %s", str7);
-	mcp_notify("Test", str7, NULL, 0);
+	notify("Test", str7, NULL, 0);
 
 	uint64_t mac;
 	mac = string2mac("d4:ca:6e:43:a0:25");
