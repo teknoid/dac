@@ -56,4 +56,12 @@ void notify(const char *title, const char *text, const char *sound, const char c
 		system(command);
 	}
 #endif
+
+#ifdef HANDY
+	// whatever
+#endif
+
+#ifdef TOILET
+	// whatever
+#endif
 }

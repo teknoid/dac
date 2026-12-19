@@ -588,7 +588,7 @@ static int dispatch_stat(tasmota_t *t, const char *suffix, int idx, const char *
 	// Rule1 on Switch1#state=1 do publish stat/%topic%/PIR1 ON endon on Switch1#state=0 do Publish stat/%topic%/PIR1 OFF endon
 	// Rule1 1
 //	if (id == DEVKIT1 && !strcmp(suffix, "PIR") && idx == 1 && MESSAGE_ON)
-//		return mcp_notify("motion", "devkit1", "au.wav", 0);
+//		return notify("motion", "devkit1", "au.wav", 0);
 	LOCALTIME
 	if (t->id == CARPORT && !strcmp("PIR", suffix) && idx == 1 && MESSAGE_ON) {
 		int skip1 = t->bh1750_lux > LUX_NOTIFY;
