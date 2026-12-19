@@ -7,6 +7,7 @@
 #include "ledstrip.h"
 #include "tasmota.h"
 #include "i2c-lcd.h"
+#include "target.h"
 #include "utils.h"
 #include "mqtt.h"
 
