@@ -2,7 +2,7 @@
 
 #include "target.h"
 
-// register a module in the MCP's execution context
+// register new module in MCP module chain
 #define MCP_REGISTER(name, prio, init, stop, loop, cons) \
   static void __attribute__((constructor(102 + prio))) register_##name(void) \
   { mcp_register(""#name"", prio, init, stop, loop, cons); };
@@ -23,16 +23,16 @@ struct _mcp_module {
 	mcp_module_t *next;
 };
 
-typedef struct mcp_state_t {
+typedef struct mcp_context_t {
 	int argc;
 	char **argv;
 	char hostname[32 + 1];
 	uint64_t mac;
 	uint32_t id;
 	pid_t pid;
-} mcp_state_t;
+} mcp_context_t;
 
-extern mcp_state_t *mcp;
+extern mcp_context_t *mcp;
 
 void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop, const cons_t cons);
 

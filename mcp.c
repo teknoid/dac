@@ -101,11 +101,11 @@ static mcp_module_t *module = NULL, *console = NULL;
 // telnet console server
 static server_t cons_server;
 
-// local state memory
-static mcp_state_t mcp_state;
+// local context memory
+static mcp_context_t mcp_context;
 
-// global state pointer
-mcp_state_t *mcp = &mcp_state;
+// global context pointer
+mcp_context_t *mcp = &mcp_context;
 
 // initialize logging at the very first beginning
 static void __attribute__((constructor(101))) constructor() {
