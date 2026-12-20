@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<head>
+	<meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+	<link rel="shortcut icon" type="image/png" href="favicon.png">
+	<link rel="stylesheet" href="pv.css">
+	<script src="solarweb/jquery.min_AqEN.js"></script>
+	<script src="pv.js"></script>
+	<title>PV</title>
+</head>
+
+<body>
+	<div class="page">
+
+		<div class="powerflow">
+
+			<!-- SolarWeb EnergyFlowWidget -->
+			<div class="widget aspect-1-1-content mod-pvsystem-widget mod-pvsystem-widget-square js-live-data-widget">
+				<div class="savings-widget-body js-live-data-widget-content"></div>
+			</div>
+			
+			<div class="state flex-row">
+				<div class="pstate flex-column">
+					<div class="lv pv">
+						<div class="l">PV</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv grid">
+						<div class="l">Grid</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv akku">
+						<div class="l">Akku</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv m1p">
+						<div class="l">MPPT1</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv m2p">
+						<div class="l">MPPT2</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv m3p">
+						<div class="l">MPPT3</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv ac1">
+						<div class="l">AC1</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv ac2">
+						<div class="l">AC2</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv steal">
+						<div class="l">Steal</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv tgt">
+						<div class="l">Target</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv surp">
+						<div class="l">Surplus</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv load">
+						<div class="l">Load</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+				</div>
+
+				<div class="dstate flex-column">
+					<div class="lv rin">
+						<div class="l">Ramp In</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv rout">
+						<div class="l">Ramp Out</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv steal">
+						<div class="l">Steal</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv cload">
+						<div class="l">CLoad</div>
+						<div class="u">&nbsp;W</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv rload">
+						<div class="l">RLoad</div>
+						<div class="u up">&nbsp;%</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv inv">
+						<div class="l">State</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv lumi">
+						<div class="l">Lumi</div>
+						<div class="u">&nbsp;lx</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv tvoc">
+						<div class="l">Tvoc</div>
+						<div class="u">&nbsp;ppm</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv tin">
+						<div class="l">TIn</div>
+						<div class="u">&nbsp;°C</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv tout">
+						<div class="l">TOut</div>
+						<div class="u">&nbsp;°C</div>
+						<div class="v"></div>
+					</div>
+				</div>
+
+				<div class="gstate flex-column">
+					<div class="lv pv">
+						<div class="l">PV</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv ugrid">
+						<div class="l">Grid↑</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv dgrid">
+						<div class="l">Grid↓</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv eod">
+						<div class="l">EoD</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv today">
+						<div class="l">Today</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv tomo">
+						<div class="l">Tomo</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv sop">
+						<div class="l">SoP</div>
+						<div class="u">&nbsp;Wh</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv ttl">
+						<div class="l">TTL</div>
+						<div class="u">&nbsp;h</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv soc percent">
+						<div class="l">SoC</div>
+						<div class="u">&nbsp;%</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv foca percent">
+						<div class="l">Forecast</div>
+						<div class="u">&nbsp;%</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv succ percent">
+						<div class="l">Success</div>
+						<div class="u">&nbsp;%</div>
+						<div class="v"></div>
+					</div>
+					<div class="lv surv percent">
+						<div class="l">Survive</div>
+						<div class="u">&nbsp;%</div>
+						<div class="v"></div>
+					</div>
+				</div>
+			</div>
+			
+			<div class="devices">
+				<dl class="flex-row"></dl>
+			</div>
+
+			<form name="form-potd" class="potd flex-row">
+				<input type="radio" name="potd" value="auto" id="auto"/><label for="auto">Auto</label>
+				<input type="radio" name="potd" value="modest" id="modest"/><label for="modest">Modest</label>
+				<input type="radio" name="potd" value="infrar" id="infrar"/><label for="infrar">Infra</label>
+				<input type="radio" name="potd" value="boiler" id="boiler"/><label for="boiler">Boiler</label>
+				<input type="radio" name="potd" value="greedy" id="greedy"/><label for="greedy">Greedy</label>
+				<input type="radio" name="potd" value="plenty" id="plenty"/><label for="plenty">Plenty</label>
+			</form>
+
+		</div>
+
+		<div class="mosmix flex-column">
+			<a href="/pv/data/pstate-seconds-wide.svg">
+				<img class="svg" src="/pv/data/pstate-seconds.svg" />
+			</a>
+			<img class="svg" src="/pv/data/pstate.svg" />
+			<img class="svg" src="/pv/data/gstate.svg" />
+			<img class="svg" src="/pv/data/mosmix-today.svg" />
+			<img class="svg" src="/pv/data/mosmix-tomorrow.svg" />
+			<img class="svg" src="/pv/data/mosmix-factors-Rad1h.svg" />
+			<img class="svg" src="/pv/data/gstate-week.svg" />
+			<img class="svg" src="/pv/data/mosmix-mppt.svg" />
+			<img class="svg" src="/pv/data/mosmix-errors-percent.svg" />
+			<img class="svg" src="/pv/data/mosmix-errors-diff.svg" />
+			<img class="svg" src="/pv/data/pstate-avg-247.svg" />
+			<img class="svg" src="/pv/data/statistics.svg" />
+			<img class="svg" src="/pv/data/grid-power.svg" />
+			<img class="svg" src="/pv/data/grid-voltage.svg" />
+			<img class="svg" src="/pv/data/grid-frequency.svg" />
+		</div>
+	</div>
+
+	<!-- SolarWeb EnergyFlowWidget -->
+	<script>
+		SOLARWEB_CLIENT_ENVIRONMENT = {"antiForgeryToken":"8ck6-rpS04-q13CLPTyaHk1ytlhe5xjH29wcFbtoVAOd13TbT70M6cdB7qtUS-a0Iojz3xAXJil2NC26prDmw6Ju9aH2eLlSscKIWT8Ox9eP5KvcGj7mIZyStulbMfwzErRpmQ2","featureToggles":{"enableCustomGoogleAnalytics":true},"strings":{"accessDenied":"Zugriff verweigert","cancel":"Abbrechen","error":"Fehler","errorOccured":"Ein Fehler ist aufgetreten.","information":"Information","more":"mehr","noPermission":"Sie haben keine Berechtigung für diese Seite.","no":"Nein","ok":"OK","remindMeLater":"Später erinnern","remove":"Entfernen","setUpNow":"Jetzt einrichten","success":"OK","warning":"Warnung","yes":"Ja","noDataAvailable":"Keine Daten vorhanden"},"urls":{"loadingImageUrl":"/Content/images/loading-spinner-red.svg","fetchUnreadMessagesUrl":"/pv/solarweb/GetUnreadMessages.json","markAsMessageReadUrl":"/Messages/MarkMessageAsRead","fetchUnreadMessagesCountUrl":"/pv/solarweb/GetUnreadMessageCountForUser.json","fetchStatesForCountryUrl":"/Country/GetStates","fetchNationalMeterSchemaForCountryUrl":"/Country/GetNationalMeterSchema","fetchDataUploadToFeakAvailabilityForCountryUrl":"/PvSystemSettings/IsDataUploadToFeakPossibleForPvSystem"},"userInfo":{"canFetchMessages":true,"userHash":"7da1d8e739bceed273d83cc1c943e003a355efd270fd0c0296723f056ca16f70"},"userSettings":{"cultureName":"de","regionCode":"de_DE","dateFormat":"DD.MM.YYYY","timeFormat":"HH:mm","decimalSeparator":","},"globalAjaxEventsConfig":{"httpStatusCodes":{"accessForbidden":403,"ok":200,"sessionExpired":419,"unauthorized":401,"unprocessable":422,"userLocked":420},"jsonResponseDataTypes":{"userNotification":"UserNotification","userNotificationPermanent":"UserNotificationPermanent"},"urls":{"userLocked":"/Account/UserLocked","sessionExpired":"/Account/ExternalLogin"}},"meteoProWizardConfig":{"googleMapsApiKey":"AIzaSyAR6qPzcNLa8nCte3gKkuJRHmMch0b0CJU","saveUrl":"/UserSettings/SaveMeteoProData","infolinkUrl":"/Home/PremiumInfo","fetchPvSystemsUrl":"/UserSettings/GetSelectablePvSystems","fetchSelectedPvSystemUrl":"/UserSettings/GetSelectedPvSystem","renewMeteoProUrl":"/PvSystems/ExtendMeteoPro","dismissWizardUrl":"/DismissedUserNotifications/AddEnMetWizard","renewPvSystemId":"00000000-0000-0000-0000-000000000000","meteoWizardTypeParamName":"meteoWizardType","meteoProWizardTypes":{"ProWizard":"ProWizard","NoProWizard":"NoProWizard","SuspendedWizard":"SuspendedWizard","NoWizard":"NoWizard","RenewWizard":"RenewWizard","AutoRenewWizard":"AutoRenewWizard"},"strings":{"importantInformation":"Wichtige Information","selectPvSystem":"Wählen Sie eine Anlage aus","pleaseCheckLocation":"Bitte überprüfen Sie den Standort","forecastParameters":"Prognoseparameter","summary":"Zusammenfassung","north":"Nord","northEast":"Nordost","east":"Ost","southEast":"Südost","south":"Süd","southWest":"Südwest","west":"West","northWest":"Nordwest","remindLater":"Später erinnern","begin":"Jetzt einrichten","back":"Zurück","next":"Weiter","save":"Abschließen","finish":"OK","fetchData":"Weiter","acknowledge":"Akzeptieren","pleaseSelect":"Bitte auswählen","noPvSystems":"Für diesen Login sind keine PV-Anlagen hinterlegt.","redirect":null,"infolink":"Mehr Information"},"userInfo":{"meteoProWizardType":"SuspendedWizard"}}};
+		SOLARWEB_CLIENT_ENVIRONMENT.applicationBaseUri = (new URL("/", window.location.origin)).href;
+	</script>
+	<script src="/pv/solarweb/9668.7c4d0bd53e6be50dd119.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9917.fa5486818647f4b6d3e7.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/1735.42b24a0411538e7b1b32.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8312.2b88c9cefdc6b5fbcb94.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8123.4d3bbf076566aa6c4cda.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/8840.203bc6bafaec0ea997b9.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/4814.e44bead58ae68019fa0e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/2313.dfa56d8c7964a2662e51.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/6060.ca37237a605dfbb11f0b.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9945.e5e2fd12fc22657d3216.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9111.e7a44faebff81a88ca6e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/3567.1573b660a74ba876c99e.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/9123.4da46cdc781d21d50ae2.bundle_AqEN.js"></script>
+	<script src="/pv/solarweb/defaults-de_DE_AqEN.js"></script>
+	<script>(function() { window["ViewBundle"] = __solarweb_PvSystems_PvSystem; })();</script> 
+	<script type="text/javascript">
+		(function() {
+			const widget = ViewBundle.configureEnergyFlowWidget({
+				container: $('.js-live-data-widget'),
+				realtimePageUrl: "Realtime.html",
+				realtimeDataUrl: "/pv/data/powerflow.json",
+				updateIntervalInSeconds: 5,
+				imagePath: "/pv/solarweb/images",
+				peakPower: 12020,
+				lang: "de",
+				enableDetailsOverlay: true,
+				primaryInverterType: "gen24",
+				pvSystemId: "11111111-2222-3333-4444-555555555555"
+			});
+			$(() => widget.startPollingData());
+		})()
+	</script>
+
+</body>
+</html>

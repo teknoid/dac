@@ -18,6 +18,7 @@ body, html {
 .flex-row	 				{ margin:0; padding:0; display:flex; flex-direction:row; justify-content:center }
 .flex-column 					{ margin:0; padding:0; display:flex; flex-direction:column }
 
+.state						{ margin-top:15px }
 .svg						{ width:100% }
 .devices					{ margin-top:10px }
 .potd input					{ cursor:pointer }
@@ -40,8 +41,8 @@ dl dd.d						{ cursor:default }
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 
-	.js-live-data-widget			{ height:430px }
-	.js-live-data-widget svg		{ position:relative; top:-10px } 
+	.js-live-data-widget			{ height:415px }
+	.js-live-data-widget svg		{ position:relative; top:-5px } 
 
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:120px }
@@ -58,8 +59,8 @@ dl dd.d						{ cursor:default }
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 
-	.js-live-data-widget			{ height:430px }
-	.js-live-data-widget svg		{ position:relative; top:-10px } 
+	.js-live-data-widget			{ height:415px }
+	.js-live-data-widget svg		{ position:relative; top:-5px } 
 
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:100px }
