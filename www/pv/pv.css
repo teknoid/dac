@@ -15,12 +15,10 @@ body, html {
 	color: #3b3b3d;
 }
 
-.js-live-data-widget				{ height:430px }
-.js-live-data-widget svg			{ position:relative; top:-10px } 
-
 .flex-row	 				{ margin:0; padding:0; display:flex; flex-direction:row; justify-content:center }
 .flex-column 					{ margin:0; padding:0; display:flex; flex-direction:column }
 
+.svg						{ width:100% }
 .devices					{ margin-top:10px }
 .potd input					{ cursor:pointer }
 
@@ -36,14 +34,15 @@ dl dd.d						{ cursor:default }
 
 /* desktop */
 @media (max-width: 2000px) {
-	.page					{ display:flex; flex-direction:row }
-	.powerflow				{ position:fixed; right:10px }
-	.mosmix					{ overflow:scroll; }
-	.svg					{ max-width:1460px }
+	.page					{ display:flex; flex-direction:row-reverse }
+	.powerflow				{ margin-right:10px }
 
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
-	
+
+	.js-live-data-widget			{ height:430px }
+	.js-live-data-widget svg		{ position:relative; top:-10px } 
+
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:120px }
 	dl dd .bar				{ position:absolute; bottom:0px; width:35px; display:block }
@@ -53,13 +52,14 @@ dl dd.d						{ cursor:default }
 
 /* laptop */
 @media (max-width: 1400px) {
-	.page					{ display:flex; flex-direction:row }
-	.powerflow				{ position:fixed; right:10px }
-	.mosmix					{ overflow:scroll; }
-	.svg					{ max-width:880px }
+	.page					{ display:flex; flex-direction:row-reverse }
+	.powerflow				{ margin-right:10px }
 
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
+
+	.js-live-data-widget			{ height:430px }
+	.js-live-data-widget svg		{ position:relative; top:-10px } 
 
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:100px }
@@ -71,14 +71,15 @@ dl dd.d						{ cursor:default }
 /* mobile */
 @media (max-width: 1000px) {
 	.page					{ display:flex; flex-direction:column; gap:10px; align-items:center }
-	.powerflow				{ margin-top:10px }
 	.state					{ font-size:32px; margin:10px }
-	.mosmix					{ }
-	.svg					{ max-width:1000px }
+	.powerflow				{ margin-right:0 }
 
 	.potd					{ margin-top:20px; align-items:center }
 	.potd input				{ margin: 0 10px 0 15px; transform:scale(2) }
 	.potd label				{ font-size:32px; margin:0 20px 0 0 }
+
+	.js-live-data-widget			{ height:100% }
+	.js-live-data-widget svg		{ position:unset } 
 
 	dl 					{ font-size:32px }
 	dl dd					{ position:relative; width:75px; height:300px; margin:0 5px 0 0 }
