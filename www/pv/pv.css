@@ -35,14 +35,16 @@ dl dd.d						{ cursor:default }
 
 /* desktop */
 @media (max-width: 2000px) {
-	.page					{ display:flex; flex-direction:row-reverse }
-	.powerflow				{ margin-right:10px }
+	.page					{ display:flex; flex-direction:row }
+	.powerflow				{ position:fixed; right:0; margin-right:10px }
 
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 
 	.js-live-data-widget			{ height:415px }
 	.js-live-data-widget svg		{ position:relative; top:-5px } 
+
+	.svg					{ max-width:1460px }
 
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:120px }
@@ -53,14 +55,16 @@ dl dd.d						{ cursor:default }
 
 /* laptop */
 @media (max-width: 1400px) {
-	.page					{ display:flex; flex-direction:row-reverse }
-	.powerflow				{ margin-right:10px }
+	.page					{ display:flex; flex-direction:row }
+	.powerflow				{ position:fixed; right:0; margin-right:10px }
 
 	.potd					{ margin-top:10px; align-items:flex-end }
 	.potd label				{ margin: 0 15px 0 0 }
 
 	.js-live-data-widget			{ height:415px }
 	.js-live-data-widget svg		{ position:relative; top:-5px } 
+
+	.svg					{ max-width:880px }
 
 	dl 					{ }
 	dl dd					{ position:relative; width:35px; height:100px }
@@ -73,7 +77,7 @@ dl dd.d						{ cursor:default }
 @media (max-width: 1000px) {
 	.page					{ display:flex; flex-direction:column; gap:10px; align-items:center }
 	.state					{ font-size:32px; margin:10px }
-	.powerflow				{ margin-right:0 }
+	.powerflow				{ position:unset; margin-right:0 }
 
 	.potd					{ margin-top:20px; align-items:center }
 	.potd input				{ margin: 0 10px 0 15px; transform:scale(2) }
@@ -81,6 +85,8 @@ dl dd.d						{ cursor:default }
 
 	.js-live-data-widget			{ height:100% }
 	.js-live-data-widget svg		{ position:unset } 
+
+	.svg					{ max-width:unset }
 
 	dl 					{ font-size:32px }
 	dl dd					{ position:relative; width:75px; height:300px; margin:0 5px 0 0 }
