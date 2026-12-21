@@ -168,9 +168,6 @@ void decode_meta_utf8(char *string);
 
 void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...);
 
-char* devinput_keyname(unsigned int key);
-int devinput_find_key(const char *name);
-
 int round5(int i);
 int round10(int i);
 int round100(int i);

@@ -18,7 +18,6 @@
 #include <sys/mman.h>
 
 #include <ansi-color-codes.h>
-#include <keytable.h>
 
 #include "utils.h"
 
@@ -777,26 +776,6 @@ void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...
 	}
 }
 
-char* devinput_keyname(unsigned int key) {
-	struct parse_event *p;
-	for (p = key_events; p->name; p++) {
-		if (key == p->value) {
-			return p->name;
-		}
-	}
-	return NULL;
-}
-
-int devinput_find_key(const char *name) {
-	struct parse_event *p;
-	for (p = key_events; p->name; p++) {
-		if (!strcmp(name, p->name)) {
-			return p->value;
-		}
-	}
-	return 0;
-}
-
 int round5(int i) {
 	int m = i % 5;
 	if (-3 < m && m < 3)
@@ -1226,4 +1205,3 @@ void store_array_json(void *array, int size, const char *header, const char *fil
 	fclose(fp);
 	//xdebug("UTILS stored %s", filename);
 }
-

@@ -1,3 +1,12 @@
+/*****************************************************************************
+
+ read BMP085 / BMP280 temperature sensors
+ read BH1750 ambient light sensor
+
+ ****************************************************************************/
+
+// gcc -Wall -DMCP -I./include -o sensors i2c-sensors.c i2c.c utils.c network.c mcp.c
+
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>

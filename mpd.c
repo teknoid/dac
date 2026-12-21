@@ -307,6 +307,9 @@ void mpd_handle(int key) {
 	case KEY_VOLUMEUP:
 		dac_volume_up();
 		break;
+	case KEY_CHANNEL:
+		dac_channel();
+		break;
 	case KEY_EJECTCD:
 		playlist_mode = 0;
 		external("RANDOM");

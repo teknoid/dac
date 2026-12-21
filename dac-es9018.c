@@ -65,7 +65,7 @@ void dac_mute() {
 void dac_unmute() {
 }
 
-void dac_source(int source) {
+void dac_channel() {
 }
 
 void dac_handle(int c) {

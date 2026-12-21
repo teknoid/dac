@@ -146,6 +146,35 @@ void es9028_status_set(const void *p1, const void *p2, int value) {
 	}
 }
 
+void es9028_source(int source) {
+	if (!dac->dac_power)
+		return;
+
+	switch (source) {
+	case mpd:
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x04); // auto detect DSD/PCM
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x00); // DATA_CLK
+		dac_unmute();
+		display_fullscreen_string("MPD");
+		break;
+	case opt:
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x70); // DATA7
+		dac_unmute();
+		display_fullscreen_string("OPT");
+		break;
+	case coax:
+		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
+		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x80); // DATA8
+		dac_unmute();
+		display_fullscreen_string("COX");
+		break;
+	default:
+	}
+	dac->dac_source = source;
+	dac->dac_state_changed = 1;
+}
+
 void es9028_system_shutdown() {
 	if (dac->dac_power)
 		dac_off();
@@ -284,44 +313,15 @@ void dac_unmute() {
 	xlog("DAC UNMUTE");
 }
 
-void dac_source_next() {
+void dac_channel() {
 	switch (dac->dac_source) {
 	case mpd:
-		return dac_source(opt);
+		return es9028_input(opt);
 	case opt:
-		return dac_source(coax);
+		return es9028_input(coax);
 	case coax:
-		return dac_source(mpd);
+		return es9028_input(mpd);
 	}
-}
-
-void dac_source(int source) {
-	if (!dac->dac_power)
-		return;
-
-	switch (source) {
-	case mpd:
-		i2c_write(i2cfd, ADDR, REG_INPUT, 0x04); // auto detect DSD/PCM
-		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x00); // DATA_CLK
-		dac_unmute();
-		display_fullscreen_string("MPD");
-		break;
-	case opt:
-		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
-		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x70); // DATA7
-		dac_unmute();
-		display_fullscreen_string("OPT");
-		break;
-	case coax:
-		i2c_write(i2cfd, ADDR, REG_INPUT, 0x01); // SPDIF
-		i2c_write(i2cfd, ADDR, REG_SOURCE, 0x80); // DATA8
-		dac_unmute();
-		display_fullscreen_string("COX");
-		break;
-	default:
-	}
-	dac->dac_source = source;
-	dac->dac_state_changed = 1;
 }
 
 void dac_handle(int c) {
@@ -347,8 +347,6 @@ void dac_handle(int c) {
 		display_menu_mode();
 		menu_open(&m_main);
 		break;
-	case KEY_F4:
-		return dac_source_next();
 	default:
 	}
 }

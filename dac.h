@@ -51,5 +51,5 @@ void dac_mute(void);
 void dac_unmute(void);
 void dac_volume_up(void);
 void dac_volume_down(void);
-void dac_source(int);
+void dac_channel(void);
 void dac_handle(int);
