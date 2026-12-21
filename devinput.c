@@ -107,7 +107,7 @@ static void mouse(devinput_t *di) {
 	while (1) {
 		devinput_read(di);
 
-		// wheel
+		// wheel scroll
 		if (di->event.type == EV_REL && di->event.code == 8) {
 			switch (di->event.value) {
 			case -1:
@@ -122,7 +122,7 @@ static void mouse(devinput_t *di) {
 			}
 		}
 
-		// button
+		// button press
 		if (di->event.type == EV_KEY && di->event.value == 1) {
 			switch (di->event.code) {
 			case 272: // left
