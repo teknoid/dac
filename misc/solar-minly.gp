@@ -2,7 +2,7 @@
 
 pstates="/run/mcp/pstate-seconds.csv"
 
-set terminal svg size 1920,800 font "Sans, 16"
+set terminal svg size 1920,800 font "sans-serif,16"
 set datafile separator whitespace
 set key autotitle columnhead
 
@@ -77,4 +77,4 @@ p pstates u 1:"pv"      t "pv"      w lines ls 1,\
 #  "/tmp/minmm.csv"   u 1:"grid"    t "minmm"   w lines ls 4,\
 #  "/tmp/minm.csv"    u 1:"grid"    t "minm"    w lines ls 6,\
 #  "/tmp/pstat.csv"   u 1:"akku"    t "akku"    w lines ls 8
-      
+ 

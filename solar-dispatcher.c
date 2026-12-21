@@ -1122,6 +1122,12 @@ static void console(FILE *stream, char *line) {
 		int power = arg1 ? atoi(arg1) : 0;
 		power ? inverter_on() : inverter_off();
 		break;
+	case 'r':
+		for (device_t **dd = DEVICES; *dd; dd++) {
+			DD->flags = 0;
+			DD->state = Auto;
+		}
+		break;
 	case 's':
 		akku_standby(AKKU);
 		AKKU->flags |= FLAG_MANUAL;
