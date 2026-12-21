@@ -62,6 +62,8 @@ static void handle_button(unsigned char c) {
 		return (void) openbeken_power_toggle(LICHT_DECKE);
 #endif
 #ifdef LEDSTRIP
+	case 32 + SHIFT:
+		return ledstrip_blink_blue(3);
 	case 64 + SHIFT:
 		return ledstrip_blink_red(3);
 #endif

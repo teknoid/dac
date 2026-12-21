@@ -14,7 +14,7 @@
 #include "mcp.h"
 
 #ifndef I2C
-#define I2C						"/dev/i2c-9"
+#define I2C						"/dev/i2c-0"
 #endif
 
 #define JSON_KEY(k)				"\"" k "\""
