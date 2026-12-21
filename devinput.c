@@ -92,7 +92,7 @@ static void devinput_read(devinput_t *di) {
 	}
 
 	if (nread != sizeof(struct input_event)) {
-		xlog("DEVINPUT %s reading invalid size - not a /dev/input file?", di->name);
+		xlog("DEVINPUT %s read invalid size - not a /dev/input/event file?", di->name);
 		pthread_exit(NULL);
 	}
 
@@ -223,7 +223,7 @@ static devinput_t* devinput_init(const char *device, reader_t reader) {
 	devinput_t *di = calloc(1, sizeof(devinput_t));
 	di->device = device;
 
-	// open device if exists
+	// open device
 	di->fd = open(di->device, O_RDONLY);
 	if (di->fd < 0) {
 		xlog("DEVINPUT unable to open %s", di->device);
