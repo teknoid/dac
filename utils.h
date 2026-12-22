@@ -4,6 +4,10 @@
 #define COMMA					","
 #define SPACE					" "
 
+#define JSON_KEY(k)				"\"" k "\""
+#define JSON_INT(k)				"\"" k "\":%d"
+#define JSON_FLOAT(k)			"\"" k "\":%.1f"
+
 #define XLOG_NONE				0
 #define XLOG_STDOUT				1
 #define XLOG_SYSLOG				2

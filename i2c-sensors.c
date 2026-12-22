@@ -26,10 +26,6 @@
 #define I2C						"/dev/i2c-0"
 #endif
 
-#define JSON_KEY(k)				"\"" k "\""
-#define JSON_INT(k)				"\"" k "\":%d"
-#define JSON_FLOAT(k)			"\"" k "\":%.1f"
-
 #define MEAN					10
 #define WRITE_SYSFSLIKE			0
 #define PUBLISH_SINGLE			0
@@ -261,17 +257,17 @@ static void read_bmp280() {
 
 // tasmota style: tele/xxyyzz/SENSOR :: {json}
 static void publish_sensors() {
-	char topic[64], message[BUF256], value[64];
+	char topic[BUF64 + 1], message[BUF256 + 1], value[BUF64 + 1];
 
-	snprintf(topic, 64, "tele/%06x/SENSOR", mcp->id);
+	snprintf(topic, BUF64, "tele/%06x/SENSOR", mcp->id);
 
 	strcpy(message, "{");
-	snprintf(value, 64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);
-	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
-	strncat(message, value, 64);
-	snprintf(value, 64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_lux);
-	strncat(message, value, 64);
+	snprintf(value, BUF64, JSON_KEY(BMP085) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp085_temp, bmp085_baro);
+	strncat(message, value, BUF64);
+	snprintf(value, BUF64, JSON_KEY(BMP280) ":{\"Temperature\":%.1f, \"Pressure\":%.1f}" COMMA, bmp280_temp, bmp280_baro);
+	strncat(message, value, BUF64);
+	snprintf(value, BUF64, JSON_KEY(BH1750) ":{\"Illuminance\":%d}", bh1750_lux);
+	strncat(message, value, BUF64);
 	strcat(message, "}");
 
 #ifdef PICAM
@@ -281,8 +277,8 @@ static void publish_sensors() {
 
 // single mode: hostname/SENSOR/name :: value
 static void publish_sensor(const char *sensor, const char *name, const char *message) {
-	char topic[128];
-	snprintf(topic, 128, "%s/%s/%s", mcp->hostname, sensor, name);
+	char topic[BUF128 + 1];
+	snprintf(topic, BUF128, "%s/%s/%s", mcp->hostname, sensor, name);
 
 #ifdef PICAM
 	publish(topic, message, 0);

@@ -645,6 +645,7 @@ static int dispatch_discovery(const char *topic, uint16_t tsize, const char *mes
 //        |    |      -------- suffix
 //        |    --------------- id
 //        -------------------- prefix
+// TODO use sscanf
 static void split(const char *topic, size_t size, unsigned int *id, char *prefix, char *suffix, unsigned int *idx) {
 	int slash1 = 0, slash2 = 0;
 	*id = *idx = 0;
@@ -951,14 +952,9 @@ static void loop() {
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
 		return xlog("Error setting pthread_setcancelstate");
 
-	time_t now_ts;
-	struct tm now_tm, *now = &now_tm;
-
 	while (1) {
 		sleep(1);
-
-		now_ts = time(NULL);
-		localtime_r(&now_ts, &now_tm);
+		LOCALTIME
 
 		// decrease timers and switch off if timer reached 0
 		timers();

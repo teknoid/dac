@@ -106,10 +106,7 @@ static int init() {
 	gpio_configure(GPIO_LIRC_TX, 1, 0, 1);
 
 	dac->dac_power = gpio_configure(GPIO_POWER, 1, 0, -1);
-	if (dac->dac_power)
-		xlog("DAC power is ON");
-	else
-		xlog("DAC power is OFF");
+	xlog("DAC power is %s", dac->dac_power ? "ON" : "OFF");
 
 	return 0;
 }

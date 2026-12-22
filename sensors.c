@@ -16,10 +16,6 @@
 #define SENSORS_JSON			"sensors.json"
 #define WRITE_JSON				1
 
-#define JSON_KEY(k)				"\"" k "\""
-#define JSON_INT(k)				"\"" k "\":%d"
-#define JSON_FLOAT(k)			"\"" k "\":%.1f"
-
 // local sensors memory
 static sensors_t sensors[5];
 
