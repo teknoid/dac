@@ -1194,7 +1194,7 @@ void store_array_json(void *array, int size, const char *header, const char *fil
 		char *h = head;
 		while (*h == ' ')
 			h++;
-		fprintf(fp, "\"%s\":\"%d\"", h, *p++);
+		fprintf(fp, "\"%s\":%d", h, *p++);
 		if (i != size - 1)
 			fprintf(fp, ", ");
 	}
