@@ -7,10 +7,11 @@
 #include <pthread.h>
 #include <netdb.h>
 
+#include <arpa/inet.h>
+#include <net/if.h>
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/ioctl.h>
-#include <net/if.h>
 
 #include "network.h"
 #include "utils.h"

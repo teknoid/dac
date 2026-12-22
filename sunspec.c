@@ -10,6 +10,10 @@
 #include <pthread.h>
 #include <semaphore.h>
 
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <modbus/modbus.h>
+
 #include "sunspec.h"
 #include "network.h"
 #include "utils.h"

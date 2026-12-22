@@ -4,7 +4,6 @@
 #include <string.h>
 #include <unistd.h>
 #include <limits.h>
-#include <time.h>
 
 #include "tasmota.h"
 #include "shutter.h"

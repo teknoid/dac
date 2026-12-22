@@ -15,6 +15,9 @@
 #include <unistd.h>
 #include <string.h>
 
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
 #include "network.h"
 #include "notify.h"
 #include "utils.h"

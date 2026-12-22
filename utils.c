@@ -12,7 +12,6 @@
 #include <pthread.h>
 #include <fcntl.h>
 #include <syslog.h>
-#include <time.h>
 
 #include <sys/stat.h>
 #include <sys/mman.h>

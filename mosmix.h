@@ -1,3 +1,5 @@
+#include <time.h>
+
 #define CHEMNITZ				"CHEMNITZ"
 #define MARIENBERG				"MARIENBERG"
 #define BRAUNSDORF				"BRAUNSDORF"

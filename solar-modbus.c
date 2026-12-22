@@ -2,8 +2,13 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <semaphore.h>
 #include <unistd.h>
 #include <math.h>
+
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <modbus/modbus.h>
 
 #include "solar-common.h"
 #include "network.h"

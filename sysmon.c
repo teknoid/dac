@@ -8,7 +8,6 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <string.h>
-#include <time.h>
 
 #include <sys/statvfs.h>
 

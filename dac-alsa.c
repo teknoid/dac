@@ -61,8 +61,8 @@ void dac_unmute() {
 	xlog("DAC UNMUTE");
 }
 
-void dac_source(int source) {
-	xlog("DAC dac_source");
+void dac_channel() {
+	xlog("DAC CHANNEL");
 }
 
 void dac_handle(int c) {

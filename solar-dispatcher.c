@@ -4,12 +4,18 @@
 #include <unistd.h>
 #include <signal.h>
 #include <string.h>
+#include <semaphore.h>
 #include <math.h>
-#include <time.h>
+
+#include <modbus/modbus.h>
+
+#include <arpa/inet.h>
+#include <sys/socket.h>
 
 #include <frozen.h>
 
 #include "solar-common.h"
+#include "tasmota.h"
 #include "sensors.h"
 #include "network.h"
 #include "sunspec.h"

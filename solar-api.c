@@ -6,6 +6,9 @@
 #include <semaphore.h>
 #include <math.h>
 
+#include <arpa/inet.h>
+#include <sys/socket.h>
+
 #include <frozen.h>
 
 #include "solar-common.h"

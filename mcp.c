@@ -89,7 +89,11 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <sys/socket.h>
+#include <arpa/inet.h>
+
 #include "network.h"
+#include "notify.h"
 #include "utils.h"
 #include "mcp.h"
 
@@ -320,6 +324,7 @@ int mcp_main(int argc, char **argv) {
 	// install signal handler
 	catch_signals();
 
+	notify("MCP online", mcp->hostname, NULL, 0);
 	xlog("MCP %s online", mcp->hostname);
 	pause();
 

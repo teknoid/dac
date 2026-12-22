@@ -1,3 +1,5 @@
+#include <time.h>
+
 #define SLASH					"/"
 #define COMMA					","
 #define SPACE					" "

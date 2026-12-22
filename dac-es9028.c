@@ -316,11 +316,11 @@ void dac_unmute() {
 void dac_channel() {
 	switch (dac->dac_source) {
 	case mpd:
-		return es9028_input(opt);
+		return es9028_source(opt);
 	case opt:
-		return es9028_input(coax);
+		return es9028_source(coax);
 	case coax:
-		return es9028_input(mpd);
+		return es9028_source(mpd);
 	}
 }
 

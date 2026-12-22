@@ -4,7 +4,9 @@
 #include <unistd.h>
 #include <signal.h>
 #include <string.h>
-#include <time.h>
+#include <semaphore.h>
+
+#include <modbus/modbus.h>
 
 #include "solar-common.h"
 #include "sensors.h"

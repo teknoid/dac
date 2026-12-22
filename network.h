@@ -1,6 +1,3 @@
-#include <sys/socket.h>
-#include <arpa/inet.h>
-
 #define NETWORK_LINEBUF			2048
 #define NETWORK_DESCRIPTION		64
 

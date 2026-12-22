@@ -1,8 +1,3 @@
-#include <semaphore.h>
-
-#include "tasmota.h"
-#include "solar.h"
-
 #define SUMMER					(4 <= now->tm_mon && now->tm_mon <= 7) 									// May - August
 #define WINTER					(now->tm_mon == 10 || now->tm_mon == 11 || now->tm_mon == 0)			// November, December, January
 

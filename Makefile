@@ -14,17 +14,17 @@ COS		= solar-collector.o solar-dispatcher.o mosmix.o solar-modbus.o sunspec.o
 #COS	= solar-collector.o solar-dispatcher.o mosmix.o solar-api.o
 
 COBJS-ANUS 		= dac-alsa.o $(COM) $(COD) 
-COBJS-PIWOLF 	= sysmon.o dac-piwolf.o tasmota.o devinput.o gpio-bcm2835.o lib/frozen.o $(COM) $(COD) $(COQ)
-COBJS-SABRE18	= sysmon.o dac-es9018.o tasmota.o devinput.o gpio-sunxi.o lib/frozen.o $(COM) $(COD) $(COQ)
-COBJS-SABRE28	= sysmon.o dac-es9028.o tasmota.o devinput.o gpio-sunxi.o display.o display-menu.o i2c.o lib/frozen.o $(COM) $(COD) $(COQ)
-COBJS-TRON 		= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
-COBJS-ODROID 	= sysmon.o xmas.o flamingo.o sensors.o tasmota.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
+COBJS-PIWOLF 	= sysmon.o tasmota.o devinput.o dac-piwolf.o gpio-bcm2835.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-SABRE18	= sysmon.o tasmota.o devinput.o dac-es9018.o gpio-sunxi.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-SABRE28	= sysmon.o tasmota.o devinput.o dac-es9028.o gpio-sunxi.o display.o display-menu.o i2c.o lib/frozen.o $(COM) $(COD) $(COQ)
+COBJS-TRON 		= sysmon.o tasmota.o flamingo.o sensors.o xmas.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o dac-alsa.o lib/frozen.o $(COM) $(COD) $(COQ) $(COS)
+COBJS-ODROID 	= sysmon.o tasmota.o flamingo.o sensors.o xmas.o aqua.o ledstrip.o shutter.o curl.o wifi.o gpio-dummy.o lib/frozen.o $(COM) $(COQ) $(COS)
 COBJS-PICAM		= sysmon.o xmas.o flamingo.o sensors.o webcam.o gpio-bcm2835.o i2c.o i2c-sensors.o lib/frozen.o $(COM) $(COQ)
 COBJS-SYSMON	= sysmon.o mqtt-tx.o lib/mqtt.o lib/mqtt_pal.o lib/frozen.o $(COM)
 
 all: $(OBJS)
 	@echo "detected $(UNAME_M) architecture"
-	@echo "To create executables specify target: \"make (anus|piwolf|sabre18|sabre28|tron|odroid|picam)\""
+	@echo "To create executables specify target: \"make (anus|piwolf|sabre18|sabre28|tron|odroid|picam|sysmon)\""
 
 #
 # mcp main programs  

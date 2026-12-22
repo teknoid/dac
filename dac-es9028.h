@@ -46,11 +46,11 @@ static menu_t m_playlist = { "Playlist", "Load a MPD Playlist", NULL, NULL, mi_p
 
 
 /* Input Selection Menu */
-void es9028_input(int source);
+void es9028_source(int source);
 static const menuitem_t mi_input[] = {
-    { mpd,	"MPD",				NULL, NULL, NULL, es9028_input },
-    { opt,	"Optical",			NULL, NULL, NULL, es9028_input },
-    { coax,	"Coax",				NULL, NULL, NULL, es9028_input },
+    { mpd,	"MPD",				NULL, NULL, NULL, es9028_source },
+    { opt,	"Optical",			NULL, NULL, NULL, es9028_source },
+    { coax,	"Coax",				NULL, NULL, NULL, es9028_source },
 };
 static menu_t m_input = { "Input", "Set DAC Input Source", NULL, NULL, mi_input, ARRAY_SIZE(mi_input), NULL, NULL };
 

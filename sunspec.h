@@ -1,5 +1,3 @@
-#include <modbus/modbus.h>
-
 #define SUNSPEC_BASE_ADDRESS	40000
 
 #define OFFSET(model, reg)		(((void*) &reg - (void*) model) / 2)
