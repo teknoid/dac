@@ -292,7 +292,7 @@ static void print_pstate() {
 
 	strcpy(line, "PSTATE ");
 	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(pstate->flags));
-	XLOGL_INT_B(line, "Load", pstate->load);
+	XLOGL_INT_B(line, "Load", pstate->load)
 	xlogl_int_noise(line, NOISE10, 1, "Akku", pstate->akku);
 	xlogl_int_noise(line, NOISE10, 1, "Grid", pstate->grid);
 	snprintf(APPEND(line), BUF16, " I:%d:%d", inv1->state, inv2->state);

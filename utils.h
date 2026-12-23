@@ -21,7 +21,7 @@
 
 #define msleep(x)				usleep(x * 1000)
 
-#define EMPTY(s)				(s == NULL || strlen(s) == 0)
+#define EMPTY(s)				((s) == NULL || strlen(s) == 0)
 #define APPEND(s)				((s) + strlen(s))
 
 #define SPACEMASK32				0x01010101
@@ -29,8 +29,8 @@
 
 #define ARRAY_SIZE(x)			(sizeof(x) / sizeof(x[0]))
 
-#define ZEROP(x)				memset((void*) x, 0, sizeof(*x))
-#define ZERO(x)					memset((void*) &x, 0, sizeof(x))
+#define ZEROP(x)				memset((void*)  x, 0, sizeof(*x))
+#define ZERO(x)					memset((void*) &x, 0, sizeof( x))
 
 #define SWAP16(x)				x = (((x << 8) & 0xff00) | ((x >> 8) & 0x00ff))
 #define SWAP32(x)				x = (((x << 16) & 0xffff0000) | ((x >> 16) & 0x0000ffff))
