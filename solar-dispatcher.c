@@ -268,7 +268,7 @@ static void ramp_boiler(device_t *boiler) {
 
 	// send UDP message to device
 	char message[16];
-	snprintf(message, 16, "p:%d:%d", power, 0);
+	snprintf(message, 15, "p:%d:%d", power, 0);
 
 	if (step < 0)
 		xdebug("SOLAR ramp↓ %s step %d UDP %s", boiler->name, step, message);
@@ -407,7 +407,7 @@ static void json() {
 }
 
 static void print_dstate() {
-	char line[BUF256 * 2], value[6]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF256 * 2], value[BUF16 + 1]; // 256 is not enough due to color escape sequences!!!
 
 	strcpy(line, "DSTATE ");
 	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(dstate->flags));
@@ -423,42 +423,42 @@ static void print_dstate() {
 	for (device_t **dd = potd->devices; *dd; dd++) {
 		switch (DD->state) {
 		case Disabled:
-			snprintf(value, 6, " .");
+			snprintf(value, BUF16, " .");
 			break;
 		case Initial:
-			snprintf(value, 6, " i");
+			snprintf(value, BUF16, " i");
 			break;
 		case Standby:
-			snprintf(value, 6, " S");
+			snprintf(value, BUF16, " S");
 			break;
 		case Manual:
-			snprintf(value, 6, " %c", DD->power ? 'M' : 'm');
+			snprintf(value, BUF16, " %c", DD->power ? 'M' : 'm');
 			break;
 		case Auto:
 			if (DD == AKKU) {
-				snprintf(value, 6, " A");
+				snprintf(value, BUF16, " A");
 			} else if (DD->adj) {
 				if (DEV_RESPONSE(DD))
-					snprintf(value, 6, " %3d!", DD->power);
+					snprintf(value, BUF16, " %3d!", DD->power);
 				else
-					snprintf(value, 6, " %3d", DD->power);
+					snprintf(value, BUF16, " %3d", DD->power);
 			} else {
 				if (DD->power == 1)
-					snprintf(value, 6, " %c", DEV_RESPONSE(DD) ? 'X' : 'x');
+					snprintf(value, BUF16, " %c", DEV_RESPONSE(DD) ? 'X' : 'x');
 				else if (DD->power == 0)
-					snprintf(value, 6, " %c", '_');
+					snprintf(value, BUF16, " %c", '_');
 				else
-					snprintf(value, 6, " %d", DD->power);
+					snprintf(value, BUF16, " %d", DD->power);
 			}
 			break;
 		case Charge:
-			snprintf(value, 6, " C");
+			snprintf(value, BUF16, " C");
 			break;
 		case Discharge:
-			snprintf(value, 6, " D");
+			snprintf(value, BUF16, " D");
 			break;
 		default:
-			snprintf(value, 6, " ?");
+			snprintf(value, BUF16, " ?");
 			break;
 		}
 		strcat(line, value);

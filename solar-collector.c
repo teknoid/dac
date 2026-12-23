@@ -589,7 +589,7 @@ static void calculate_gstate() {
 }
 
 static void calculate_pstate_ramp() {
-	char line[BUF256], value[BUF32];
+	char line[BUF256];
 
 	// suppress ramp when INVALID flag was set in last 3 seconds
 	if (PSTATE_INVALID_3S)
@@ -638,8 +638,7 @@ static void calculate_pstate_ramp() {
 		int gufall = pstate->grid < 0 && PSTATE_GRISE; // grid upload tendency falling
 		if (PSTATE_PVFALL || gufall || gdload || above || less) {
 			strcpy(line, "SOLAR suppress up");
-			sprintf(value, " ramp=%d", pstate->ramp);
-			strcat(line, value);
+			snprintf(APPEND(line), BUF16, " ramp=%d", pstate->ramp);
 			strcat(line, PSTATE_PVFALL ? " pvfall" : "");
 			strcat(line, gufall ? " gufall" : "");
 			strcat(line, gdload ? " gdload" : "");
@@ -658,8 +657,7 @@ static void calculate_pstate_ramp() {
 		int gdfall = pstate->grid > 0 && PSTATE_GFALL; // grid download tendency falling
 		if (PSTATE_PVRISE || PSTATE_EXTRA || gdfall || guload || charge || below) {
 			strcpy(line, "SOLAR suppress down");
-			sprintf(value, " ramp=%d", pstate->ramp);
-			strcat(line, value);
+			snprintf(APPEND(line), BUF16, " ramp=%d", pstate->ramp);
 			strcat(line, PSTATE_PVRISE ? " pvrise" : "");
 			strcat(line, PSTATE_EXTRA ? " extra" : "");
 			strcat(line, gdfall ? " gdfall" : "");

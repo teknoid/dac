@@ -629,7 +629,7 @@ void decode_meta_utf8(char *string) {
 void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...) {
 	const char *p;
 	struct stat st = { 0 };
-	char path[BUF128], cp[BUF16], *c;
+	char path[BUF128 + 1], cp[BUF16 + 1], *c;
 	int i;
 	FILE *fp;
 	va_list va;
@@ -651,12 +651,12 @@ void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...
 		switch (*++p) {
 		case 'c':
 			i = va_arg(va, int);
-			sprintf(cp, "%c", i);
+			snprintf(cp, BUF16, "%c", i);
 			strcat(path, cp);
 			break;
 		case 'd':
 			i = va_arg(va, int);
-			sprintf(cp, "%d", i);
+			snprintf(cp, BUF16, "%d", i);
 			strcat(path, cp);
 			break;
 		case 's':

@@ -287,7 +287,7 @@ static void get_system_status() {
 void display_fullscreen_number(int value) {
 	clear();
 	countdown_fullscreen = 10;
-	sprintf(fullscreen, "%d", value);
+	snprintf(fullscreen, 3, "%d", value);
 	paint_fullscreen();
 	refresh();
 }
@@ -295,7 +295,7 @@ void display_fullscreen_number(int value) {
 void display_fullscreen_string(char *value) {
 	clear();
 	countdown_fullscreen = 10;
-	sprintf(fullscreen, "%s", value);
+	snprintf(fullscreen, 3, "%s", value);
 	paint_fullscreen();
 	refresh();
 }
