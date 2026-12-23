@@ -635,19 +635,18 @@ static int dispatch_discovery(const char *topic, uint16_t tsize, const char *mes
 	char c1[BUF32], c2[BUF32], c3[BUF32], c4[BUF32], *name = NULL;
 
 	sscanf(topic, "%7s/%9s/%12s/%30s", c1, c2, c3, c4);
+	xdebug("TASMOTA discovery c1=%s c2=%s c3=%s c4=%s", c1, c2, c3, c4);
+
 	long int mac = strtol(c3, NULL, 16);
 	unsigned int id = mac & 0xFFFFFF;
 	tasmota_t *t = get_by_id(id);
 
-	// xdebug("TASMOTA discovery c1=%s c2=%s c3=%s c4=%s", c1, c2, c3, c4);
 	if (ends_with("config", topic, tsize)) {
 		json_scanf(message, msize, "{hn:%Q}", &name);
 		t->name = name;
 		t->online = 1;
 		xlog("TASMOTA discovery id=%06X name=%s", t->id, t->name);
 	}
-//	} else if (ends_with("sensors", topic, tsize))
-//		scan_sensor(t, message, msize);
 
 	return 0;
 }
@@ -659,7 +658,8 @@ static int dispatch_discovery(const char *topic, uint16_t tsize, const char *mes
 //        |    |      -------- suffix
 //        |    --------------- id
 //        -------------------- prefix
-// TODO use sscanf
+//
+// ! string operations won't work here because of topic/message are not null terminated !
 static void split(const char *topic, size_t size, unsigned int *id, char *prefix, char *suffix, unsigned int *idx) {
 	int slash1 = 0, slash2 = 0;
 	*id = *idx = 0;
@@ -680,14 +680,14 @@ static void split(const char *topic, size_t size, unsigned int *id, char *prefix
 	// prefix
 	if (slash1) {
 		memcpy(prefix, topic, slash1);
-		prefix[slash1] = '\0';
+		prefix[slash1] = 0;
 	}
 
 	// id
 	if (slash1 && slash2 && ((slash2 - slash1) == 7)) {
 		char idc[7];
 		memcpy(idc, &topic[slash1 + 1], 6);
-		idc[6] = '\0';
+		idc[6] = 0;
 		*id = (unsigned int) strtol(idc, NULL, 16);
 	}
 
@@ -695,14 +695,14 @@ static void split(const char *topic, size_t size, unsigned int *id, char *prefix
 	if (slash2) {
 		int len = size - slash2 - 1;
 		memcpy(suffix, &topic[slash2 + 1], len);
-		suffix[len] = '\0';
+		suffix[len] = 0;
 
 		// index
 		len--;
 		while (len > 0 && suffix[len] >= '0' && suffix[len] <= '9') {
 			if (!*idx)
 				*idx = suffix[len] - '0';
-			suffix[len] = '\0';
+			suffix[len] = 0;
 			len--;
 		}
 	}
