@@ -32,6 +32,15 @@ struct _tasmota {
 	unsigned int position;
 	unsigned int timer;
 
+	// analog inputs
+	int a0;
+	int a1;
+	int a2;
+	int a3;
+
+	// ESP32 Chip Temperature
+	float esp32_temp;
+
 	// DS18B20 temperature sensor
 	uint32_t ds18b20_id;
 	float ds18b20_temp;
@@ -57,8 +66,10 @@ struct _tasmota {
 	float htu21_temp;
 	float htu21_dew;
 
-	// ML8511 UV
-	uint16_t ml8511_uv;
+	// AHT2X temperature + humidity
+	float aht2x_humi;
+	float aht2x_temp;
+	float aht2x_dew;
 
 	// GP8403 I2C DAC
 	int gp8403_vc0;

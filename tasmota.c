@@ -311,23 +311,31 @@ static void scan_power(tasmota_t *t, const char *message, size_t msize) {
 
 static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 	char *analog = NULL;
+	char *esp32 = NULL;
 	char *ds18b20 = NULL;
 	char *bh1750 = NULL;
 	char *bmp280 = NULL;
 	char *bmp085 = NULL;
-	char *sht31 = NULL;
+	char *sht3x = NULL;
 	char *htu21 = NULL;
+	char *aht2x = NULL;
 	char *gp8403 = NULL;
 	char *sgp30 = NULL;
 	char *sgp41 = NULL;
 
-#define PATTERN_SENSORS "{ANALOG:%Q, DS18B20:%Q, BH1750:%Q, BMP280:%Q, BMP085:%Q, SHT3X:%Q, HTU21:%Q, GP8403:%Q, SGP30:%Q, SGP41:%Q}"
-	json_scanf(message, msize, PATTERN_SENSORS, &analog, &ds18b20, &bh1750, &bmp280, &bmp085, &sht31, &htu21, &gp8403, &sgp30, &sgp41);
+#define PATTERN_SENSORS "{ANALOG:%Q, ESP32:%Q, DS18B20:%Q, BH1750:%Q, BMP280:%Q, BMP085:%Q, SHT3X:%Q, HTU21:%Q, AHT2X:%Q, GP8403:%Q, SGP30:%Q, SGP41:%Q}"
+	json_scanf(message, msize, PATTERN_SENSORS, &analog, &esp32, &ds18b20, &bh1750, &bmp280, &bmp085, &sht3x, &htu21, &aht2x, &gp8403, &sgp30, &sgp41);
 
 	if (analog) {
-		json_scanf(analog, strlen(analog), "{A0:%d}", &t->ml8511_uv);
+		json_scanf(analog, strlen(analog), "{A0:%d, A1:%d, A2:%d, A3:%d}", &t->a0, &t->a1, &t->a2, &t->a3);
 		free(analog);
-		xdebug("TASMOTA sensor ML8511 %d mV", t->ml8511_uv);
+		xdebug("TASMOTA sensor ANALOG A0=%d A1=%d A2=%d A3=%d", t->a0, t->a1, t->a2, t->a3);
+	}
+
+	if (esp32) {
+		json_scanf(esp32, strlen(esp32), "{Temperature:%f}", &t->esp32_temp);
+		free(esp32);
+		xdebug("TASMOTA sensor ESP32 %.1f °C", t->esp32_temp);
 	}
 
 	if (ds18b20) {
@@ -354,16 +362,22 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 		xdebug("TASMOTA sensor BMP085 %.1f °C, %.1f hPa", t->bmp085_temp, t->bmp085_baro);
 	}
 
-	if (sht31) {
-		json_scanf(sht31, strlen(sht31), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->sht31_temp, &t->sht31_humi, &t->sht31_dew);
-		free(sht31);
-		xdebug("TASMOTA sensor SHT31 %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->sht31_temp, t->sht31_humi, t->sht31_dew);
+	if (sht3x) {
+		json_scanf(sht3x, strlen(sht3x), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->sht31_temp, &t->sht31_humi, &t->sht31_dew);
+		free(sht3x);
+		xdebug("TASMOTA sensor SHT3X %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->sht31_temp, t->sht31_humi, t->sht31_dew);
 	}
 
 	if (htu21) {
 		json_scanf(htu21, strlen(htu21), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->htu21_temp, &t->htu21_humi, &t->htu21_dew);
 		free(htu21);
 		xdebug("TASMOTA sensor HTU21 %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->htu21_temp, t->htu21_humi, t->htu21_dew);
+	}
+
+	if (aht2x) {
+		json_scanf(aht2x, strlen(aht2x), "{Temperature:%f, Humidity:%f, DewPoint:%f}", &t->aht2x_temp, &t->aht2x_humi, &t->aht2x_dew);
+		free(aht2x);
+		xdebug("TASMOTA sensor AHT2X %.1f °C, humidity %.1f %, dewpoint %.1f °C", t->aht2x_temp, t->aht2x_humi, t->aht2x_dew);
 	}
 
 	if (gp8403) {
