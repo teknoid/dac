@@ -226,7 +226,7 @@ static void collect(struct tm *now, mosmix_t *mtomorrow, mosmix_t *mtoday, mosmi
 
 // collect base load day power starting at current hour
 static void collect_day(struct tm *now, int *minutes, int *power) {
-	char line[LINEBUF * 2], value[48];
+	char line[LINEBUF * 2];
 
 	strcpy(line, "MOSMIX   day h:m:p");
 	for (int i = now->tm_hour + 1; i < 24; i++) {
@@ -252,22 +252,20 @@ static void collect_day(struct tm *now, int *minutes, int *power) {
 			}
 		}
 
-		snprintf(value, 48, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
-		strcat(line, value);
+		snprintf(APPEND(line), BUF32, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
 		*minutes += mins;
 		*power += need;
 	}
 
 	*power = round10(*power);
-	snprintf(value, 48, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
-	strcat(line, value);
+	snprintf(APPEND(line), BUF64, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
 	if (*minutes)
 		xlog(line);
 }
 
 // collect base load night power starting at current hour
 static void collect_night(struct tm *now, int *minutes, int *power) {
-	char line[LINEBUF * 2], value[48];
+	char line[LINEBUF * 2];
 
 	strcpy(line, "MOSMIX night h:m:p");
 	int i = now->tm_hour + 1, dark = 0;
@@ -302,23 +300,21 @@ static void collect_night(struct tm *now, int *minutes, int *power) {
 			}
 		}
 
-		snprintf(value, 48, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
-		strcat(line, value);
+		snprintf(APPEND(line), BUF32, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
 		*minutes += mins;
 		*power += need;
 		dark++;
 	}
 
 	*power = round10(*power);
-	snprintf(value, 48, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
-	strcat(line, value);
+	snprintf(APPEND(line), BUF64, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
 	if (*minutes)
 		xlog(line);
 }
 
 // collect heating power for this day starting at current hour
 static void collect_heating(struct tm *now, int *minutes, int *power) {
-	char line[LINEBUF * 2], value[48];
+	char line[LINEBUF * 2];
 
 	strcpy(line, "MOSMIX  heat h:m:p");
 	for (int i = now->tm_hour + 1; i < 24; i++) {
@@ -333,15 +329,13 @@ static void collect_heating(struct tm *now, int *minutes, int *power) {
 		if (mins < 0)
 			mins = need = 0;
 
-		snprintf(value, 48, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
-		strcat(line, value);
+		snprintf(APPEND(line), BUF32, " %s%d:%d:%d", get_flag(p), p->hour, mins, need);
 		*minutes += mins;
 		*power += need;
 	}
 
 	*power = round10(*power);
-	snprintf(value, 48, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
-	strcat(line, value);
+	snprintf(APPEND(line), BUF64, " --> minutes=%d hours=%.1f power=%d", *minutes, FLOAT60(*minutes), *power);
 	if (*minutes)
 		xdebug(line);
 }

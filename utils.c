@@ -279,183 +279,91 @@ void* xerrv(const char *format, ...) {
 	return (void*) 0;
 }
 
-void xlogl_start(char *line, const char *s) {
-	if (s)
-		strcpy(line, s);
-	else
-		line[0] = '\0';
-}
-
-void xlogl_bits(char *line, const char *name, int bits) {
-	char c[32];
-	if (name)
-		snprintf(c, 32, " %s:"BYTE2BIN_PATTERN, name, BYTE2BIN(bits));
-	else
-		snprintf(c, 32, BYTE2BIN_PATTERN, BYTE2BIN(bits));
-	strncat(line, c, 32);
-}
-
-void xlogl_bits16(char *line, const char *name, int bits) {
-	char c[32];
-	if (name)
-		snprintf(c, 32, " %s:"BYTE2BIN_PATTERN16, name, BYTE2BIN16(bits));
-	else
-		snprintf(c, 32, BYTE2BIN_PATTERN16, BYTE2BIN16(bits));
-	strncat(line, c, 32);
-}
-
-void xlogl_float(char *line, const char *name, float value) {
-	char pair[32];
-	snprintf(pair, 32, " %s:%.1f", name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_float_b(char *line, const char *name, float value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:"BBLU"%.1f"RESET, name, value);
-	strncat(line, pair, 32);
-}
-
 void xlogl_float_noise(char *line, float noise, int invers, const char *name, float value) {
-	char pair[32];
 	if (noise > 0.0) {
 		// compare against noise
 		if (invers) {
 			if (value <= noise * -1.0)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
 			else if (value >= noise)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%.2f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%.2f"RESET, name, value);
 		} else {
 			if (value >= noise)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
 			else if (value <= noise * -1.0)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%.1f"RESET, name, value);
 		}
 	} else {
 		// compare against zero
 		if (invers) {
 			if (value < 0.0)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
 			else if (value > 0)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%.1f"RESET, name, value);
 		} else {
 			if (value > 0.0)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%.1f"RESET, name, value);
 			else if (value < 0)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%.1f"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%.1f"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%.1f"RESET, name, value);
 		}
 	}
-	strncat(line, pair, 32);
 }
 
 void xlogl_percent10(char *line, const char *name, int value) {
-	char pair[32];
 	if (value == 0)
-		snprintf(pair, 32, " "BOLD"%s:0"RESET, name);
+		snprintf(APPEND(line), BUF32, " "BOLD"%s:0"RESET, name);
 	else if (value < 900)
-		snprintf(pair, 32, " "BOLD"%s:"BRED"%.1f"RESET, name, FLOAT10(value));
+		snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%.1f"RESET, name, FLOAT10(value));
 	else if (value > 1000)
-		snprintf(pair, 32, " "BOLD"%s:"BGRN"%.1f"RESET, name, FLOAT10(value));
+		snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%.1f"RESET, name, FLOAT10(value));
 	else
-		snprintf(pair, 32, " "BOLD"%s:%.1f"RESET, name, FLOAT10(value));
-	strncat(line, pair, 32);
-}
-
-void xlogl_int(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " %s:%d", name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_int_r(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:"BRED"%d"RESET, name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_int_y(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:"BYEL"%d"RESET, name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_int_g(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_int_b(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:"BBLU"%d"RESET, name, value);
-	strncat(line, pair, 32);
-}
-
-void xlogl_int_B(char *line, const char *name, int value) {
-	char pair[32];
-	snprintf(pair, 32, " "BOLD"%s:%d"RESET, name, value);
-	strncat(line, pair, 32);
+		snprintf(APPEND(line), BUF32, " "BOLD"%s:%.1f"RESET, name, FLOAT10(value));
 }
 
 void xlogl_int_noise(char *line, int noise, int invers, const char *name, int value) {
-	char pair[32];
 	if (noise) {
 		// compare against noise
 		if (invers) {
 			if (value <= noise * -1)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
 			else if (value >= noise)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%d"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%d"RESET, name, value);
 		} else {
 			if (value >= noise)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
 			else if (value <= noise * -1)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%d"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%d"RESET, name, value);
 		}
 	} else {
 		// compare against zero
 		if (invers) {
 			if (value < 0)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
 			else if (value > 0)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%d"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%d"RESET, name, value);
 		} else {
 			if (value > 0)
-				snprintf(pair, 32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BGRN"%d"RESET, name, value);
 			else if (value < 0)
-				snprintf(pair, 32, " "BOLD"%s:"BRED"%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:"BRED"%d"RESET, name, value);
 			else
-				snprintf(pair, 32, " "BOLD"%s:%d"RESET, name, value);
+				snprintf(APPEND(line), BUF32, " "BOLD"%s:%d"RESET, name, value);
 		}
 	}
-	strncat(line, pair, 32);
-}
-
-void xlogl_end(char *line, size_t len, const char *s) {
-	if (s) {
-		strcat(line, " ");
-		strcat(line, s);
-	}
-
-	int l = strlen(line);
-	if (l > len)
-		xerr("UTILS !!! Warning !!! segfault approaching due to line buffer is too small: strlen %d > sizeof %d", l, len);
-
-	xlog(line);
 }
 
 //
@@ -721,7 +629,7 @@ void decode_meta_utf8(char *string) {
 void create_sysfslike(char *dir, char *fname, char *fvalue, const char *fmt, ...) {
 	const char *p;
 	struct stat st = { 0 };
-	char path[128], cp[10], *c;
+	char path[BUF128], cp[BUF16], *c;
 	int i;
 	FILE *fp;
 	va_list va;
@@ -1134,7 +1042,7 @@ void append_line_csv(void *line, int cols, int offset, const char *filename) {
 	xdebug("UTILS appended %s", filename);
 }
 void dump_table(void *table, int cols, int rows, int highlight_row, const char *title, const char *header) {
-	char c[cols * 8 + 16], v[16];
+	char c[cols * 8 + 16];
 
 	if (title)
 		xlog(title);
@@ -1147,33 +1055,29 @@ void dump_table(void *table, int cols, int rows, int highlight_row, const char *
 
 	int *p = (int*) table;
 	for (int y = 0; y < rows; y++) {
-		snprintf(v, 16, "[%02d] ", y);
-		strcpy(c, v);
+		snprintf(APPEND(c), 16, "[%02d] ", y);
 		if (y == highlight_row)
 			strcat(c, BOLD);
-		for (int x = 0; x < cols; x++) {
-			snprintf(v, 8, "%5d ", *p++);
-			strcat(c, v);
-		}
+		for (int x = 0; x < cols; x++)
+			snprintf(APPEND(c), 8, "%5d ", *p++);
 		if (y == highlight_row)
 			strcat(c, RESET);
+
 		xlog(c);
 	}
 }
 
 void dump_array(void *array, int size, const char *idx, const char *title) {
-	char c[size * 8 + 16], v[16];
+	char c[size * 8 + 16];
 
 	if (title)
 		xlog(title);
 
-	snprintf(v, 16, "%s ", idx);
-	strcpy(c, v);
+	snprintf(APPEND(c), 16, "%s ", idx);
 	int *p = (int*) array;
-	for (int x = 0; x < size; x++) {
-		snprintf(v, 8, "%5d ", *p++);
-		strcat(c, v);
-	}
+	for (int x = 0; x < size; x++)
+		snprintf(APPEND(c), 8, "%5d ", *p++);
+
 	xlog(c);
 }
 

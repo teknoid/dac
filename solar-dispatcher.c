@@ -408,15 +408,16 @@ static void json() {
 
 static void print_dstate() {
 	char line[BUF256 * 2], value[6]; // 256 is not enough due to color escape sequences!!!
-	xlogl_start(line, "DSTATE ");
-	xlogl_bits16(line, NULL, dstate->flags);
-	xlogl_int(line, "DLimit", AKKU->dlimit);
+
+	strcpy(line, "DSTATE ");
+	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(dstate->flags));
+	snprintf(APPEND(line), BUF16, " CLimit:%d", AKKU->climit);
+	snprintf(APPEND(line), BUF16, " DLimit:%d", AKKU->climit);
 	if (GSTATE_ONLINE) {
-		xlogl_int(line, "CLimit", AKKU->climit);
-		xlogl_int(line, "CLoad", dstate->cload);
-		xlogl_int(line, "RLoad", dstate->rload);
-		xlogl_int(line, "Ramp", dstate->ramp);
-		xlogl_int(line, "Steal", dstate->steal);
+		snprintf(APPEND(line), BUF16, " CLoad:%d", dstate->cload);
+		snprintf(APPEND(line), BUF16, " RLoad:%d", dstate->rload);
+		snprintf(APPEND(line), BUF16, " Ramp:%d", dstate->ramp);
+		snprintf(APPEND(line), BUF16, " Steal:%d", dstate->steal);
 	}
 	strcat(line, "   ");
 	for (device_t **dd = potd->devices; *dd; dd++) {
@@ -466,9 +467,9 @@ static void print_dstate() {
 	strcat(line, "   potd:");
 	strcat(line, potd->name);
 	if (dstate->lock)
-		xlogl_int(line, "   Lock", dstate->lock);
+		snprintf(APPEND(line), BUF16, "   Lock:%d", dstate->lock);
 
-	xlogl_end(line, strlen(line), 0);
+	xlog(line);
 }
 
 static int select_program(const potd_t *p) {

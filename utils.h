@@ -22,6 +22,7 @@
 #define msleep(x)				usleep(x * 1000)
 
 #define EMPTY(s)				(s == NULL || strlen(s) == 0)
+#define APPEND(s)				((s) + strlen(s))
 
 #define SPACEMASK32				0x01010101
 #define SPACEMASK64				0x0101010101010101
@@ -50,6 +51,16 @@
 #define ROUND5(x)				(-3  < ((x) % 5)   && ((x) % 5)   < 3)  ? ((x) / 5   * 5)   : ((x) / 5   * 5   + 5)
 #define ROUND10(x)				(-5  < ((x) % 10)  && ((x) % 10)  < 5)  ? ((x) / 10  * 10)  : ((x) / 10  * 10  + 10)
 #define ROUND100(x)				(-50 < ((x) % 100) && ((x) % 100) < 50) ? ((x) / 100 * 100) : ((x) / 100 * 100 + 100)
+
+#define MINLY					(now->tm_sec  == 0)
+#define HOURLY					(now->tm_min  == 0 && now->tm_sec == 0)
+#define DAILY					(now->tm_hour == 0 && now->tm_min == 0 && now->tm_sec == 0)
+
+#define XLOGL_INT_R(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BRED"%d"RESET, k, v);
+#define XLOGL_INT_Y(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BYEL"%d"RESET, k, v);
+#define XLOGL_INT_G(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BGRN"%d"RESET, k, v);
+#define XLOGL_INT_B(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BBLU"%d"RESET, k, v);
+#define XLOGL_INT_BOLD(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:%d"RESET, k, v);
 
 #define CUT(x, y) \
 		if (x > 0 && x > y) \
@@ -86,10 +97,6 @@
   ((x) & 0x0004 ? '1' : '0'), \
   ((x) & 0x0002 ? '1' : '0'), \
   ((x) & 0x0001 ? '1' : '0')
-
-#define MINLY					(now->tm_sec  == 0)
-#define HOURLY					(now->tm_min  == 0 && now->tm_sec == 0)
-#define DAILY					(now->tm_hour == 0 && now->tm_min == 0 && now->tm_sec == 0)
 
 // loop control - store actual time
 #define LOCALTIME \
@@ -139,21 +146,9 @@ int xerr(const char *format, ...);
 int xerri(int ret, const char *format, ...);
 void* xerrv(const char *format, ...);
 
-void xlogl_start(char *line, const char *s);
-void xlogl_bits(char *line, const char *name, int bits);
-void xlogl_bits16(char *line, const char *name, int bits);
-void xlogl_float(char *line, const char *name, float value);
-void xlogl_float_b(char *line, const char *name, float value);
 void xlogl_float_noise(char *line, float noise, int invers, const char *name, float value);
 void xlogl_percent10(char *line, const char *name, int value);
-void xlogl_int(char *line, const char *name, int value);
-void xlogl_int_r(char *line, const char *name, int value);
-void xlogl_int_y(char *line, const char *name, int value);
-void xlogl_int_g(char *line, const char *name, int value);
-void xlogl_int_b(char *line, const char *name, int value);
-void xlogl_int_B(char *line, const char *name, int value);
 void xlogl_int_noise(char *line, int noise, int invers, const char *name, int value);
-void xlogl_end(char *line, size_t len, const char *s);
 
 int elevate_realtime(int cpu);
 

@@ -5,6 +5,7 @@
 #include <signal.h>
 #include <string.h>
 #include <semaphore.h>
+#include <ansi-color-codes.h>
 
 #include <modbus/modbus.h>
 
@@ -195,7 +196,7 @@ static void json() {
 }
 
 static void collect_average_247() {
-	char line1[BUF256], line2[BUF256], value[10];
+	char line1[BUF256], line2[BUF256];
 
 	ZERO(pstate_average_247);
 	for (int h = 0; h < 24; h++) {
@@ -234,10 +235,8 @@ static void collect_average_247() {
 	strcpy(line2, "SOLAR average 24/7 load: { ");
 	for (int h = 0; h < 24; h++) {
 		pstate_t *pavg = &pstate_average_247[h];
-		snprintf(value, 10, " %4d%c", pavg->akku, h < 23 ? ',' : '}');
-		strcat(line1, value);
-		snprintf(value, 10, " %4d%c", pavg->load, h < 23 ? ',' : '}');
-		strcat(line2, value);
+		snprintf(APPEND(line1), 10, " %4d%c", pavg->akku, h < 23 ? ',' : '}');
+		snprintf(APPEND(line2), 10, " %4d%c", pavg->load, h < 23 ? ',' : '}');
 		mosmix_update_akku_load(h, pavg->akku, pavg->load);
 	}
 	xlog(line1);
@@ -256,59 +255,59 @@ static void collect_average_247() {
 }
 
 static void print_gstate() {
-	char line[BUF256 * 2], value[10]; // 256 is not enough due to color escape sequences!!!
-	xlogl_start(line, "GSTATE ");
-	xlogl_bits16(line, NULL, gstate->flags);
-	xlogl_int_b(line, "∑PV", gstate->pv);
+	char line[BUF256 * 2]; // 256 is not enough due to color escape sequences!!!
+
+	strcpy(line, "GSTATE ");
+	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(gstate->flags));
+	XLOGL_INT_B(line, "∑PV", gstate->pv)
 	xlogl_int_noise(line, NOISE10, 1, "Grid↓", gstate->consumed);
 	xlogl_int_noise(line, NOISE10, 0, "Grid↑", gstate->produced);
-	xlogl_int(line, "Akku↓", CS_DAY->charged);
-	xlogl_int(line, "Akku↑", CS_DAY->discharged);
-	xlogl_int(line, "SoP", gstate->sop);
-	xlogl_float(line, "SoC", FLOAT10(gstate->soc));
-	xlogl_float(line, "Ti", sensor->tin);
-	xlogl_float(line, "To", sensor->tout);
+	snprintf(APPEND(line), BUF16, " Akku↓:%d", CS_DAY->charged);
+	snprintf(APPEND(line), BUF16, " Akku↑:%d", CS_DAY->discharged);
+	snprintf(APPEND(line), BUF16, " SoP:%d", gstate->sop);
+	snprintf(APPEND(line), BUF16, " SoC:%.1f", FLOAT10(gstate->soc));
+	snprintf(APPEND(line), BUF16, " Ti:%.1f", sensor->tin);
+	snprintf(APPEND(line), BUF16, " To:%.1f", sensor->tout);
 	if (GSTATE_ONLINE) {
-		xlogl_int(line, "PVMin", minmm->pv);
-		xlogl_int(line, "PVAvg", avgmm->pv);
-		xlogl_int(line, "PVMax", maxmm->pv);
-		xlogl_int(line, "Today", gstate->today);
-		xlogl_int(line, "Tomo", gstate->tomorrow);
-		xlogl_int(line, "SoD", gstate->sod);
-		xlogl_int(line, "EoD", gstate->eod);
+		snprintf(APPEND(line), BUF16, " PVMin:%d", minmm->pv);
+		snprintf(APPEND(line), BUF16, " PVAvg:%d", avgmm->pv);
+		snprintf(APPEND(line), BUF16, " PVMax:%d", maxmm->pv);
+		snprintf(APPEND(line), BUF16, " Today:%d", gstate->today);
+		snprintf(APPEND(line), BUF16, " Tomo:%d", gstate->tomorrow);
+		snprintf(APPEND(line), BUF16, " SoD:%d", gstate->sod);
+		snprintf(APPEND(line), BUF16, " EoD:%d", gstate->eod);
 		xlogl_percent10(line, "Foca", gstate->forecast);
 	} else {
-		xlogl_float(line, "TTL", FLOAT60(gstate->ttl));
-		xlogl_int(line, "Usable", gstate->usable);
-		xlogl_int(line, "Needed", gstate->needed);
+		snprintf(APPEND(line), BUF16, " TTL:%.1f", FLOAT60(gstate->ttl));
+		snprintf(APPEND(line), BUF16, " Usable:%d", gstate->usable);
+		snprintf(APPEND(line), BUF16, " Needed:%d", gstate->needed);
 		xlogl_percent10(line, "Surv", gstate->survive);
 	}
-	snprintf(value, 10, GSTATE_STABLE_3M ? " -" : GSTATE_UNSTABLE_3M ? " ~" : "  ");
-	strcat(line, value);
-	xlogl_end(line, strlen(line), 0);
+	snprintf(APPEND(line), BUF16, GSTATE_STABLE_3M ? " -" : GSTATE_UNSTABLE_3M ? " ~" : "  ");
+	xlog(line);
 }
 
 static void print_pstate() {
-	char line[BUF256 * 2], value[10]; // 256 is not enough due to color escape sequences!!!
-	xlogl_start(line, "PSTATE ");
-	xlogl_bits16(line, NULL, pstate->flags);
-	xlogl_int_b(line, "Load", pstate->load);
+	char line[BUF256 * 2]; // 256 is not enough due to color escape sequences!!!
+
+	strcpy(line, "PSTATE ");
+	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(pstate->flags));
+	XLOGL_INT_B(line, "Load", pstate->load);
 	xlogl_int_noise(line, NOISE10, 1, "Akku", pstate->akku);
 	xlogl_int_noise(line, NOISE10, 1, "Grid", pstate->grid);
-	snprintf(value, 10, " I:%d:%d", inv1->state, inv2->state);
-	strcat(line, value);
+	snprintf(APPEND(line), BUF16, " I:%d:%d", inv1->state, inv2->state);
 	if (GSTATE_ONLINE) {
-		xlogl_int(line, "PV", pstate->pv);
-		xlogl_int(line, "AC1", pstate->ac1);
-		xlogl_int(line, "AC2", pstate->ac2);
-		xlogl_int(line, "Steal", pstate->steal);
-		xlogl_int(line, "Surp", pstate->surp);
-		xlogl_int(line, "ΔSL", pstate->dsl);
-		xlogl_int(line, "Target", pstate->target);
-		xlogl_int(line, "ΔTL", pstate->dtl);
+		snprintf(APPEND(line), BUF16, " PV:%d", pstate->pv);
+		snprintf(APPEND(line), BUF16, " AC1:%d", pstate->ac1);
+		snprintf(APPEND(line), BUF16, " AC2:%d", pstate->ac2);
+		snprintf(APPEND(line), BUF16, " Steal:%d", pstate->steal);
+		snprintf(APPEND(line), BUF16, " Surp:%d", pstate->surp);
+		snprintf(APPEND(line), BUF16, " ΔSL:%d", pstate->dsl);
+		snprintf(APPEND(line), BUF16, " Target:%d", pstate->target);
+		snprintf(APPEND(line), BUF16, " ΔTL:%d", pstate->dtl);
 		xlogl_int_noise(line, NOISE10, 0, "Ramp", pstate->ramp);
 	}
-	xlogl_end(line, strlen(line), 0);
+	xlog(line);
 }
 
 static void calculate_counter() {
