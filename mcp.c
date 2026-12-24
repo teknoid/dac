@@ -93,9 +93,9 @@
 #include <arpa/inet.h>
 
 #include "ledstrip.h"
+#include "i2c-lcd.h"
 #include "network.h"
 #include "tasmota.h"
-#include "i2c-lcd.h"
 #include "utils.h"
 #include "mqtt.h"
 #include "mcp.h"
@@ -303,14 +303,6 @@ void mcp_notify(const char *title, const char *text, const char *sound, const ch
 		system(command);
 	}
 #endif
-
-#ifdef HANDY
-	// whatever
-#endif
-
-#ifdef TOILET
-	// whatever
-#endif
 }
 
 // register a new module in the module chain
@@ -381,7 +373,7 @@ int mcp_main(int argc, char **argv) {
 	// install signal handler
 	catch_signals();
 
-	mqtt_notify("MCP online", mcp->hostname, NULL, 0);
+	mcp_notify("MCP online", mcp->hostname, NULL, 0);
 	pause();
 
 	// shut down telnet console server

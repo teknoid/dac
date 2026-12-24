@@ -255,7 +255,7 @@ static void collect_average_247() {
 }
 
 static void print_gstate() {
-	char line[BUF256 * 2]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF512]; // 256 is not enough due to color escape sequences!!!
 
 	strcpy(line, "GSTATE ");
 	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(gstate->flags));
@@ -288,7 +288,7 @@ static void print_gstate() {
 }
 
 static void print_pstate() {
-	char line[BUF256 * 2]; // 256 is not enough due to color escape sequences!!!
+	char line[BUF512]; // 256 is not enough due to color escape sequences!!!
 
 	strcpy(line, "PSTATE ");
 	snprintf(APPEND(line), BUF32, BYTE2BIN_PATTERN16, BYTE2BIN16(pstate->flags));
@@ -462,6 +462,7 @@ static void calculate_gstate_online() {
 	}
 
 	// moving clouds - permanent pv up and down
+	xlog("SOLAR ΔPV c=%2d cc=%3d s=%4d ss=%5d", deltac->pv, deltacc->pv, deltas->pv, deltass->pv);
 	int dc = deltacc->pv > DELTACC || deltac->pv > DELTACC / 10;
 	int ds = deltass->pv > DELTASS || deltas->pv > DELTASS / 10;
 	if (dc || ds) {
@@ -598,7 +599,6 @@ static void calculate_gstate() {
 	// add 1min deltas to 10min deltas
 	iadd(deltacc, deltac, PSTATE_SIZE);
 	iadd(deltass, deltas, PSTATE_SIZE);
-	xlog("SOLAR PV   deltac=%3d deltacc=%3d   deltas=%4d deltass=%4d", deltac->pv, deltacc->pv, deltas->pv, deltass->pv);
 
 	// offline when average surplus goes below minimum
 	int online = pstate->pv > params->minimum || avgmm->pv > params->minimum;
@@ -722,7 +722,7 @@ static void calculate_pstate_target_steal() {
 
 	// push down load target if average pv goes below
 	HICUT(pstate->target, avgss->pv - safety)
-	LOCUT(pstate->target, params->minimum)
+	LOCUT(pstate->target, 0)
 
 	// push up akku steal if average charge goes above
 	LOCUT(pstate->steal, avgss->akku + safety)

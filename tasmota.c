@@ -331,6 +331,7 @@ static void scan_sensor(tasmota_t *t, const char *message, size_t msize) {
 		xdebug("TASMOTA sensor ANALOG A0=%d A1=%d A2=%d A3=%d", t->a0, t->a1, t->a2, t->a3);
 	}
 
+	// SetOption146 1
 	if (esp32) {
 		json_scanf(esp32, strlen(esp32), "{Temperature:%f}", &t->esp32_temp);
 		free(esp32);

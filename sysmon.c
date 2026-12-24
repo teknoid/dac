@@ -82,7 +82,7 @@ static void mem() {
 static void disk() {
 	struct statvfs buffer;
 
-	int ret = statvfs("/", &buffer);
+	int ret = statvfs(SLASH, &buffer);
 	if (!ret) {
 		unsigned long total_mb = buffer.f_blocks * buffer.f_frsize / 1024 / 1024;
 		unsigned long avail_mb = buffer.f_bfree * buffer.f_frsize / 1024 / 1024;
@@ -148,7 +148,7 @@ static void transmit() {
 	struct tm *tm_now = localtime(&t);
 	strftime(now, sizeof(now), TIMEFORMAT, tm_now);
 
-#define JSON "{\"Hostname\":\"%s\", \"Time\":\"%s\", \"Boot\":\"%s\", \"Cpu\":\"%.1f\", \"Mem\":\"%.1f\", \"Disk\":%.1f, \"Therm\":%.1f}"
+#define JSON "{\"Hostname\":\"%s\", \"Time\":\"%s\", \"Boot\":\"%s\", \"Cpu\":%.1f, \"Mem\":%.1f, \"Disk\":%.1f, \"Therm\":%.1f}"
 
 	snprintf(message, 0xff, JSON, mcp->hostname, now, boot, tele->cpu, tele->mem, tele->disk, tele->therm);
 	snprintf(topic, 0xff, "tele/%06X/STATE", mcp->id);

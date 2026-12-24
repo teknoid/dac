@@ -340,18 +340,18 @@ uint64_t getmac(const char *device) {
 	return mac;
 }
 
-uint64_t string2mac(const char *mac) {
+uint64_t string2mac(const char *smac) {
 	unsigned int u[6]; // %x needs "unsigned int"
 
-	int c = sscanf(mac, "%x:%x:%x:%x:%x:%x", u, u + 1, u + 2, u + 3, u + 4, u + 5);
+	int c = sscanf(smac, "%x:%x:%x:%x:%x:%x", u, u + 1, u + 2, u + 3, u + 4, u + 5);
 	if (c != 6)
 		return 0;
 
-	uint64_t x = 0;
+	uint64_t mac = 0;
 	for (int i = 0; i < 6; i++)
-		x = (x << 8) | (u[i] & 0xff);
+		mac = (mac << 8) | (u[i] & 0xff);
 
-	return x;
+	return mac;
 }
 
 void mac2string(char *smac, uint64_t mac) {

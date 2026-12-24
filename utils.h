@@ -13,6 +13,9 @@
 #define XLOG_SYSLOG				2
 #define XLOG_FILE				3
 
+#define BUF4K					4096
+#define BUF1K					1024
+#define BUF512					512
 #define BUF256					256
 #define BUF128					128
 #define BUF64					64
