@@ -21,7 +21,7 @@
 #define DELTAS					1
 #define DELTAM					5
 #define DELTACC					100
-#define DELTASS					10000
+#define DELTASS					100000
 #define SPIKE					500
 #define SUSPICIOUS_INVERTER		500
 #define EMERGENCY				2000
@@ -461,6 +461,14 @@ static void calculate_gstate_online() {
 		xdebug("SOLAR set gstate FLAG_STABLE");
 	}
 
+	// moving clouds - permanent pv up and down
+	int dc = deltacc->pv > DELTACC || deltac->pv > DELTACC / 10;
+	int ds = deltass->pv > DELTASS || deltas->pv > DELTASS / 10;
+	if (dc || ds) {
+		gstate->flags |= FLAG_CLOUDY;
+		xlog("SOLAR set FLAG_CLOUDY dc=%d ds=%d", dc, ds);
+	}
+
 	// force off when average pv goes below baseload
 	if (avgmm->pv < params->baseload) {
 		gstate->flags |= FLAG_FORCE_OFF;
@@ -581,9 +589,24 @@ static void calculate_gstate() {
 	HICUT(gstate->success, 2000)
 	xdebug("SOLAR pv=%d sod=%d eod=%d success=%.1f%%", gstate->pv, gstate->sod, gstate->eod, FLOAT10(gstate->success));
 
+	// clear 10min deltas every 10 minutes
+	if (now->tm_min % 10 == 0) {
+		ZEROP(deltacc);
+		ZEROP(deltass);
+	}
+
+	// add 1min deltas to 10min deltas
+	iadd(deltacc, deltac, PSTATE_SIZE);
+	iadd(deltass, deltas, PSTATE_SIZE);
+	xlog("SOLAR PV   deltac=%3d deltacc=%3d   deltas=%4d deltass=%4d", deltac->pv, deltacc->pv, deltas->pv, deltass->pv);
+
 	// offline when average surplus goes below minimum
 	int online = pstate->pv > params->minimum || avgmm->pv > params->minimum;
 	online ? calculate_gstate_online() : calculate_gstate_offline();
+
+	// clear 1min deltas
+	ZEROP(deltac);
+	ZEROP(deltas);
 
 	print_gstate();
 }
@@ -671,9 +694,6 @@ static void calculate_pstate_ramp() {
 }
 
 static void calculate_pstate_target_steal() {
-	// moving clouds - permanent pv up and down
-	int cloudy = deltacc->pv > DELTACC || deltass->pv > DELTASS;
-
 	// safety distance
 	int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum;
 
@@ -690,7 +710,7 @@ static void calculate_pstate_target_steal() {
 		int target = avgmm->pv;
 		HICUT(target, minm->pv)
 
-		if (cloudy)
+		if (GSTATE_CLOUDY)
 			HICUT(target, minmm->pv)
 
 		if (PSTATE_PVFALL && target > pstate->target)
@@ -702,7 +722,7 @@ static void calculate_pstate_target_steal() {
 
 	// push down load target if average pv goes below
 	HICUT(pstate->target, avgss->pv - safety)
-	LOCUT(pstate->target, 0)
+	LOCUT(pstate->target, params->minimum)
 
 	// push up akku steal if average charge goes above
 	LOCUT(pstate->steal, avgss->akku + safety)
@@ -1105,16 +1125,6 @@ static void minly() {
 	// calculate counter, global state and statistics
 	calculate_counter();
 	calculate_gstate();
-
-	// copy & reset delta sum and delta count every 5 minutes
-	if (now->tm_min % 5 == 0) {
-		memcpy(deltacc, deltac, sizeof(pstate_t));
-		memcpy(deltass, deltas, sizeof(pstate_t));
-		ZEROP(deltac);
-		ZEROP(deltas);
-#define DELTAXX "SOLAR deltacc pv=%3d grid=%3d akku=%3d load=%3d   deltass pv=%4d grid=%4d akku=%4d load=%4d"
-		xlog(DELTAXX, deltacc->pv, deltacc->grid, deltacc->akku, deltacc->load, deltass->pv, deltass->grid, deltass->akku, deltass->load);
-	}
 }
 
 static void loop() {

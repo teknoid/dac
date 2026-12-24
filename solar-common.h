@@ -24,13 +24,15 @@
 #define FLAG_AKKU_DCHARGE		(1 << 10)
 
 // gstate flags
-#define FLAG_HEATING			(1 << 4)
-#define FLAG_CHARGE_AKKU		(1 << 3)
-#define FLAG_PRIO_AKKU			(1 << 2)
-#define FLAG_FORCE_OFF			(1 << 1)
+#define FLAG_HEATING			(1 << 5)
+#define FLAG_CHARGE_AKKU		(1 << 4)
+#define FLAG_PRIO_AKKU			(1 << 3)
+#define FLAG_FORCE_OFF			(1 << 2)
+#define FLAG_CLOUDY				(1 << 1)
 #define FLAG_ONLINE				(1 << 0)
 
 #define GSTATE_ONLINE			(gstate->flags & FLAG_ONLINE)
+#define GSTATE_CLOUDY			(gstate->flags & FLAG_CLOUDY)
 #define GSTATE_FORCE_OFF		(gstate->flags & FLAG_FORCE_OFF)
 #define GSTATE_PRIO_AKKU		(gstate->flags & FLAG_PRIO_AKKU)
 #define GSTATE_CHARGE_AKKU		(gstate->flags & FLAG_CHARGE_AKKU)
