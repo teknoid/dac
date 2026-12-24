@@ -30,10 +30,12 @@ typedef struct mcp_context_t {
 	uint64_t mac;
 	uint32_t id;
 	pid_t pid;
+	time_t last_notify;
 } mcp_context_t;
 
 extern mcp_context_t *mcp;
 
+void mcp_notify(const char *title, const char *text, const char *sound, const char color);
 void mcp_register(const char *name, const int prio, const init_t init, const stop_t stop, const loop_t loop, const cons_t cons);
 
 void mcp_init();

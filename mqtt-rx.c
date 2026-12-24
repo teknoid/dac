@@ -17,7 +17,6 @@
 #include "tasmota.h"
 #include "network.h"
 #include "sensors.h"
-#include "notify.h"
 #include "solar.h"
 #include "utils.h"
 #include "mqtt.h"
@@ -83,7 +82,7 @@ static int dispatch_notification(struct mqtt_response_publish *p) {
 	char *title = NULL, *text = NULL, *sound = NULL, color = 0;
 	json_scanf(message, msize, "{title:%Q, text:%Q, sound:%Q, color:%c}", &title, &text, &sound, color);
 
-	notify(title, text, sound, color);
+	mcp_notify(title, text, sound, color);
 
 	free(title);
 	free(text);
