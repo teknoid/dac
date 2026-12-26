@@ -694,38 +694,38 @@ static void calculate_pstate_ramp() {
 }
 
 static void calculate_pstate_target_steal() {
-	// safety distance
-	int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum;
-
-	// single step grid-driven target adjust every 10 seconds
+	// recalculate every 10 seconds
 	if (now->tm_sec % 10 == 0) {
-		if (avgss->grid > RAMP)
-			pstate->target -= RAMP;
-		if (avgss->grid < params->minimum * -1)
-			pstate->target += RAMP;
-	}
+		int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum; // safety distance
+		int target = avgss->pv - safety;
+		int steal = avgss->akku + safety;
 
-	// recalculate load target and akku steal once per minute
-	if (MINLY) {
-		int target = avgmm->pv;
+		// not above old value if pv is falling
+		if (PSTATE_PVFALL) {
+			HICUT(target, pstate->target)
+			LOCUT(steal, pstate->steal)
+		}
+
+		// not above 1min minimum (pv) / maximum (akku)
 		HICUT(target, minm->pv)
+		LOCUT(steal, maxm->akku)
 
-		if (GSTATE_CLOUDY)
+		// not above 10min minimum (pv) / maximum (akku) when cloudy
+		if (GSTATE_CLOUDY) {
 			HICUT(target, minmm->pv)
+			LOCUT(steal, maxmm->akku)
+		}
 
-		if (PSTATE_PVFALL && target > pstate->target)
-			target = pstate->target;
-
-		pstate->target = round10(target - safety);
-		pstate->steal = round10(maxm->akku + safety);
+		pstate->target = round10(target);
+		pstate->steal = round10(steal);
 	}
 
 	// push down load target if average pv goes below
-	HICUT(pstate->target, avgss->pv - safety)
+	HICUT(pstate->target, avgss->pv)
 	LOCUT(pstate->target, 0)
 
 	// push up akku steal if average charge goes above
-	LOCUT(pstate->steal, avgss->akku + safety)
+	LOCUT(pstate->steal, avgss->akku)
 	HICUT(pstate->steal, 0)
 
 	// delta surplus to load

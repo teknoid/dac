@@ -45,12 +45,6 @@
 #define IN(x, y)				(-y < x && x < y)
 #define OUT(x, y)				(x < -y && y < x)
 
-#define HICUT(x, y)				if (x > y) x = y;
-#define LOCUT(x, y)				if (x < y) x = y;
-
-#define SHAPE(x, y)				if (-y < x && x < y) x = y;
-#define ZSHAPE(x, y)			if (-y < x && x < y) x = 0;
-
 #define ROUND5(x)				(-3  < ((x) % 5)   && ((x) % 5)   < 3)  ? ((x) / 5   * 5)   : ((x) / 5   * 5   + 5)
 #define ROUND10(x)				(-5  < ((x) % 10)  && ((x) % 10)  < 5)  ? ((x) / 10  * 10)  : ((x) / 10  * 10  + 10)
 #define ROUND100(x)				(-50 < ((x) % 100) && ((x) % 100) < 50) ? ((x) / 100 * 100) : ((x) / 100 * 100 + 100)
@@ -58,6 +52,12 @@
 #define MINLY					(now->tm_sec  == 0)
 #define HOURLY					(now->tm_min  == 0 && now->tm_sec == 0)
 #define DAILY					(now->tm_hour == 0 && now->tm_min == 0 && now->tm_sec == 0)
+
+#define HICUT(x, y)				if (x > y) x = y;
+#define LOCUT(x, y)				if (x < y) x = y;
+
+#define SHAPE(x, y)				if (-y < x && x < y) x = y;
+#define ZSHAPE(x, y)			if (-y < x && x < y) x = 0;
 
 #define XLOGL_INT_R(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BRED"%d"RESET, k, v);
 #define XLOGL_INT_Y(l, k, v)	snprintf(APPEND(l), BUF32, " "BOLD"%s:"BYEL"%d"RESET, k, v);
