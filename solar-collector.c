@@ -1115,7 +1115,6 @@ static void minly() {
 
 static void loop() {
 	struct tm tmhist;
-	memcpy(&tmhist, &tmnow, sizeof(struct tm));
 
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
 		return xlog("Error setting pthread_setcancelstate");
