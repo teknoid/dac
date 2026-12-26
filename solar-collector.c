@@ -696,7 +696,7 @@ static void calculate_pstate_ramp() {
 static void calculate_pstate_target_steal() {
 	// recalculate every 10 seconds
 	if (now->tm_sec % 10 == 0) {
-		int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum; // safety distance
+		int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum;
 		int target = avgss->pv - safety;
 		int steal = avgss->akku + safety;
 
@@ -721,11 +721,11 @@ static void calculate_pstate_target_steal() {
 	}
 
 	// push down load target if average pv goes below
-	HICUT(pstate->target, avgss->pv)
+	HICUT(pstate->target, (avgss->pv - params->minimum))
 	LOCUT(pstate->target, 0)
 
 	// push up akku steal if average charge goes above
-	LOCUT(pstate->steal, avgss->akku)
+	LOCUT(pstate->steal, (avgss->akku + params->minimum))
 	HICUT(pstate->steal, 0)
 
 	// delta surplus to load
@@ -911,35 +911,25 @@ static void calculate_pstate() {
 		print_pstate();
 }
 
-static void history() {
-	// index for elapsed day / hour / minute / second
-	int d = now->tm_wday ? now->tm_wday - 1 : 6;
-	int h = now->tm_hour ? now->tm_hour - 1 : 23;
-	int m = now->tm_min ? now->tm_min - 1 : 59;
-	int s = now->tm_sec ? now->tm_sec - 1 : 59;
-
-	// last hour of day goes into yesterday
-	if (h == 23)
-		d = d ? d - 1 : 6;
-
+static void history(struct tm tm) {
 	// pstate history pointer
-	pstate_t *pd = &pstate_hours[d];
-	pstate_t *ph = &pstate_hours[d * 24 + h];
-	pstate_t *pm = &pstate_minutes[m];
-	pstate_t *ps = &pstate_seconds[s];
+	pstate_t *pd = &pstate_hours[tm.tm_wday];
+	pstate_t *ph = &pstate_hours[tm.tm_wday * 24 + tm.tm_hour];
+	pstate_t *pm = &pstate_minutes[tm.tm_min];
+	pstate_t *ps = &pstate_seconds[tm.tm_sec];
 
 	// gstate history pointer
-	gstate_t *gh = &gstate_hours[d * 24 + h];
-	gstate_t *gm = &gstate_minutes[m];
+	gstate_t *gh = &gstate_hours[tm.tm_wday * 24 + tm.tm_hour];
+	gstate_t *gm = &gstate_minutes[tm.tm_min];
 
 	// stats history pointer
-	stats_t *sm = &stats[m];
+	stats_t *sm = &stats[tm.tm_min];
 
 	// copy elapsed second to history
 	memcpy(ps, pstate, sizeof(pstate_t));
 
 	// aggregate last 10 seconds
-	iaggregate_mams(avgss, pstate_seconds, minss, maxss, spreadss, PSTATE_SIZE, 60, s, 10);
+	iaggregate_mams(avgss, pstate_seconds, minss, maxss, spreadss, PSTATE_SIZE, 60, tm.tm_sec, 10);
 	// dump_array(avgss, PSTATE_SIZE, "[SS]", 0);
 
 	if (MINLY) {
@@ -948,7 +938,7 @@ static void history() {
 		// dump_table(pstate_seconds, PSTATE_SIZE, 60, -1, "SOLAR pstate_seconds", PSTATE_HEADER);
 		// dump_array(pm, PSTATE_SIZE, "[ØØ]", 0);
 		// aggregate last 10 minutes
-		iaggregate_mams(avgmm, pstate_minutes, minmm, maxmm, spreadmm, PSTATE_SIZE, 60, m, 10);
+		iaggregate_mams(avgmm, pstate_minutes, minmm, maxmm, spreadmm, PSTATE_SIZE, 60, tm.tm_min, 10);
 		// dump_array(avgmm, PSTATE_SIZE, "[MM]", 0);
 		// copy elapsed minute to history
 		memcpy(gm, gstate, sizeof(gstate_t));
@@ -985,11 +975,7 @@ static void history() {
 	// MICROSECONDS("history")
 }
 
-static void gnuplot() {
-	// index for elapsed day / hour / minute
-	int d = now->tm_wday ? now->tm_wday - 1 : 6;
-	int h = now->tm_hour ? now->tm_hour - 1 : 23;
-	int m = now->tm_min ? now->tm_min - 1 : 59;
+static void gnuplot(struct tm tm) {
 
 	// PROFILING_START
 
@@ -1020,7 +1006,7 @@ static void gnuplot() {
 #ifdef GNUPLOT_MINLY
 	if (MINLY || access(RUN SLASH PSTATE_S_CSV, F_OK)) {
 		// pstate seconds
-		int offset = m * 60;
+		int offset = tm.tm_min * 60;
 		if (!offset || access(RUN SLASH PSTATE_S_CSV, F_OK))
 			store_csv_header(PSTATE_HEADER, RUN SLASH PSTATE_S_CSV);
 		append_table_csv(pstate_seconds, PSTATE_SIZE, 60, offset, RUN SLASH PSTATE_S_CSV);
@@ -1031,7 +1017,7 @@ static void gnuplot() {
 #ifdef GNUPLOT_HOURLY
 	if (HOURLY || access(RUN SLASH PSTATE_M_CSV, F_OK)) {
 		// pstate minutes, gstate minutes, statistics minutes
-		int offset = h * 60;
+		int offset = tm.tm_hour * 60;
 		if (!offset || access(RUN SLASH PSTATE_M_CSV, F_OK))
 			store_csv_header(PSTATE_HEADER, RUN SLASH PSTATE_M_CSV);
 		if (!offset || access(RUN SLASH GSTATE_M_CSV, F_OK))
@@ -1045,7 +1031,7 @@ static void gnuplot() {
 		store_table_csv(pstate_hours, PSTATE_SIZE, HISTORY_SIZE, PSTATE_HEADER, RUN SLASH PSTATE_H_CSV);
 		store_table_csv(gstate_hours, GSTATE_SIZE, HISTORY_SIZE, GSTATE_HEADER, RUN SLASH GSTATE_H_CSV);
 		// gstate today
-		store_table_csv(&gstate_hours[d], GSTATE_SIZE, 24, GSTATE_HEADER, RUN SLASH GSTATE_T_CSV);
+		store_table_csv(&gstate_hours[tm.tm_wday], GSTATE_SIZE, 24, GSTATE_HEADER, RUN SLASH GSTATE_T_CSV);
 		system(GNUPLOT_HOURLY);
 	}
 #endif
@@ -1128,7 +1114,8 @@ static void minly() {
 }
 
 static void loop() {
-	struct timespec tspec, *t = &tspec;
+	struct tm tmhist;
+	memcpy(&tmhist, &tmnow, sizeof(struct tm));
 
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
 		return xlog("Error setting pthread_setcancelstate");
@@ -1137,6 +1124,7 @@ static void loop() {
 	sleep(1);
 
 	// get time base
+	struct timespec tspec, *t = &tspec;
 	clock_gettime(CLOCK_MONOTONIC, t);
 	t->tv_nsec = 0;
 
@@ -1145,15 +1133,18 @@ static void loop() {
 
 		// PROFILING_START
 
-		// get actual time and store global
-		time_t now_ts = time(NULL);
-		localtime_r(&now_ts, now);
-
 		// trigger inverter + meter read cycle
 		read_trigger();
 
-		// aggregate state values into day-hour-minute when 0-0-0
-		history();
+		// copy last tm structure to history
+		memcpy(&tmhist, &tmnow, sizeof(struct tm));
+
+		// calculate actual tm structure
+		time_t now_ts = time(NULL);
+		localtime_r(&now_ts, now);
+
+		// aggregate values into day-hour-minute when 0-0-0
+		history(tmhist);
 
 		// wait for inverter + meter to finish read cycle
 		read_wait();
@@ -1179,7 +1170,7 @@ static void loop() {
 		json();
 
 		// create csv files and paint gnuplot diagrams
-		gnuplot();
+		gnuplot(tmhist);
 
 		// PROFILING_LOG("collector")
 
