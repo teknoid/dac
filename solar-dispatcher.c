@@ -314,8 +314,8 @@ static void ramp_akku(device_t *akku) {
 		// akku can max. ramp down current charge power
 		if (AKKU_CHARGING) {
 			akku->ramp_out = akku->ramp_in < akku->load * -1 ? akku->load * -1 : akku->ramp_in;
-			if (akku->load < params->minimum)
-				akku->ramp_out = 0; // leave a little bit charging - forward ramp down request
+			if (akku->min && akku->load < akku->min)
+				akku->ramp_out = 0; // keep a little bit charging - forward ramp down request
 			xdebug("SOLAR akku ramp↓ power=%d load=%d ramp=%d", akku->ramp_in, akku->load, akku->ramp_out);
 		}
 	}
@@ -345,8 +345,8 @@ static void ramp_akku(device_t *akku) {
 			LOCUT(remain, 0)
 			akku->ramp_out = akku->ramp_in;
 			HICUT(akku->ramp_out, remain)
-			if (akku->load < params->minimum)
-				akku->ramp_out = params->minimum; // leave a little bit charging - consume more to stop ramp up request
+			if (akku->min && akku->load < akku->min)
+				akku->ramp_out = akku->min; // keep a little bit charging - consume more to stop ramp up request
 			xlog("SOLAR akku ramp↑ power=%d load=%d max=%d remain=%d ramp=%d", akku->ramp_in, akku->load, max, remain, akku->ramp_out);
 			return;
 		}
