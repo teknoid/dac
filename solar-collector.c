@@ -1013,7 +1013,8 @@ static void gnuplot(struct tm tm) {
 		store_table_csv(pstate_hours, PSTATE_SIZE, HISTORY_SIZE, PSTATE_HEADER, RUN SLASH PSTATE_H_CSV);
 		store_table_csv(gstate_hours, GSTATE_SIZE, HISTORY_SIZE, GSTATE_HEADER, RUN SLASH GSTATE_H_CSV);
 		// gstate today
-		store_table_csv(&gstate_hours[tm.tm_wday], GSTATE_SIZE, 24, GSTATE_HEADER, RUN SLASH GSTATE_T_CSV);
+		int wday = tm.tm_wday ? tm.tm_wday - 1 : 6; // week should start with Monday in gnuplot graphics
+		store_table_csv(&gstate_hours[wday], GSTATE_SIZE, 24, GSTATE_HEADER, RUN SLASH GSTATE_T_CSV);
 		system(GNUPLOT_HOURLY);
 	}
 #endif
