@@ -462,7 +462,7 @@ static void calculate_gstate_online() {
 	}
 
 	// moving clouds - permanent pv up and down
-	xlog("SOLAR ΔPV c=%2d cc=%3d s=%4d ss=%5d", deltac->pv, deltacc->pv, deltas->pv, deltass->pv);
+	xlog("SOLAR delta PV c=%2d cc=%3d s=%4d ss=%5d", deltac->pv, deltacc->pv, deltas->pv, deltass->pv);
 	int dc = deltacc->pv > DELTACC || deltac->pv > DELTACC / 10;
 	int ds = deltass->pv > DELTASS || deltas->pv > DELTASS / 10;
 	if (dc || ds) {
