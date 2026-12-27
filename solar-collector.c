@@ -928,6 +928,9 @@ static void history(struct tm tm) {
 	// copy elapsed second to history
 	memcpy(ps, pstate, sizeof(pstate_t));
 
+	// update minimum / maximum
+	iupdate_mm(ps, minm, maxm, PSTATE_SIZE);
+
 	// aggregate last 10 seconds
 	iaggregate_mams(avgss, pstate_seconds, minss, maxss, spreadss, PSTATE_SIZE, 60, tm.tm_sec, 10);
 	// dump_array(avgss, PSTATE_SIZE, "[SS]", 0);
@@ -1115,6 +1118,7 @@ static void minly() {
 
 static void loop() {
 	struct tm tmhist;
+	memcpy(&tmhist, &tmnow, sizeof(struct tm));
 
 	if (pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL))
 		return xlog("Error setting pthread_setcancelstate");
@@ -1125,7 +1129,8 @@ static void loop() {
 	// get time base
 	struct timespec tspec, *t = &tspec;
 	clock_gettime(CLOCK_MONOTONIC, t);
-	t->tv_nsec = 0;
+//	t->tv_nsec = 0; // exact at one second
+	t->tv_nsec = 100 * 1000 * 1000; // between two seconds to avoid time glitches
 
 	// collector main loop
 	while (1) {
@@ -1134,9 +1139,6 @@ static void loop() {
 
 		// trigger inverter + meter read cycle
 		read_trigger();
-
-		// copy last tm structure to history
-		memcpy(&tmhist, &tmnow, sizeof(struct tm));
 
 		// calculate actual tm structure
 		time_t now_ts = time(NULL);
@@ -1170,6 +1172,9 @@ static void loop() {
 
 		// create csv files and paint gnuplot diagrams
 		gnuplot(tmhist);
+
+		// copy tm structure to history
+		memcpy(&tmhist, &tmnow, sizeof(struct tm));
 
 		// PROFILING_LOG("collector")
 

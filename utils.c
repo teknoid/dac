@@ -808,6 +808,19 @@ int store_blob_offset(const char *filename, void *data, size_t rsize, int count,
 	return 0;
 }
 
+// update minimum/maximum from source
+void iupdate_mm(void *src, void *min, void *max, int cols) {
+	int *srcp = (int*) src, *minp = (int*) min, *maxp = (int*) max;
+
+	for (int x = 0; x < cols; x++) {
+		if (*srcp < *minp)
+			*minp = *srcp;
+		if (*srcp > *maxp)
+			*maxp = *srcp;
+		minp++, maxp++, srcp++;
+	}
+}
+
 // aggregate minimum/average/maximum/spread - add src rows backwards starting at row to dest and divide by count, track minimum, maximum and calculate spread
 void iaggregate_mams(void *dst, void *src, void *min, void *max, void *spr, int cols, int rows, int row, int count) {
 	if (!count)
