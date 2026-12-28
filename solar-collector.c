@@ -832,7 +832,7 @@ static void calculate_pstate_online() {
 
 static void calculate_pstate() {
 	// clear flags and values
-	pstate->flags = pstate->surp = pstate->target = pstate->steal = pstate->dsl = pstate->dtl = pstate->ramp = 0;
+	pstate->flags = pstate->surp = pstate->dsl = pstate->dtl = pstate->ramp = 0;
 
 	// update akku self counter
 	if (pstate->akku > 0)
@@ -886,7 +886,8 @@ static void calculate_pstate() {
 	if (GSTATE_ONLINE) {
 		calculate_pstate_online();
 		calculate_pstate_ramp();
-	}
+	} else
+		pstate->target = pstate->steal = 0; // clear online calculated values
 
 	// print pstate once per minute / when invalid / emergency / on grid load / when ramping
 	if (MINLY || PSTATE_INVALID || PSTATE_EMERGENCY || (GSTATE_ONLINE && PSTATE_GRID_DLOAD) || pstate->ramp)
