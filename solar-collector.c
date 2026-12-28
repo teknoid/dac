@@ -497,7 +497,7 @@ static void calculate_gstate_online() {
 
 	// akku charging optional
 	int last = GSTATE_MIN_LAST1->flags & FLAG_CHARGE_AKKU; // keep charging if already indicated
-	int alrdy = pstate->akku < params->minimum; // keep charging if already charging
+	int alrdy = PSTATE_MIN_LAST1->akku < params->minimum; // keep charging if already charging
 	int tomor = gstate->soc < 777 && !SUMMER && gstate->today > acx2 && gstate->tomorrow < acx1; // charge today and heat tomorrow
 	int weekd = gstate->soc < 555 && !SUMMER && (now->tm_wday == 5 || now->tm_wday == 6); // Friday+Saturday: akku has to be at least 50%
 	int soc33 = gstate->soc < 333 && !SUMMER && now->tm_hour < 12; // autumn/spring when below 33%
@@ -537,6 +537,9 @@ static void calculate_gstate() {
 	gstate->pv = CS_DAY->mppt1 + CS_DAY->mppt2 + CS_DAY->mppt3 + CS_DAY->mppt4;
 #endif
 
+	// Akku State of Power (SoP) self tracked
+	gstate->sop = CS_DAY->charged - CS_DAY->discharged;
+
 	// akku discharge / grid download / grid upload
 	if (PSTATE_AKKU_DCHARGE)
 		if (PSTATE_MIN_LAST1->akku > params->minimum || avgmm->akku > RAMP)
@@ -548,8 +551,14 @@ static void calculate_gstate() {
 		if (PSTATE_MIN_LAST1->grid < params->minimum * -1 || avgmm->grid < RAMP * -2)
 			gstate->flags |= FLAG_GRID_ULOAD;
 
-	// State of Power (SoP) self tracked
-	gstate->sop = CS_DAY->charged - CS_DAY->discharged;
+	// collect mosmix marbles
+	mosmix_marble(now, params->baseload, params->heating, marbles);
+	gstate->tomorrow = marbles->tomorrow;
+	gstate->today = marbles->today;
+	gstate->sod = marbles->sod;
+	gstate->eod = marbles->eod;
+	gstate->minutes = marbles->night_mins;
+	gstate->needed = marbles->night;
 
 	// effective usable energy
 	int msoc = (WINTER ? 10 : params->akku_minsoc) * 10; // 10% in winter
@@ -564,7 +573,7 @@ static void calculate_gstate() {
 	// survival factor
 	int tocharge = gstate->needed - gstate->usable;
 	LOCUT(tocharge, 0)
-	int available = pstate->pv ? gstate->eod - tocharge - marbles->day : 0;
+	int available = PSTATE_MIN_LAST1->pv ? gstate->eod - tocharge - marbles->day : 0;
 	LOCUT(available, 0)
 	int survive = gstate->needed ? gstate->usable * 1000 / gstate->needed : GSTATE_MIN_LAST1->survive; // use last one if zero
 	gstate->survive = survive;
@@ -581,7 +590,7 @@ static void calculate_gstate() {
 	xdebug("SOLAR pv=%d sod=%d eod=%d success=%.1f%%", gstate->pv, gstate->sod, gstate->eod, FLOAT10(gstate->success));
 
 	// offline when average surplus goes below minimum
-	int online = pstate->pv > params->minimum || avgmm->pv > params->minimum;
+	int online = PSTATE_MIN_LAST1->pv > params->minimum || avgmm->pv > params->minimum;
 	online ? calculate_gstate_online() : calculate_gstate_offline();
 
 	// clear 1min deltas
@@ -593,6 +602,64 @@ static void calculate_gstate() {
 
 static void calculate_pstate_ramp() {
 	char line[BUF256];
+
+	// surplus is pure inverters positive ac output, no dissipation / no forced charging / no discharge
+	if (pstate->ac1 > 0)
+		pstate->surp += pstate->ac1;
+	if (pstate->ac2 > 0)
+		pstate->surp += pstate->ac2;
+	if (pstate->akku > 0)
+		pstate->surp -= pstate->akku;
+
+	HICUT(pstate->surp, pstate->pv)
+	LOCUT(pstate->surp, 0)
+	ZSHAPE(pstate->surp, NOISE20)
+
+	// recalculate target and steal every 10 seconds
+	if (now->tm_sec % 10 == 0) {
+		int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum;
+		int target = avgss->pv - safety;
+		int steal = avgss->akku + (safety * 2);
+
+		// not above old value if pv is falling
+		if (PSTATE_PVFALL) {
+			HICUT(target, pstate->target)
+			LOCUT(steal, pstate->steal)
+		}
+
+		// not above 1min minimum (pv) / maximum (akku)
+		HICUT(target, minm->pv)
+		LOCUT(steal, maxm->akku)
+
+		// not above 10min minimum (pv) / maximum (akku) when unstable over three minutes
+		if (GSTATE_UNSTABLE_3M) {
+			HICUT(target, minmm->pv)
+			LOCUT(steal, maxmm->akku)
+		}
+
+		pstate->target = round10(target);
+		pstate->steal = round10(steal);
+	}
+
+	// push down load target if average pv goes below
+	HICUT(pstate->target, (avgss->pv - params->minimum))
+	LOCUT(pstate->target, 0)
+
+	// push up akku steal if average charge goes above
+	LOCUT(pstate->steal, (avgss->akku + params->minimum))
+	HICUT(pstate->steal, 0)
+
+	// delta surplus to load
+	pstate->dsl = avgss->surp ? avgss->surp - avgss->load : 0;
+	ZSHAPE(pstate->dsl, NOISE20)
+
+	// delta target to load
+	pstate->dtl = pstate->target ? pstate->target - avgss->load : 0;
+	ZSHAPE(pstate->dtl, NOISE20)
+
+	// lo-cut akku steal so that load cannot go over target
+	if (pstate->dtl > 0)
+		LOCUT(pstate->steal, pstate->dtl * -1)
 
 	// suppress ramp when INVALID flag was set in last 3 seconds
 	if (PSTATE_INVALID_3S)
@@ -669,54 +736,6 @@ static void calculate_pstate_ramp() {
 			pstate->ramp = 0;
 		}
 	}
-}
-
-static void calculate_pstate_target_steal() {
-	// recalculate every 10 seconds
-	if (now->tm_sec % 10 == 0) {
-		int safety = PSTATE_PVFALL ? params->minimum * 2 : GSTATE_GRID_ULOAD ? params->minimum / 2 : params->minimum;
-		int target = avgss->pv - safety;
-		int steal = avgss->akku + (safety * 2);
-
-		// not above old value if pv is falling
-		if (PSTATE_PVFALL) {
-			HICUT(target, pstate->target)
-			LOCUT(steal, pstate->steal)
-		}
-
-		// not above 1min minimum (pv) / maximum (akku)
-		HICUT(target, minm->pv)
-		LOCUT(steal, maxm->akku)
-
-		// not above 10min minimum (pv) / maximum (akku) when unstable over three minutes
-		if (GSTATE_UNSTABLE_3M) {
-			HICUT(target, minmm->pv)
-			LOCUT(steal, maxmm->akku)
-		}
-
-		pstate->target = round10(target);
-		pstate->steal = round10(steal);
-	}
-
-	// push down load target if average pv goes below
-	HICUT(pstate->target, (avgss->pv - params->minimum))
-	LOCUT(pstate->target, 0)
-
-	// push up akku steal if average charge goes above
-	LOCUT(pstate->steal, (avgss->akku + params->minimum))
-	HICUT(pstate->steal, 0)
-
-	// delta surplus to load
-	pstate->dsl = avgss->surp ? avgss->surp - avgss->load : 0;
-	ZSHAPE(pstate->dsl, NOISE20)
-
-	// delta target to load
-	pstate->dtl = pstate->target ? pstate->target - avgss->load : 0;
-	ZSHAPE(pstate->dtl, NOISE20)
-
-	// lo-cut akku steal so that load cannot go over target
-	if (pstate->dtl > 0)
-		LOCUT(pstate->steal, pstate->dtl * -1)
 }
 
 static void calculate_pstate_online() {
@@ -809,22 +828,11 @@ static void calculate_pstate_online() {
 		pstate->flags |= FLAG_EMERGENCY;
 		xlog("SOLAR set FLAG_EMERGENCY egrid=%d eakku=%d", egrid, eakku);
 	}
-
-	// surplus is pure inverters positive ac output, no dissipation / no forced charging / no discharge
-	if (pstate->ac1 > 0)
-		pstate->surp += pstate->ac1;
-	if (pstate->ac2 > 0)
-		pstate->surp += pstate->ac2;
-	if (pstate->akku > 0)
-		pstate->surp -= pstate->akku;
-	HICUT(pstate->surp, pstate->pv)
-	LOCUT(pstate->surp, 0)
-	ZSHAPE(pstate->surp, NOISE20)
 }
 
 static void calculate_pstate() {
 	// clear flags and values
-	pstate->flags = pstate->surp = pstate->ramp = pstate->dsl = pstate->dtl = 0;
+	pstate->flags = pstate->surp = pstate->target = pstate->steal = pstate->dsl = pstate->dtl = pstate->ramp = 0;
 
 	// update akku self counter
 	if (pstate->akku > 0)
@@ -874,13 +882,11 @@ static void calculate_pstate() {
 	idelta_x(delta, pstate, PSTATE_SEC_LAST1, deltac, deltas, PSTATE_SIZE, 1);
 	// dump_array(delta, PSTATE_SIZE, "[DD]", 0);
 
-	// calculate online state and ramp power
+	// calculate online power state and ramp power
 	if (GSTATE_ONLINE) {
 		calculate_pstate_online();
-		calculate_pstate_target_steal();
 		calculate_pstate_ramp();
-	} else
-		pstate->target = pstate->steal = 0; // clear online calculated values
+	}
 
 	// print pstate once per minute / when invalid / emergency / on grid load / when ramping
 	if (MINLY || PSTATE_INVALID || PSTATE_EMERGENCY || (GSTATE_ONLINE && PSTATE_GRID_DLOAD) || pstate->ramp)
@@ -1078,19 +1084,6 @@ static void hourly() {
 
 static void minly() {
 	xdebug("SOLAR collector executing minly tasks...");
-
-	// collect mosmix marbles
-	mosmix_marble(now, params->baseload, params->heating, marbles);
-	gstate->tomorrow = marbles->tomorrow;
-	gstate->today = marbles->today;
-	gstate->sod = marbles->sod;
-	gstate->eod = marbles->eod;
-	gstate->minutes = marbles->night_mins;
-	gstate->needed = marbles->night;
-
-	// calculate counter, global state and statistics
-	calculate_counter();
-	calculate_gstate();
 }
 
 static void loop() {
@@ -1124,23 +1117,30 @@ static void loop() {
 		// aggregate values into day-hour-minute when 0-0-0
 		history(tmhist);
 
+		// calculate global state
+		if (MINLY)
+			calculate_gstate();
+
 		// wait for inverter + meter to finish read cycle
 		read_wait();
 
+		// calculate counter
+		if (MINLY)
+			calculate_counter();
+
 		// calculate power state
 		calculate_pstate();
-
-		if (MINLY)
-			minly();
 
 		// MICROSECONDS("collector")
 
 		// trigger dispatcher loop
 		sem_post(&collector);
 
+		// cron jobs
+		if (MINLY)
+			minly();
 		if (HOURLY)
 			hourly();
-
 		if (DAILY)
 			daily();
 
