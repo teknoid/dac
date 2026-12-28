@@ -131,9 +131,6 @@ static pstate_t *minh = &pstates[17], *maxh = &pstates[18], *spreadh = &pstates[
 static pstate_t *ahead = &pstates[20], *slope = &pstates[21];
 static pstate_t *yday1 = &pstates[30], *yday2 = &pstates[31];
 
-// local mosmix marbles
-static marble_t mosmix_marbles, *marbles = &mosmix_marbles;
-
 // current time
 static struct tm tmnow, *now = &tmnow;
 
@@ -555,13 +552,14 @@ static void calculate_gstate() {
 			gstate->flags |= FLAG_GRID_ULOAD;
 
 	// collect mosmix marbles
-	mosmix_marble(now, params->baseload, params->heating, marbles);
-	gstate->tomorrow = marbles->tomorrow;
-	gstate->today = marbles->today;
-	gstate->sod = marbles->sod;
-	gstate->eod = marbles->eod;
-	gstate->minutes = marbles->night_mins;
-	gstate->needed = marbles->night;
+	marble_t marbles;
+	mosmix_marble(now, params->baseload, params->heating, &marbles);
+	gstate->tomorrow = marbles.tomorrow;
+	gstate->today = marbles.today;
+	gstate->sod = marbles.sod;
+	gstate->eod = marbles.eod;
+	gstate->minutes = marbles.night_mins;
+	gstate->needed = marbles.night;
 
 	// effective usable energy
 	int msoc = (WINTER ? 10 : params->akku_minsoc) * 10; // 10% in winter
@@ -576,7 +574,7 @@ static void calculate_gstate() {
 	// survival factor
 	int tocharge = gstate->needed - gstate->usable;
 	LOCUT(tocharge, 0)
-	int available = PSTATE_MIN_LAST1->pv ? gstate->eod - tocharge - marbles->day : 0;
+	int available = PSTATE_MIN_LAST1->pv ? gstate->eod - tocharge - marbles.day : 0;
 	LOCUT(available, 0)
 	int survive = gstate->needed ? gstate->usable * 1000 / gstate->needed : GSTATE_MIN_LAST1->survive; // use last one if zero
 	gstate->survive = survive;
@@ -585,7 +583,7 @@ static void calculate_gstate() {
 	HICUT(gstate->survive, 2000)
 	LOCUT(gstate->survive, 0)
 #define TEMPLATE_SURVIVE "SOLAR survive eod=%d day=%d tocharge=%d available=%d usable=%d needed=%d night=%d --> %.1f%% (%.1f%%)"
-	xlog(TEMPLATE_SURVIVE, gstate->eod, marbles->day, tocharge, available, gstate->usable, gstate->needed, gstate->minutes, FLOAT10(gstate->survive), FLOAT10(survive));
+	xlog(TEMPLATE_SURVIVE, gstate->eod, marbles.day, tocharge, available, gstate->usable, gstate->needed, gstate->minutes, FLOAT10(gstate->survive), FLOAT10(survive));
 
 	// success factor
 	gstate->success = gstate->sod > params->minimum ? gstate->pv * 1000 / gstate->sod : 0;

@@ -20,7 +20,7 @@
 
 #include "utils.h"
 
-#define SHAPE_ABS					20
+#define SHAPE_ABS				25
 
 // static int output = XLOG_STDOUT;
 // static int output = XLOG_SYSLOG;
@@ -908,7 +908,7 @@ void iavg(void *dst, void *src1, void *src2, int cols) {
 		*dptr++ = (*sptr1++ + *sptr2++) / 2;
 }
 
-// calculate src1 - src2 and store to dest, shape in percent or absolute 20
+// calculate src1 - src2 and store to dest, shape in percent or absolute
 void idelta(void *dst, void *src1, void *src2, int cols, int shape) {
 	int *dptr = (int*) dst, *sptr1 = (int*) src1, *sptr2 = (int*) src2;
 	for (int x = 0; x < cols; x++) {
@@ -920,7 +920,7 @@ void idelta(void *dst, void *src1, void *src2, int cols, int shape) {
 	}
 }
 
-// calculate src1 - src2 and store to dest, count non zero deltas to dc, sum of non zero deltas to ds, shape in percent or absolute 20
+// calculate src1 - src2 and store to dest, count non zero deltas to dc, sum of non zero deltas to ds, shape in percent or absolute
 void idelta_x(void *dst, void *src1, void *src2, void *dc, void *ds, int cols, int shape) {
 	int *dptr = (int*) dst, *sptr1 = (int*) src1, *sptr2 = (int*) src2, *dcptr = (int*) dc, *dsptr = (int*) ds;
 	for (int x = 0; x < cols; x++) {
