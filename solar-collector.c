@@ -111,6 +111,8 @@
 // stable / unstable / invalid
 #define GSTATE_STABLE_3M		( (GSTATE_MIN_LAST1->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST2->flags & FLAG_STABLE)  &&  (GSTATE_MIN_LAST3->flags & FLAG_STABLE))
 #define GSTATE_UNSTABLE_3M		(!(GSTATE_MIN_LAST1->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST2->flags & FLAG_STABLE)  && !(GSTATE_MIN_LAST3->flags & FLAG_STABLE))
+#define PSTATE_STABLE_3S		( (PSTATE_SEC_LAST1->flags & FLAG_STABLE)  &&  (PSTATE_SEC_LAST2->flags & FLAG_STABLE)  &&  (PSTATE_SEC_LAST3->flags & FLAG_STABLE))
+#define PSTATE_UNSTABLE_3S		(!(PSTATE_SEC_LAST1->flags & FLAG_STABLE)  && !(PSTATE_SEC_LAST2->flags & FLAG_STABLE)  && !(PSTATE_SEC_LAST3->flags & FLAG_STABLE))
 #define PSTATE_INVALID_3S		( (PSTATE_SEC_LAST1->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST2->flags & FLAG_INVALID) ||  (PSTATE_SEC_LAST3->flags & FLAG_INVALID))
 
 // local counter / gstate / pstate / params / statistics memory
@@ -307,6 +309,7 @@ static void print_pstate() {
 		snprintf(APPEND(line), BUF16, " ΔTL:%d", pstate->dtl);
 		xlogl_int_noise(line, NOISE10, 0, "Ramp", pstate->ramp);
 	}
+	snprintf(APPEND(line), BUF16, PSTATE_STABLE_3S ? " -" : PSTATE_UNSTABLE_3S ? " ~" : "  ");
 	xlog(line);
 }
 
@@ -447,17 +450,17 @@ static void calculate_gstate_online() {
 	int pfall = deltam->pv < -GDELTA;
 	if (pfall) {
 		gstate->flags |= FLAG_PVFALL;
-		xdebug("SOLAR gstate PV set FLAG_PVFALL");
+		xdebug("SOLAR gstate set FLAG_PVFALL");
 	}
 	int prise = deltam->pv > GDELTA;
 	if (prise) {
 		gstate->flags |= FLAG_PVRISE;
-		xdebug("SOLAR gstate PV set FLAG_PVRISE");
+		xdebug("SOLAR gstate set FLAG_PVRISE");
 	}
 	int pstable = deltac->pv < DCSTABLE_PV || deltas->pv < DSSTABLE_PV || spreadm->pv < SPREAD_PV;
 	if (pstable && !pfall && !prise) {
 		gstate->flags |= FLAG_STABLE;
-		xdebug("SOLAR gstate PV set FLAG_STABLE");
+		xdebug("SOLAR gstate set FLAG_STABLE");
 	}
 
 	// force off when average pv goes below baseload
@@ -738,22 +741,33 @@ static void calculate_pstate_ramp() {
 	}
 }
 
+static void calculate_pstate_offline() {
+	pstate->target = pstate->steal = 0;
+
+	// acdelta - delta on any ac lines (dc makes no sense, will be true most time)
+	int acdelta = delta->l1p || delta->l2p || delta->l3p || delta->ac1 || delta->ac2;
+	if (!acdelta) {
+		pstate->flags |= FLAG_STABLE;
+		xdebug("SOLAR pstate set FLAG_STABLE");
+	}
+}
+
 static void calculate_pstate_online() {
 	// calculate ahead and slope
 	iahead(ahead, PSTATE_SEC_LAST1, avgss, PSTATE_SIZE);
 	islope(slope, PSTATE_SEC_LAST1, PSTATE_SEC_LAST5, PSTATE_SIZE, 5);
 
 	// PV tendency: falling or rising
-	xdebug("SOLAR pstate PV last1=%d last5=%d delta=%d slope=%d", PSTATE_SEC_LAST1->pv, PSTATE_SEC_LAST5->pv, delta->pv, slope->pv);
+	xdebug("SOLAR pstate PV   last1=%d last5=%d delta=%d slope=%d", PSTATE_SEC_LAST1->pv, PSTATE_SEC_LAST5->pv, delta->pv, slope->pv);
 	int pvfall = delta->pv < -PDELTA || slope->pv < -PSLOPE;
 	if (pvfall) {
 		pstate->flags |= FLAG_PVFALL;
-		xdebug("SOLAR pstate PV set FLAG_PVFALL");
+		xdebug("SOLAR pstate set FLAG_PVFALL");
 	}
 	int pvrise = delta->pv > PDELTA || slope->pv > PSLOPE;
 	if (pvrise) {
 		pstate->flags |= FLAG_PVRISE;
-		xdebug("SOLAR pstate PV set FLAG_PVRISE");
+		xdebug("SOLAR pstate set FLAG_PVRISE");
 	}
 
 	// GRID tendency: falling or rising
@@ -761,20 +775,19 @@ static void calculate_pstate_online() {
 	int gfall = delta->grid < -PDELTA || slope->grid < -PSLOPE;
 	if (gfall) {
 		pstate->flags |= FLAG_GFALL;
-		xdebug("SOLAR pstate GRID set FLAG_GFALL");
+		xdebug("SOLAR pstate set FLAG_GFALL");
 	}
 	int grise = delta->grid > PDELTA || slope->grid > PSLOPE;
 	if (grise) {
 		pstate->flags |= FLAG_GRISE;
-		xdebug("SOLAR pstate GRID set FLAG_GRISE");
+		xdebug("SOLAR pstate set FLAG_GRISE");
 	}
 
 	// acdelta - delta on any ac lines (dc makes no sense, will be true most time)
-//	int stable = spreadss->pv < PSTATE_SPREAD && spreadss->grid < PSTATE_SPREAD && spreadss->load < PSTATE_SPREAD;
 	int acdelta = delta->l1p || delta->l2p || delta->l3p || delta->ac1 || delta->ac2;
 	if (!pvfall && !pvrise && !gfall && !grise && !acdelta) {
 		pstate->flags |= FLAG_STABLE;
-		xdebug("SOLAR set pstate FLAG_STABLE");
+		xdebug("SOLAR pstate set FLAG_STABLE");
 	}
 
 	// meter latency / mppt tracking / too fast pv delta / grid spikes / whatever
@@ -887,7 +900,7 @@ static void calculate_pstate() {
 		calculate_pstate_online();
 		calculate_pstate_ramp();
 	} else
-		pstate->target = pstate->steal = 0; // clear online calculated values
+		calculate_pstate_offline();
 
 	// print pstate once per minute / when invalid / emergency / on grid load / when ramping
 	if (MINLY || PSTATE_INVALID || PSTATE_EMERGENCY || (GSTATE_ONLINE && PSTATE_GRID_DLOAD) || pstate->ramp)

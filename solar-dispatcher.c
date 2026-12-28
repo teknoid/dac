@@ -877,7 +877,7 @@ static void calculate_actions() {
 
 	// permanent overload - force standby check without any restrictions
 	int overload_force = dstate->rload > OVERLOAD_STANDBY_FORCE && DSTATE_LAST10->rload > OVERLOAD_STANDBY_FORCE && DSTATE_LAST20->rload > OVERLOAD_STANDBY_FORCE;
-	if (overload_force && !DSTATE_ALL_DOWN) {
+	if (overload_force && !DSTATE_ALL_DOWN && PSTATE_STABLE) {
 		xlog("SOLAR overload_force rload=%d rload10=%d rload20=%d", dstate->rload, DSTATE_LAST10->rload, DSTATE_LAST20->rload);
 		dstate->flags |= FLAG_ACTION_STANDBY;
 		return;
@@ -885,7 +885,7 @@ static void calculate_actions() {
 
 	// permanent overload - normal standby check when no grid download and no akku discharge
 	int overload = dstate->rload > OVERLOAD_STANDBY && DSTATE_LAST10->rload > OVERLOAD_STANDBY && DSTATE_LAST20->rload > OVERLOAD_STANDBY;
-	if (overload && !PSTATE_GRID_DLOAD && !PSTATE_AKKU_DCHARGE && !DSTATE_ALL_DOWN) {
+	if (overload && !PSTATE_GRID_DLOAD && !PSTATE_AKKU_DCHARGE && !DSTATE_ALL_DOWN && PSTATE_STABLE) {
 		xlog("SOLAR overload rload=%d rload10=%d rload20=%d", dstate->rload, DSTATE_LAST10->rload, DSTATE_LAST20->rload);
 		dstate->flags |= FLAG_ACTION_STANDBY;
 		return;
