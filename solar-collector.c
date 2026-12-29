@@ -1056,7 +1056,6 @@ static void daily() {
 
 	// store state at least once per day
 	store_state();
-	mosmix_store_state();
 
 	// save pstate SVG over one week
 	char command[64], c = '0' + (now->tm_wday ? now->tm_wday - 1 : 6);
@@ -1179,20 +1178,14 @@ static int init() {
 	localtime_r(&now_ts, now);
 
 	load_state();
-	mosmix_load_state(now);
-	mosmix_load_json(now, MARIENBERG, 0);
 	collect_average_247();
-
 	sem_init(&collector, 0, 0);
 
 	return 0;
 }
 
 static void stop() {
-	// saving state - this is the most important !!!
 	store_state();
-	mosmix_store_state();
-
 	sem_close(&collector);
 }
 

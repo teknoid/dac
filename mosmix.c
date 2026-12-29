@@ -1,4 +1,4 @@
-// gcc -Wall -DMOSMIX_MAIN -I./include -o mosmix mosmix.c utils.c lib/frozen.c
+// gcc -Wall -DMOSMIX_MAIN -I./include -o mosmix mosmix.c utils.c mcp.c network.c lib/frozen.c
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -74,6 +74,18 @@ static power_t powers[48];
 // average akku and load over 24/7
 static int akku[24] = { 289, 249, 245, 248, 240, 244, 243, 245, 238, -35, -219, -499, -1125, -1098, -651, -644, -383, -95, 160, 301, 309, 322, 311, 302 };
 static int load[24] = { 260, 216, 220, 215, 210, 217, 211, 215, 228, 405, 621, 767, 1119, 1523, 1291, 1135, 949, 439, 266, 272, 293, 303, 301, 289 };
+
+static void load_state() {
+	load_blob(STATE SLASH MOSMIX_HISTORY, history, sizeof(history));
+	load_blob(STATE SLASH MOSMIX_TOMORROW, tomorrow, sizeof(tomorrow));
+	load_blob(STATE SLASH MOSMIX_TODAY, today, sizeof(today));
+}
+
+static void store_state() {
+	store_blob(STATE SLASH MOSMIX_HISTORY, history, sizeof(history));
+	store_blob(STATE SLASH MOSMIX_TOMORROW, tomorrow, sizeof(tomorrow));
+	store_blob(STATE SLASH MOSMIX_TODAY, today, sizeof(today));
+}
 
 static void sum(mosmix_t *to, mosmix_t *from) {
 	int *t = (int*) to;
@@ -678,18 +690,6 @@ void mosmix_dump_history_hours(int h) {
 		dump_array(HISTORY(d, h), MOSMIX_SIZE, idx, 0);
 }
 
-void mosmix_load_state(struct tm *now) {
-	load_blob(STATE SLASH MOSMIX_HISTORY, history, sizeof(history));
-	load_blob(STATE SLASH MOSMIX_TOMORROW, tomorrow, sizeof(tomorrow));
-	load_blob(STATE SLASH MOSMIX_TODAY, today, sizeof(today));
-}
-
-void mosmix_store_state() {
-	store_blob(STATE SLASH MOSMIX_HISTORY, history, sizeof(history));
-	store_blob(STATE SLASH MOSMIX_TOMORROW, tomorrow, sizeof(tomorrow));
-	store_blob(STATE SLASH MOSMIX_TODAY, today, sizeof(today));
-}
-
 void mosmix_store_csv() {
 	store_table_csv(factors, FACTOR_SIZE, 24, FACTOR_HEADER, RUN SLASH MOSMIX_FACTORS_CSV);
 	store_table_csv(history, MOSMIX_SIZE, HISTORY_SIZE, MOSMIX_HEADER, RUN SLASH MOSMIX_HISTORY_CSV);
@@ -808,6 +808,7 @@ int mosmix_load_json(struct tm *now, const char *station, int clear) {
 	xlog("MOSMIX loaded %4d entries for station %s", count, station);
 
 	if (clear) {
+		store_state();
 		ZERO(today);
 		ZERO(tomorrow);
 	}
@@ -844,7 +845,7 @@ static int test() {
 	printf("itc=%d ipr=%d it=%d --> iloss=%d iout=%d\n", itc, ipr, it, iloss, iout);
 
 	// load state and update forecasts
-	mosmix_load_state(now);
+	load_state();
 	// mosmix_load_csv(now, MARIENBERG, 0);
 	mosmix_load_json(now, MARIENBERG, 0);
 	mosmix_dump_today(now);
@@ -899,7 +900,7 @@ static int test() {
 static int recalc() {
 	LOCALTIME
 
-	mosmix_load_state(now);
+	load_state();
 	mosmix_load_json(now, MARIENBERG, 0);
 	calculate_factors();
 	recalc_expected();
@@ -1028,6 +1029,19 @@ static int compare() {
 	return 0;
 }
 
+static int init() {
+	LOCALTIME
+
+	load_state();
+	mosmix_load_json(now, MARIENBERG, 0);
+
+	return 0;
+}
+
+static void stop() {
+	store_state();
+}
+
 int mosmix_main(int argc, char **argv) {
 	set_xlog(XLOG_STDOUT);
 	set_debug(1);
@@ -1063,3 +1077,5 @@ int main(int argc, char **argv) {
 	return mosmix_main(argc, argv);
 }
 #endif
+
+MCP_REGISTER(mosmix, 10, &init, &stop, NULL, NULL);
