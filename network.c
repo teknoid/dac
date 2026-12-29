@@ -146,7 +146,7 @@ static void* server_thread(void *arg) {
 	pthread_exit(NULL);
 }
 
-int network_server(server_t *server, handler_t handler, int port, const char *description, const char *prompt) {
+void network_server(server_t *server, handler_t handler, int port, const char *description, const char *prompt) {
 	ZEROP(server);
 
 	server->port = port;
@@ -158,7 +158,7 @@ int network_server(server_t *server, handler_t handler, int port, const char *de
 	// create server socket
 	server->sock = socket(AF_INET, SOCK_STREAM, 0);
 	if (server->sock < 0)
-		return xerr("NETWORK socket failed");
+		return xlog("NETWORK socket failed");
 
 	int opt = 1;
 	setsockopt(server->sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
@@ -169,35 +169,32 @@ int network_server(server_t *server, handler_t handler, int port, const char *de
 	sa_in->sin_port = htons(server->port);
 
 	if (bind(server->sock, &server->address, server->addr_len) < 0)
-		return xerr("NETWORK bind failed");
+		return xlog("NETWORK bind failed");
 
 	if (listen(server->sock, SOMAXCONN) < 0)
-		return xerr("NETWORK listen failed");
+		return xlog("NETWORK listen failed");
 
 	xlog("NETWORK listening on port %d for %s", server->port, server->description);
 
 	if (pthread_create(&server->thread, NULL, &server_thread, (void*) server))
-		return xerr("NETWORK Error creating thread");
-
-	return 0;
+		return xlog("NETWORK Error creating thread");
 }
 
-int network_popen(server_t *local, handler_t handler, const char *command, const char *description) {
+void network_popen(server_t *local, handler_t handler, const char *command, const char *description) {
 	local->description = description;
 
 	FILE *stream = popen(command, "r");
 	if (!stream)
-		return xerr("NETWORK popen failed");
+		return xlog("NETWORK popen failed");
 
 	connection_t *conn = calloc(1, sizeof(connection_t));
 	conn->stream = stream;
 	conn->handler = handler;
 
 	if (pthread_create(&local->thread, NULL, &popen_thread, (void*) conn))
-		return xerr("NETWORK Error creating thread");
+		return xlog("NETWORK Error creating thread");
 
 	xlog("NETWORK %s opened pipe to '%s'", local->description, command);
-	return 0;
 }
 
 int network_socket_nb(const char *addr, const char *port) {

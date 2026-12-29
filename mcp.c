@@ -235,7 +235,7 @@ static void cons_handler(connection_t *conn) {
 // loop recursively over module chain and start console server if we found a module with console
 static void module_console(mcp_module_t *m) {
 	if (m->cons)
-		return (void) network_server(&cons_server, &cons_handler, CONSOLE_PORT, "console", "Welcome to MCP console, enter ? to show available modules, q or x to exit\n>");
+		return network_server(&cons_server, &cons_handler, CONSOLE_PORT, "console", "Welcome to MCP console, enter ? to show available modules, q or x to exit\n>");
 
 	if (m->next)
 		module_console(m->next);
