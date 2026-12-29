@@ -11,7 +11,7 @@
 #include "mcp.h"
 
 static void command(int x) {
-	xlog("executing command with %d", x);
+	xlog("TEMPLATE executing command with %d", x);
 }
 
 static void console(FILE *stream, char *line) {
@@ -35,23 +35,23 @@ static void loop() {
 	while (1) {
 		sleep(1);
 		// do some fancy stuff in a loop
-		xlog("template loop");
+		xlog("TEMPLATE loop");
 	}
 }
 
 static int init() {
-	xlog("init");
+	xlog("TEMPLATE init");
 	// initialize this module
 	return 0;
 }
 
 static void stop() {
-	xlog("stop");
+	xlog("TEMPLATE stop");
 	// stop and destroy this module
 }
 
 static int test() {
-	xlog("module test code");
+	xlog("TEMPLATE module test code");
 	return 0;
 }
 
@@ -67,11 +67,12 @@ int template_main(int argc, char **argv) {
 		case 't':
 			return test();
 		default:
-			xlog("unknown getopt %c", c);
+// TODO help
+			xlog("TEMPLATE unknown getopt %c", c);
 		}
 	}
 
-	xlog("template main()");
+	xlog("TEMPLATE main()");
 	return 0;
 }
 

@@ -80,7 +80,7 @@ static void* connection_thread(void *arg) {
 #endif
 
 			size_t len = strlen(conn->line);
-			if (len >= NETWORK_LINEBUF - 10)
+			if (len >= (NETWORK_LINEBUF - NETWORK_LINEBUF / 10))
 				xerr("NETWORK Warning! line length near maximum %d", NETWORK_LINEBUF);
 
 			// remove CR and LF
